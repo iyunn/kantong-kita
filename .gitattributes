@@ -1,0 +1,18 @@
+# Semua file teks memakai LF di repo (mencegah diff palsu CRLF/LF saat develop di Windows)
+* text=auto eol=lf
+
+# Skrip Windows tetap CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Biner
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.keystore binary
+*.jks binary
