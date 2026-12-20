@@ -4,7 +4,7 @@
 > jalankan di Android & iPhone + push, lalu konfirmasi sebelum tahap berikutnya (`chat-rule.md` §3).
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 19 Desember 2026
+> Terakhir diupdate: 20 Desember 2026
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -16,7 +16,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | Tahap | Nama | Status |
 |---|---|---|
 | 0 | Konfirmasi arah produk | ✅ 19 Des 2026 |
-| 1a | Repo + dokumen perancangan | 🚧 menunggu push |
+| 1a | Repo + dokumen perancangan | ✅ 20 Des 2026 |
 | 1b | Lingkungan dev, proyek Flutter (Android + web), CI, deploy web ke Vercel | ⬜ |
 | 2a | Sistem token tema + preset, l10n id/en, router, app shell | ⬜ |
 | 2b | Database lokal (Android terenkripsi + web WASM), Money & waktu | ⬜ |
@@ -42,7 +42,7 @@ Branch kerja: `main`. Fitur besar boleh pakai branch sementara (`feat/...`) lalu
 ## Tahap 0 — Konfirmasi arah produk ✅
 Jawaban Fillian 19 Des 2026 tercatat di PRD §10 ("Keputusan yang sudah dijawab").
 
-## Tahap 1a — Repo + dokumen 🚧
+## Tahap 1a — Repo + dokumen ✅
 - Repo publik `kantong-kita`, `.gitattributes` (LF), README
 - `docs/`: chat-rule, PRD, ARCHITECTURE, ROADMAP, STYLEGUIDE, STORE-COMPLIANCE, project_context, development-journal
 **Selesai bila:** dokumen ter-push dan bisa dibaca via raw GitHub.
@@ -52,7 +52,7 @@ Jawaban Fillian 19 Des 2026 tercatat di PRD §10 ("Keputusan yang sudah dijawab"
 - Prasyarat PC: Flutter SDK stabil terbaru, Android Studio (SDK), VS Code + ekstensi Flutter; `flutter doctor` bersih untuk Android & web
 - `flutter create --platforms android,ios,web` dengan nama paket Dart `kantong_kita`, lalu ID aplikasi diset tepat `id.kantongkita.app` (D-21) di konfigurasi Android (`namespace`/`applicationId` + lokasi `MainActivity`) dan iOS (bundle ID) — perintah persis disiapkan di tahap ini, hasilnya diverifikasi dengan membaca kedua file konfigurasi
 - `analysis_options.yaml` ketat; struktur folder ARCHITECTURE §3 (kosong)
-- Tetapkan `minSdk` (dari Q5), `targetSdk` ≥ 36 (P3)
+- `compileSdk`/`targetSdk` = **37 (Android 17)** (D-29, P3); `minSdk` dari PRD Q5 — bila Flutter stabil/AGP saat itu belum mendukung 37, pakai tertinggi yang didukung dan catat di project_context
 - `web/manifest.json` (nama, ikon sementara, `display: standalone`) agar bisa dipasang ke Home Screen
 - `vercel.json` (rewrite SPA) + cara deploy `build/web` ke Vercel (D-23); ukur ukuran bundel & waktu muat pertama di iPhone
 - `.github/workflows/ci.yml`: format, analyze, test, `flutter build web`

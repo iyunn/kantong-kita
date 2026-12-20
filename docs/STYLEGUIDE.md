@@ -180,7 +180,8 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |
 | Area aman | Selalu hormati inset (edge-to-edge Android 16, notch iPhone, gesture bar) |
-| Web/iPhone | Tata letak sama; lebar konten maks. 600dp di layar lebar; banner pasang-ke-Home-Screen bila dibuka di tab Safari |
+| Layar besar & landscape | Target API 37 membuat tablet/foldable bebas memutar & mengubah ukuran jendela (D-29) → konten maks. 600dp di tengah, tidak ada layar yang rusak di landscape |
+| Web/iPhone | Tata letak sama; banner pasang-ke-Home-Screen bila dibuka di tab Safari |
 
 ---
 

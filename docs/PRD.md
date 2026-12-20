@@ -174,7 +174,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Q2 | **Arah visual & preset bawaan** (draf "Midnight" gelap & "Daylight" terang di STYLEGUIDE §2) | Draf — direview Fillian di Tahap 2a (boleh kirim referensi app/desain) |
 | Q3 | Daftar kategori bawaan | Draf dibuat Tahap 2c, direview Fillian |
 | Q4 | Mata uang selain IDR di v1 | Default: IDR saja; skema siap multi-mata uang |
-| Q5 | Model HP Android & versi iOS iPhone yang dipakai uji | Menentukan `minSdk` & uji web |
+| Q5 | **Versi minimum** yang didukung (Android `minSdk`, iOS deployment target) + model & versi OS HP uji | Target sudah dipastikan terbaru: Android 17 (API 37), iOS 27 SDK (D-29, 20 Des 2026). Minimum menunggu Fillian |
 | Q6 | Kapan masuk store (akun Play US$25 sekali, Apple US$99/tahun) | Ditunda — "publish belakangan" |
 | Q7 | Laporan crash (mis. Sentry/Crashlytics) | Default v1: **tanpa** (tidak ada data keluar perangkat) |
 | Q8 | Hosting kebijakan privasi | Default: halaman statis di project Vercel yang sama |
@@ -192,5 +192,6 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |
 | Tujuan | Pakai sendiri dulu, tapi siap terbit kapan saja |
 | Nama / ID | Kantong Kita · `id.kantongkita.app` |
+| Target OS (20 Des) | Terbaru: Android 17 (API 37); iOS 27 SDK untuk app iOS native nanti |
 | Repo | Publik |
 | Bahasa | Indonesia + Inggris |

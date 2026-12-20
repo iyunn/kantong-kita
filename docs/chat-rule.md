@@ -16,7 +16,7 @@
 | Produk | Pencatatan keuangan pribadi + usaha dalam satu app; pemisahan lewat grup dompet; tampilan futuristik flat yang bisa dikustom penuh |
 | Platform v1 | **Android** (app native) + **web/PWA di Vercel** (untuk iPhone, dibuka dari Home Screen). iOS native menyusul (ARCHITECTURE D-26) |
 | Repo | `github.com/iyunn/kantong-kita` (publik) |
-| Folder lokal | `D:\BABAYAGA\HMM\project\kantong-kita` → bash MSYS2: `/d/BABAYAGA/HMM/project/kantong-kita` *(konfirmasi saat setup)* |
+| Folder lokal | `D:\BABAYAGA\HMM\project\kantong-kita` → bash MSYS2: `/d/BABAYAGA/HMM/project/kantong-kita` |
 | ID aplikasi | `id.kantongkita.app` |
 | Stack | Flutter stable · Riverpod · go_router · drift (SQLite native + SQLCipher / WASM di web) · gen-l10n (id, en) |
 | v1 tanpa | server, akun, sinkron, AI (PRD §3) |
@@ -47,9 +47,13 @@ curl $R/docs/project_context.md      # snapshot state aplikasi saat ini
 - **Fillian yang menjalankan semua git command** (`add`, `commit`, `push`, `tag`) — Claude cukup berikan perintah & commit message.
 - Perintah terminal untuk **bash MSYS2 (UCRT64)**: path `/d/BABAYAGA/...`; perintah PowerShell lewat
   `powershell.exe -NoProfile -Command '...'`. Claude selalu menyebut untuk terminal mana perintah itu ditulis.
-- Format commit message: **1 baris judul + bullets ringkas**. Prefix: `feat`, `fix`, `refactor`, `docs`,
+- Format commit message: **1 baris judul, 1 baris kosong, lalu bullets ringkas** (tanpa baris kosong,
+  Git menggabungkan judul + bullets jadi satu judul panjang). Prefix: `feat`, `fix`, `refactor`, `docs`,
   `chore`, `security`, `test`, `perf`; sertakan tahap, mis. `feat(2d): daftar transaksi`.
   Diberikan sebagai perintah siap tempel `git commit -F - <<'MSG' … MSG`.
+- **Akun GitHub:** PC Fillian juga menyimpan login akun lain (`ayamsmartdev`). Remote repo ini memakai
+  `https://iyunn@github.com/iyunn/kantong-kita.git` agar Git Credential Manager memakai akun `iyunn`.
+  Push 403 "denied to ayamsmartdev" = remote kehilangan bagian `iyunn@`.
 - Banyak file sekaligus → **zip berstruktur path repo**.
 - **Apply otomatis (WAJIB setiap kali mengirim zip):** blok singkat siap tempel (bash MSYS2):
   ```bash

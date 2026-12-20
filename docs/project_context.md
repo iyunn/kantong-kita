@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 19 Desember 2026 — Tahap 1a (dokumen perancangan)
+> Terakhir diupdate: 20 Desember 2026 — Tahap 1a selesai (dokumen ter-push)
 
 ---
 
@@ -16,7 +16,7 @@ ID: `id.kantongkita.app`. Status: **perancangan v1.0 selesai, belum ada kode.**
 | Dokumen | Isi |
 |---|---|
 | `PRD.md` | Scope v1, keputusan Fillian 19 Des, pertanyaan terbuka Q1–Q9 |
-| `ARCHITECTURE.md` | Keputusan D-01–D-28, skema lokal, rencana sinkron (bukan v1), konvensi |
+| `ARCHITECTURE.md` | Keputusan D-01–D-29, skema lokal, rencana sinkron (bukan v1), konvensi |
 | `ROADMAP.md` | Tahap 0–8, masing-masing diakhiri STOP |
 | `STYLEGUIDE.md` | Registri token (warna/bentuk/font), preset draf Midnight & Daylight, aturan teks minim |
 | `STORE-COMPLIANCE.md` | Syarat Play, App Store, regulasi + status; syarat yang aktif bila sinkron/AI ditambah |
@@ -60,7 +60,8 @@ Struktur kode target: `ARCHITECTURE.md` §3 (dibuat Tahap 1b).
 | Hal | Nilai |
 |---|---|
 | Flutter / Dart | Belum dipasang. Stabil terbaru saat perancangan: Flutter 3.50.x (Nov 2026) — versi pakai dicatat Tahap 1b |
-| Android minSdk / targetSdk | Tahap 1b (targetSdk ≥ 36) |
+| Android targetSdk / minSdk | target **37 (Android 17)** (D-29); minSdk menunggu PRD Q5 — dipasang Tahap 1b |
+| iOS (native, nanti) | Build dengan iOS 27 SDK / Xcode 27 (D-29); deployment target menunggu Q5 |
 | Web | Vercel (Tahap 1b) |
 | Perangkat uji | Android + iPhone milik Fillian (model & versi OS: PRD Q5) |
 | CI | Belum (Tahap 1b) |
@@ -74,6 +75,5 @@ Belum ada. Rencana (versi dicek ke pub.dev saat dipasang): `flutter_riverpod` (+
 ## 8. Known Issues / Open Questions
 
 - PRD Q1 (elemen desain terkunci) & Q2 (review preset) menunggu Fillian — Q2 di Tahap 2a.
-- Folder lokal di dokumen masih asumsi (`D:\BABAYAGA\HMM\project\kantong-kita`).
 - Perlu tidaknya header COOP/COEP di Vercel untuk drift/OPFS diuji Tahap 1b/2b (D-23).
 - Ukuran bundel & waktu muat Flutter Web di Safari iPhone belum diukur (Tahap 1b).

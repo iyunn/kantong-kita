@@ -43,3 +43,26 @@ Function yang hanya memanggil tool SQL (AI tidak menghitung angka) + layar perse
 Ringkasannya di ARCHITECTURE §6 (sinkron) dan PRD D1/D2.
 
 **Menunggu.** Push dokumen (Tahap 1a). Berikutnya Tahap 1b. Pertanyaan terbuka: PRD Q1, Q2 (Tahap 2a), Q5.
+
+---
+
+## 2026-12-20 — Target OS terbaru
+
+Fillian meminta target Android & iOS versi terbaru. Dicek ke sumber resmi: versi terbaru adalah
+**Android 17 (API 37, rilis 16 Jun 2026)** — bukan Android 16 — dan **iOS 27 / Xcode 27 (rilis 14 Sep 2026)**;
+Apple mewajibkan iOS 27 SDK mulai April 2027. Dicatat sebagai **D-29**: target/SDK selalu terbaru,
+sedangkan versi minimum (`minSdk`, iOS deployment target) diputuskan terpisah (PRD Q5).
+Konsekuensi target API 37: tata letak wajib adaptif di layar besar (STORE-COMPLIANCE P3b).
+Dokumen belum di-push (Fillian sedang di HP).
+
+---
+
+## 2026-12-20 — Tahap 1a selesai
+
+Repo `github.com/iyunn/kantong-kita` dibuat di `D:\BABAYAGA\HMM\project\kantong-kita`; dokumen ter-push
+(commit `d7f0a41`). Catatan setup Git di MSYS2:
+- Identitas Git belum ada di MSYS2 (home terpisah dari Git for Windows) → `git config --global user.name/email`.
+- Push pertama 403 "denied to ayamsmartdev": Git Credential Manager memakai login akun lain yang tersimpan.
+  Solusi: remote `https://iyunn@github.com/iyunn/kantong-kita.git` (dicatat di chat-rule §2).
+- Judul commit menyatu dengan bullets karena template tanpa baris kosong → di-amend; template chat-rule diperbaiki.
+- Push pertama ternyata memuat dokumen sebelum update D-29 → disusulkan lewat commit update ini.

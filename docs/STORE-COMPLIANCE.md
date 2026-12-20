@@ -11,7 +11,7 @@
 > **R** = rendah (perkiraan pola, belum diumumkan).
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ terpenuhi · ➖ tidak berlaku di v1
 
-Cek ulang terakhir: **19 Desember 2026**
+Cek ulang terakhir: **20 Desember 2026** (target OS terbaru: Android 17, iOS 27)
 
 > **Kenapa v1 ringan:** tanpa akun, server, AI, dan tanpa data yang keluar dari perangkat. Syarat
 > hapus akun, Sign in with Apple, dan persetujuan AI **belum berlaku** — tapi aktif begitu kandidat
@@ -25,7 +25,8 @@ Cek ulang terakhir: **19 Desember 2026**
 |---|---|---|---|---|---|
 | P1 | Akun developer: US$25 sekali, verifikasi identitas (KTP & kartu atas nama legal), verifikasi akses perangkat Android asli (non-root, Android 10+) lewat aplikasi Play Console | Saat masuk store | 8 | T | ⬜ |
 | P2 | Akun **personal** yang dibuat setelah 13 Nov 2023 wajib **closed test ≥ 12 tester ≥ 14 hari berturut-turut** sebelum boleh minta akses produksi | Siapkan > 12 tester (keluarga, teman); internal testing untuk iterasi | 8 | T | ⬜ |
-| P3 | Aplikasi baru & update wajib **target Android 16 (API 36)** sejak 31 Agu 2026; pola: target dalam 1 tahun dari rilis Android mayor terbaru → perkiraan API 37 mulai Agu 2027 | `targetSdk` ikut Flutter stabil terbaru; cek ulang sebelum rilis | 1b, 7 | T (36) · R (37) | ⬜ |
+| P3 | Aplikasi baru & update wajib **target Android 16 (API 36)** sejak 31 Agu 2026; pola: target dalam 1 tahun dari rilis Android mayor terbaru → perkiraan API 37 wajib mulai Agu 2027 | Kantong Kita **target API 37 (Android 17, terbaru)** sejak awal (D-29) — melampaui syarat | 1b, 7 | T (36) · R (tenggat 37) | ⬜ |
+| P3b | Target API 37: di layar besar (sw ≥ 600dp) sistem **mengabaikan pembatasan orientasi & resize** | Tata letak adaptif: konten maks. 600dp di tengah, tidak bergantung kunci potret (STYLEGUIDE §8) | 2a | T | ⬜ |
 | P4 | Target API 36: **edge-to-edge tidak bisa dimatikan**; animasi *predictive back* aktif | Semua layar hormati inset (STYLEGUIDE §8); back lewat API yang didukung | 2a | T | ⬜ |
 | P5 | Aplikasi yang menargetkan Android 15+ wajib mendukung **halaman memori 16 KB** (sejak 1 Nov 2025) | Plugin native (SQLCipher, secure storage, local_auth, notifikasi) harus versi kompatibel; cek di emulator 16 KB & App bundle explorer | 2b, 7 | T | ⬜ |
 | P6 | **Formulir Data safety** wajib diisi | v1: tidak ada data dikumpulkan/dibagikan (data hanya di perangkat) — §7 | 8 | T | ⬜ |
@@ -41,7 +42,7 @@ Cek ulang terakhir: **19 Desember 2026**
 | # | Syarat | Dampak ke desain | Tahap | Yakin | Status |
 |---|---|---|---|---|---|
 | A1 | **Apple Developer Program** US$99 per tahun (harga lokal bisa berbeda); Apple Account dengan 2FA; nama legal jadi nama penjual | Saat masuk App Store | 8 | T | ➖ |
-| A2 | Sejak 28 Apr 2026 build wajib **Xcode 26 + iOS 26 SDK**; pola tahunan → perkiraan iOS 27 SDK wajib sekitar April 2027 | Build di CI macOS (D-26) | 8 | T (26) · R (27) | ➖ |
+| A2 | Sejak 28 Apr 2026 build wajib **Xcode 26 + iOS 26 SDK**; Apple sudah mengumumkan **mulai April 2027 wajib iOS 27 SDK** (Xcode 27 rilis 14 Sep 2026) | Build dengan iOS 27 SDK terbaru di CI macOS (D-26, D-29) | 8 | T | ➖ |
 | A3 | Sejak 9 Sep 2026 app iOS wajib target **iOS 13 atau lebih baru** | Tidak membatasi (deployment target ikut Flutter & plugin) | 8 | T | ➖ |
 | A4 | **Privacy manifest** (`PrivacyInfo.xcprivacy`) + alasan resmi untuk *required reason API*, termasuk dari SDK pihak ketiga (sejak 29 Apr 2024) | Cek manifest tiap plugin saat build iOS | 8 | T | ➖ |
 | A5 | **App Privacy** (label privasi) di App Store Connect | Selaras Data safety (§7) | 8 | T | ➖ |
@@ -107,6 +108,8 @@ Cek ulang terakhir: **19 Desember 2026**
 - Android Developers Blog — 16 KB page size: https://android-developers.googleblog.com/2025/05/prepare-play-apps-for-devices-with-16kb-page-size.html
 - Android 16 behavior changes: https://developer.android.com/about/versions/16/behavior-changes-16
 - Android developer verification: https://developer.android.com/developer-verification
+- Android 17 is here (16 Jun 2026): https://developer.android.com/blog/posts/android-17-is-here
+- Apple — App Store menerima build iOS 27 SDK; syarat iOS 27 SDK mulai April 2027 (9to5Mac, 10 Sep 2026): https://9to5mac.com/2026/09/10/apple-now-accepting-app-store-submissions-built-for-ios-27-macos-27-more/
 - Apple — Upcoming requirements: https://developer.apple.com/news/upcoming-requirements/
 - Apple — Submitting: https://developer.apple.com/app-store/submitting
 - Apple — Enroll: https://developer.apple.com/programs/enroll/
