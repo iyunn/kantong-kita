@@ -111,7 +111,9 @@ Kalau Fillian bilang **"sudah aku apply dan commit"** sebelum lanjut edit file y
 - Fillian develop di **PC Windows** (Flutter 3.50.3 di `C:\dev\flutter`, VS Code, Node), tanpa Mac. **Android Studio tidak dibutuhkan di Fase 1**.
 - Uji di **HP Android** (Chrome) dan **iPhone** (Safari) lewat URL Vercel yang dipasang ke layar utama.
 - Supabase dikelola lewat CLI (`npx supabase`); dashboard hanya untuk melihat & pengaturan Auth — **skema tidak diubah lewat dashboard** (D-31).
-- Claude **tidak bisa melihat file lokal** — hanya yang sudah di-push.
+- Folder proyek **tersambung ke sesi Claude** (sejak 26 Des): Claude bisa membaca & menulis file di PC Fillian, tapi **tidak bisa menjalankan perintah** (git, flutter, npx).
+- **Tidak perlu kirim output terminal bila berhasil.** Fillian cukup bilang "udah"; Claude memeriksa hasilnya sendiri dari file (mis. isi `build/web`, file yang di-generate) atau dari GitHub. Output hanya dikirim bila ada **error**, atau bila hasilnya memang hanya terlihat di terminal (Claude menyebutkan bagian mana yang dibutuhkan).
+- Bila folder tidak tersambung, Claude hanya bisa melihat file yang sudah di-push.
 - Setelah push, Claude **mengecek GitHub hanya bila perlu** (mis. akan mengedit file itu atau ragu hasilnya). Raw GitHub bisa menampilkan versi lama beberapa menit setelah push (cache) — bila hasilnya janggal, verifikasi lewat `git clone --depth 1`.
 - Error lokal (Gradle, `flutter run`, build web) → minta Fillian paste output terminal lengkap.
 - Error di iPhone/web → screenshot + (bila bisa) pesan error dari konsol.

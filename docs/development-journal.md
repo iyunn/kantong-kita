@@ -87,3 +87,24 @@ aktivitas rendah, tanpa backup otomatis → satu project + ekspor backup rutin (
 STORE-COMPLIANCE: syarat hapus akun & data di server kini berlaku saat terbit (Tahap 5).
 ROADMAP disusun ulang (1b-2 Vercel, 1c Supabase, 1d login, ..., 8a offline, 8b APK).
 Aturan kerja baru: langkah lapangan diberikan **satu per satu** (chat-rule §3).
+
+---
+
+## 2026-12-26 — Tahap 1b-1 selesai
+
+`flutter analyze` bersih setelah migrasi `material_ui`, tes lolos. Push: `2db8f2d` (proyek + dokumen Fase 1)
+dan `e096464` (`.gitignore`: aturan `env/*` kecuali `env/example.json` — sempat terlewat karena blok
+rahasia sudah ada lebih dulu). Dicek lewat clone: hanya `env/example.json` yang ter-track dari `env/`.
+CI GitHub Actions **hijau** (dikonfirmasi Fillian; status Actions tidak bisa dibaca dari sesi Claude).
+Folder proyek kini tersambung ke sesi Claude (baca/tulis file; perintah tetap dijalankan Fillian).
+
+---
+
+## 2026-12-27 — Tahap 1b-2 selesai
+
+`flutter build web --release` berhasil (hasil dicek Claude langsung dari `build/web`: index.html,
+manifest.json, vercel.json ada; `main.dart.js` ±1,8 MB). Deploy pertama gagal "No existing credentials"
+→ Vercel CLI 69 butuh `npx vercel login` terpisah. Setup project: tidak dihubungkan ke repo Git
+(server Vercel tidak punya Flutter) dan tanpa kustom setting (static). App terbuka dari ikon layar
+utama di Android & iPhone; menurut Fillian muatnya cepat.
+Aturan kerja: output terminal tidak perlu dikirim bila berhasil (chat-rule §4).

@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 26 Desember 2026 — revisi Fase 1 online; Tahap 1b-1 dibuat di PC (belum di-push)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 1b-2 selesai (web tayang di Vercel, terbuka di Android & iPhone)
 
 ---
 
@@ -12,7 +12,7 @@
 Pencatatan keuangan pribadi + usaha dalam satu aplikasi (pemisahan lewat grup dompet), tampilan
 futuristik flat yang bisa dikustom penuh. **Fase 1 (sekarang): Flutter Web di Vercel untuk Android &
 iPhone + Supabase (login email)**; Fase 2: offline + APK; Fase 3: store. ID: `id.kantongkita.app`.
-Status: **proyek Flutter kosong sudah dibuat di PC (Tahap 1b-1), belum ada fitur.**
+Status: **proyek Flutter kosong di repo, CI hijau (Tahap 1b-1); belum ada fitur.**
 
 | Dokumen | Isi |
 |---|---|
@@ -42,9 +42,18 @@ Database lokal (drift) baru di Fase 2.
 
 ## 5. File Structure
 
-Di PC Fillian (belum di-push): hasil `flutter create` (android/, ios/, web/, lib/, test/, pubspec.yaml)
-+ zip 1b-1. Di repo saat ini: `.gitattributes`, `README.md`, `docs/`. Struktur kode target:
-`ARCHITECTURE.md` §3.
+```
+.github/workflows/ci.yml     # format, analyze, test, build web
+android/ ios/                # hasil flutter create (ios/ & android/ belum dipakai di Fase 1)
+docs/                        # dokumen proyek
+env/example.json             # contoh konfigurasi (env/* lain diabaikan git)
+lib/main.dart                # layar kerangka "Kantong Kita / Tahap 1b"
+lib/{app,core,features,l10n}/.gitkeep
+test/widget_test.dart
+web/                         # index.html, manifest.json (Kantong Kita), vercel.json, ikon
+analysis_options.yaml  pubspec.yaml  .gitignore  .gitattributes  README.md
+```
+Struktur kode target: `ARCHITECTURE.md` §3.
 
 ## 6. Environment
 
@@ -54,21 +63,21 @@ Di PC Fillian (belum di-push): hasil `flutter create` (android/, ios/, web/, lib
 | UI library | `material_ui` (pengganti `package:flutter/material.dart` yang deprecated di 3.50) |
 | Android Studio | **Tidak dipakai di Fase 1**; dibutuhkan (atau CI) di Fase 2 untuk APK |
 | Android targetSdk / minSdk | Untuk Fase 2: target **37** (D-29); minSdk menunggu PRD Q5 |
-| Web | Vercel via CLI (Tahap 1b-2) |
+| Web | Vercel project `kantong-kita` (akun Fillian), deploy manual: `flutter build web --release` → `npx vercel deploy build/web --prod`; repo **tidak** dihubungkan ke Vercel (D-23). Terbuka dari ikon di Android & iPhone; Fillian menilai muatnya cepat (27 Des) |
 | Backend | Supabase Free, satu project (Tahap 1c) |
 | Perangkat uji | Android (Chrome) + iPhone (Safari) milik Fillian |
-| CI | GitHub Actions: format, analyze, test, build web (aktif setelah 1b-1 di-push) |
+| CI | GitHub Actions: format, analyze, test, build web — **hijau** (commit `e096464`) |
 
 ## 7. Libraries
 
-Terpasang di PC: `material_ui`, `flutter_lints`, `cupertino_icons` (bawaan template). Rencana (versi
+Terpasang: `material_ui` ^1.14.0, `flutter_lints`, `cupertino_icons` (bawaan template). Dart SDK constraint `^3.14.3`. Rencana (versi
 dicek ke pub.dev saat dipasang): `supabase_flutter` (1d), `flutter_riverpod` (+ generator), `go_router`,
 `intl`, `uuid`, library grafik & PDF (Tahap 4); `drift` di Fase 2.
 
 ## 8. Known Issues / Open Questions
 
-- Tahap 1b-1 belum di-push: perlu `flutter analyze` bersih (migrasi `material_ui`) lalu commit.
 - PRD Q1 (elemen desain terkunci) & Q2 (review preset) menunggu Fillian — Q2 di Tahap 2a.
 - PRD Q5 (versi minimum Android/iOS) baru relevan di Fase 2.
 - Paket UI pihak ketiga yang masih memakai Material lama mungkin butuh *compatibility bridge* `material_ui` — dicek saat memasang paket (mis. grafik, Tahap 4a).
-- Waktu muat Flutter Web di Safari iPhone belum diukur (Tahap 1b-2).
+- Ukuran build web: `main.dart.js` ±1,8 MB + mesin render ±4–7 MB (wasm); waktu muat belum diukur dengan angka — ditinjau ulang di Tahap 6b.
+- URL deployment unik (`…-fillians-projects.vercel.app`) berganti tiap deploy dan kemungkinan dilindungi login Vercel; pakai domain produksi project.

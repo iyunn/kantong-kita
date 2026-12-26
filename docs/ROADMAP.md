@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 26 Desember 2026 — **revisi Fase 1 online** (ARCHITECTURE D-30)
+> Terakhir diupdate: 27 Desember 2026 — 1b-2 selesai; **revisi Fase 1 online** (ARCHITECTURE D-30)
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -18,8 +18,8 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 |---|---|---|
 | 0 | Konfirmasi arah produk | ✅ 19 Des 2026 (revisi fase 26 Des) |
 | 1a | Repo + dokumen perancangan | ✅ 20 Des 2026 |
-| 1b-1 | Proyek Flutter + lint + CI | 🚧 dibuat di PC, belum di-push |
-| 1b-2 | Deploy web ke Vercel, buka di Android & iPhone | ⬜ |
+| 1b-1 | Proyek Flutter + lint + CI | ✅ 26 Des 2026 |
+| 1b-2 | Deploy web ke Vercel, buka di Android & iPhone | ✅ 27 Des 2026 |
 | 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ⬜ |
 | 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | ⬜ |
 | 2a | Sistem token tema + preset, l10n id/en, router, app shell | ⬜ |
@@ -51,7 +51,7 @@ Jawaban Fillian tercatat di PRD §10. Revisi 25–26 Des: Fase 1 online (Flutter
 ## Tahap 1a — Repo + dokumen ✅
 Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 
-## Tahap 1b-1 — Proyek Flutter + lint + CI 🚧
+## Tahap 1b-1 — Proyek Flutter + lint + CI ✅
 - Flutter 3.50.3 terpasang di PC ✅; `flutter create --org id.kantongkita --project-name kantong_kita --platforms android,ios,web .` ✅
 - Zip 1b-1: `analysis_options.yaml`, `main.dart` kerangka, `widget_test.dart`, `web/manifest.json`, `web/vercel.json`, `ci.yml`, folder struktur
 - `material_ui` menggantikan `package:flutter/material.dart` (deprecated di Flutter 3.50) lewat `flutter pub add material_ui` + `dart fix --apply --code=migrate_design_widgets`
@@ -59,8 +59,8 @@ Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 **Selesai bila:** `flutter analyze` "No issues found", `flutter test` lolos, app tampil di Chrome PC (`flutter run -d chrome`); di-push dan CI hijau.
 **STOP**
 
-## Tahap 1b-2 — Deploy web ke Vercel ⬜
-- Vercel CLI lewat `npx vercel` (Node sudah ada dari SmartWMS); login akun Vercel
+## Tahap 1b-2 — Deploy web ke Vercel ✅
+- Vercel CLI lewat `npx vercel` (Node sudah ada dari SmartWMS); **`npx vercel login` dulu** (CLI tidak login otomatis saat deploy); saat setup: *connect Git repository* = **N**, *customize settings* = **N**
 - `flutter build web --release` → `npx vercel deploy build/web --prod` (D-23)
 - Buka URL di **Chrome Android** dan **Safari iPhone**, pasang ke layar utama/Home Screen
 - Ukur kasar waktu muat pertama & berikutnya di kedua HP (PRD §6), catat di project_context
