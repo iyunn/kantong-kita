@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅; tinggal review preset di iPhone (bareng uji login 1d), lalu 2b; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b-1 ✅; berikutnya 2b-2 (saldo di database); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -28,7 +28,9 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-4a | go_router: menu bawah + guard login + halaman sementara | ✅ 27 Des 2026 |
 | 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ✅ 27 Des 2026 |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) + format rupiah | ✅ 27 Des 2026 (2a utuh: tinggal review preset di iPhone) |
-| 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
+| 2b-1 | `Money`, `Currency`, baca input nominal, `CalendarDate` / waktu transaksi | ✅ 27 Des 2026 |
+| 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + uji RLS | ⬜ |
+| 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
@@ -158,11 +160,22 @@ untuk Pengaturan & Tentang; tombol ＋ membuka sheet "Segera hadir" sampai form 
 **Selesai bila (2a utuh):** Fillian mereview preset di kedua HP (PRD Q2); ganti bahasa & tema langsung berlaku.
 **STOP**
 
-## Tahap 2b — Repository, Money & waktu ⬜
-- Antarmuka repository (domain) + implementasi Supabase (D-34)
-- `Money`, `Currency`, format/parse nominal id/en; `occurred_on` (D-05, D-16) + unit test
-- migrasi `…_balances.sql`: view/fungsi saldo dompet, grup, total (D-35) + uji RLS
-**Selesai bila:** test Money/waktu lolos; fungsi saldo mengembalikan angka benar untuk data uji.
+## Tahap 2b — Repository, Money & waktu
+Dipecah tiga (27 Des), masing-masing STOP.
+
+### 2b-1 — Money & waktu ✅
+- `Currency` (v1 hanya IDR, eksponen 2 — PRD Q4, D-05), `Money` (bulat, operasi beda mata uang ditolak, format)
+- `parseRupiahInput`: `25000` · `25.000` · `Rp25.000` · `25rb` · `1,5jt` · `2 juta` · `12.500,50` → satuan terkecil; nol/negatif/> Rp10 triliun ditolak
+- `CalendarDate` (`occurred_on`, D-16): validasi, ISO, tambah hari, awal/akhir bulan, kabisat; `occurredNow` (UTC + tanggal lokal)
+**Selesai bila:** analyze + test lolos.
+**STOP**
+
+### 2b-2 — Saldo di database ⬜
+- migrasi `…_balances.sql`: view/fungsi saldo dompet, grup, total (D-15, D-35) dengan RLS + uji di PostgreSQL & Supabase
+**STOP**
+
+### 2b-3 — Repository ⬜
+- Antarmuka repository (domain) + implementasi Supabase (D-34) untuk grup dompet, dompet, kategori; pemetaan error
 **STOP**
 
 ## Tahap 2c — Grup dompet, dompet, kategori ⬜

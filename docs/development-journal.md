@@ -242,3 +242,13 @@ satuan terkecil berekspoen 2 (Rp25.000 = 2500000) → diperbaiki sebelum diserah
 Komponen: `AppButton`, `AmountText`, `StatTile`, `EmptyState`; langsung dipakai di tombol Masuk dan halaman "Segera hadir".
 `flutter analyze` + `flutter test` lolos. **2a-5 selesai.** Tahap 2a tinggal review preset di iPhone (bersama uji login 1d).
 
+---
+
+## 2026-12-27 — Tahap 2b dimulai: 2b-1 Money & waktu
+
+2b dipecah tiga (Money & waktu · saldo di database · repository). 2b-1 murni Dart tanpa keputusan baru: v1 hanya IDR
+(PRD Q4) tapi `Currency` siap ditambah. `parseRupiahInput` memakai aritmetika bilangan bulat (tanpa `double`), batas
+Rp10 triliun agar satuan terkecil tetap di bawah batas aman bilangan bulat JavaScript (Flutter Web). `CalendarDate`
+menghitung di UTC agar pergantian jam musim panas tidak menggeser tanggal.
+`flutter analyze` + `flutter test` lolos. **2b-1 selesai.**
+
