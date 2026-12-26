@@ -2,11 +2,12 @@
 
 > Panduan tampilan & sistem token kustom. Flutter Material 3; semua nilai visual berasal dari
 > **registri token** di `lib/app/theme/` (ARCHITECTURE D-08), tidak ada nilai hardcoded di widget.
-> Dibuat: 19 Desember 2026 · Diterapkan Tahap 2a (token & preset), Tahap 6a (editor tema).
+> Dibuat: 19 Desember 2026 · Diterapkan Tahap 2a-1 (token & preset, 27 Des), Tahap 6a (editor tema).
 >
 > Arahan Fillian: **futuristik, clean, premium, gaya Gen Z, teks seminim mungkin, flat tanpa efek,
 > performa diutamakan; warna semua elemen, bentuk, dan font bisa dikustom user** (kecuali elemen yang
-> nanti dikunci Fillian — PRD Q1). Preset di §2 adalah **draf** untuk direview (PRD Q2).
+> nanti dikunci Fillian — PRD Q1). Preset di §2 **disetujui Fillian sebagai titik awal (27 Des)**; detail warna
+> boleh disesuaikan kemudian (PRD Q2).
 > Semua rasio kontras dihitung dengan rumus WCAG 2.x, bukan perkiraan.
 
 ---
@@ -35,6 +36,7 @@ ikon, ilustrasi besar di layar kerja, animasi masuk di setiap bagian, teks abu-a
 ### 2.1 Registri peran
 
 Setiap peran = satu token yang bisa diubah user. Widget hanya memakai peran ini.
+Kode: `ColorRole` di `lib/app/theme/color_role.dart`; nama enum = kunci JSON profil tema.
 
 | Grup | Token | Dipakai untuk |
 |---|---|---|
@@ -50,9 +52,11 @@ Setiap peran = satu token yang bisa diubah user. Widget hanya memakai peran ini.
 Turunan dihitung otomatis (tidak perlu diatur user): versi *soft* (12% di atas `surface`) untuk
 `income`/`expense`/`transfer`/`warning`/`danger`; `pressed` & `disabled` dari peran dasarnya.
 
-### 2.2 Preset bawaan (draf — PRD Q2)
+### 2.2 Preset bawaan (titik awal disetujui 27 Des — PRD Q2)
 
-**Midnight** (gelap, default saat sistem gelap) — hitam kebiruan, aksen ungu elektrik:
+Tema awal **mengikuti tema HP** (keputusan Fillian 27 Des): HP gelap → Midnight, HP terang → Daylight.
+
+**Midnight** (gelap) — hitam kebiruan, aksen ungu elektrik:
 
 | Token | Hex | Kontras |
 |---|---|---|
@@ -63,22 +67,40 @@ Turunan dihitung otomatis (tidak perlu diatur user): versi *soft* (12% di atas `
 | `accent` | `#9D8CFF` | 6,51:1 `surface` |
 | `textOnAccent` | `#0B0D12` | 7,06:1 di `accent` |
 | `income` / `expense` / `transfer` / `warning` | `#3DDC97` / `#FF7A8C` / `#5CC8FF` / `#FFC857` | 10,14 / 7,18 / 9,52 / 11,65 :1 di `surface` |
+| `surfaceRaised` | `#20242F` | `textPrimary` 14,08:1 · `textSecondary` 6,09:1 |
+| `accentSoft` | `#2A2550` | `textPrimary` 12,9:1 · `accent` 5,16:1 |
+| `adjustment` | `#B8C0CE` | 9,79:1 di `surface` |
+| `danger` / `success` | = `expense` / `income` | — |
+| `navBar` / `navActive` / `navInactive` | = `surface` / `accent` / `textSecondary` | — |
+| `chart1`…`chart6` | `accent`, `transfer`, `income`, `warning`, `expense`, `#F0A6FF` | semua ≥ 6,5:1 di `surface` |
 
 **Daylight** (terang, default saat sistem terang):
 
 | Token | Hex | Kontras |
 |---|---|---|
 | `canvas` / `surface` / `surfaceAlt` | `#F6F7FB` / `#FFFFFF` / `#EEF0F6` | — |
-| `line` / `lineStrong` | `#E2E5EE` / `#8A90A2` | dekoratif / 3,19:1 di `surface` |
+| `line` / `lineStrong` | `#E2E5EE` / `#82889A` | dekoratif / 3,54 `surface` · 3,30 `canvas` · 3,10 `surfaceAlt` :1 |
 | `textPrimary` | `#0E1116` | 18,91:1 `surface` · 17,67:1 `canvas` |
 | `textSecondary` | `#5B6272` | 6,11:1 `surface` · 5,37:1 `surfaceAlt` |
 | `accent` | `#5B3FF0` | 6,15:1 `surface` |
 | `textOnAccent` | `#FFFFFF` | 6,15:1 di `accent` |
 | `income` / `expense` / `transfer` / `warning` | `#0F7A55` / `#C62E47` / `#0A6FA8` / `#8A5A00` | 5,34 / 5,41 / 5,45 / 5,93 :1 di `surface` |
+| `surfaceRaised` | `#FFFFFF` (sheet/dialog dibedakan garis `line`) | sama dengan `surface` |
+| `accentSoft` | `#ECE8FE` | `textPrimary` 15,8:1 · `accent` 5,14:1 |
+| `adjustment` | `#4A5060` | 8,05:1 di `surface` |
+| `danger` / `success` | = `expense` / `income` | — |
+| `navBar` / `navActive` / `navInactive` | = `surface` / `accent` / `textSecondary` | — |
+| `chart1`…`chart6` | `accent`, `transfer`, `income`, `warning`, `expense`, `#A23BB5` | semua ≥ 5,3:1 di `surface` |
+
+Catatan 27 Des: `lineStrong` Daylight digelapkan sedikit dari draf `#8A90A2` → `#82889A` karena draf hanya
+2,80:1 di `surfaceAlt` (latar kolom input). Peran tambahan (`surfaceRaised`, `accentSoft`, `adjustment`,
+status, navigasi, grafik) diturunkan dari palet draf; semuanya diuji otomatis.
 
 ### 2.3 Aturan
 
 - **Preset bawaan wajib AA**: teks < 18sp ≥ 4,5:1; teks besar ≥ 3:1; kontrol ≥ 3:1. Catat rasio di tabel saat menambah preset.
+  Daftar pasangan yang dicek ada di `contrastChecks` (`lib/app/theme/contrast.dart`) dan diuji di
+  `test/app/theme/presets_contrast_test.dart` — preset yang gagal membuat test merah.
 - **Tema buatan user tidak dipaksa** (D-28): editor menampilkan indikator keterbacaan per pasangan
   penting (teks utama, teks sekunder, teks di aksen) — tidak memblokir.
 - Uang tidak hanya dibedakan warna: selalu ada tanda (`−Rp25.000`, `+Rp8.500.000`) atau ikon tipe.
@@ -107,8 +129,8 @@ mode lanjutan membuka nilai per token.
 
 | Token | Default | Pilihan |
 |---|---|---|
-| `fontDisplay` (judul & angka) | **Space Grotesk** | 3–4 font variable berlisensi terbuka yang dibundel (D-10), dipilih & dicek lisensi + dukungan angka tabular di Tahap 2a |
-| `fontBody` (isi) | **Plus Jakarta Sans** | Set yang sama |
+| `fontDisplay` (judul & angka) | **Space Grotesk** (dikonfirmasi 27 Des) | 3–4 font variable berlisensi terbuka yang dibundel (D-10), dipilih & dicek lisensi + dukungan angka tabular di Tahap 2a |
+| `fontBody` (isi) | **Plus Jakarta Sans** (dikonfirmasi 27 Des) | Set yang sama |
 | `textScale` | 1,0 | 0,85–1,3 (dikalikan lagi dengan skala teks sistem) |
 
 Peran ukuran (sebelum `textScale`):
@@ -175,7 +197,7 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 
 | Elemen | Aturan |
 |---|---|
-| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** (Lainnya: Anggaran, Berulang, Utang, Target, Pengaturan) |
+| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** (Lainnya: Anggaran, Berulang, Utang, Target, Pengaturan) — dikonfirmasi 27 Des |
 | Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas |
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |

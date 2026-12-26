@@ -133,3 +133,19 @@ dimatikan; dibuktikan dengan `curl` ke `/auth/v1/signup` → ditolak. `env/prod.
 key ditempel Fillian; format dicek tanpa menampilkan key. `flutter analyze` & `flutter test` lolos di PC
 (Flutter tidak tersedia di workspace Claude). Login diuji di Chrome PC (salah password, masuk, tetap masuk
 setelah reload) dan di Android lewat Vercel. **iPhone belum diuji** (Fillian: besok).
+
+---
+
+## 2026-12-27 — Tahap 2a dimulai: 2a-1 token & preset
+
+Sebelum menulis kode, preset draf ditampilkan sebagai pratinjau Beranda lalu dikonfirmasi Fillian:
+preset Midnight/Daylight dipakai sebagai titik awal ("nanti aku sesuaikan"), tema awal **ikut tema HP**,
+font Space Grotesk + Plus Jakarta Sans, navigasi bawah Beranda · Transaksi · ＋ · Laporan · Lainnya.
+Tahap 2a dipecah jadi 2a-1…2a-5 (setiap sub-tahap STOP) sesuai aturan tahap kecil.
+2a-1: model token D-38 (`ColorRole` enum, `AppTokens` sebagai `ThemeExtension`, JSON toleran) +
+`buildThemeData`. API `material_ui` 1.14.0 (`AppBarThemeData`, `InputDecorationThemeData`, `CardThemeData`, dst.)
+dicek dari repo sumber `flutter/packages` karena Flutter tidak bisa dijalankan di workspace Claude.
+Peran tambahan diturunkan dari palet draf; semua pasangan kontras dihitung ulang — `lineStrong` Daylight
+`#8A90A2` hanya 2,80:1 di latar input → diganti `#82889A` (≥ 3,1:1 di semua permukaan).
+`flutter analyze` + `flutter test` lolos di PC; deploy ke Vercel, di Android layar masuk tampil Midnight/Daylight
+sesuai mode HP dan ikut berganti saat mode HP diubah. **2a-1 selesai.**

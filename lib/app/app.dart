@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/home_placeholder_screen.dart';
+import 'package:kantong_kita/app/theme/theme_providers.dart';
+import 'package:kantong_kita/app/theme/token_text_scale.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Router (go_router), tema token, dan l10n dipasang di Tahap 2a.
+// Font (2a-2), l10n (2a-3), dan router go_router (2a-4) menyusul.
 
 class KantongKitaApp extends ConsumerWidget {
   const KantongKitaApp({super.key});
@@ -16,8 +18,11 @@ class KantongKitaApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Kantong Kita',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.light),
-      darkTheme: ThemeData(brightness: Brightness.dark),
+      theme: ref.watch(lightThemeProvider),
+      darkTheme: ref.watch(darkThemeProvider),
+      themeMode: ref.watch(themeModeProvider),
+      builder: (context, child) =>
+          TokenTextScale(child: child ?? const SizedBox.shrink()),
       home: user.when(
         data: (value) => value == null
             ? const SignInScreen()

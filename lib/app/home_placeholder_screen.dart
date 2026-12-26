@@ -3,7 +3,7 @@ import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Sementara sampai Beranda dibuat (Tahap 2a/2d). L10N(2a), TEMA(2a).
+// Sementara sampai Beranda dibuat (Tahap 2a/2d). L10N(2a).
 
 class HomePlaceholderScreen extends ConsumerWidget {
   const HomePlaceholderScreen({required this.user, super.key});

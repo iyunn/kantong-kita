@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 1d: login jalan di Chrome PC & Android (iPhone belum diuji)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2a-1 selesai: token tema + preset Midnight/Daylight; 1d tinggal uji iPhone
 
 ---
 
@@ -12,21 +12,22 @@
 Pencatatan keuangan pribadi + usaha dalam satu aplikasi (pemisahan lewat grup dompet), tampilan
 futuristik flat yang bisa dikustom penuh. **Fase 1 (sekarang): Flutter Web di Vercel untuk Android &
 iPhone + Supabase (login email)**; Fase 2: offline + APK; Fase 3: store. ID: `id.kantongkita.app`.
-Status: **login email jalan (Tahap 1d); belum ada fitur keuangan.**
+Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ada fitur keuangan.**
 
 | Dokumen | Isi |
 |---|---|
 | `PRD.md` | Scope v1, keputusan Fillian 19 Des, pertanyaan terbuka Q1–Q9 |
-| `ARCHITECTURE.md` | Keputusan D-01–D-37 (D-30 = Fase 1 online), skema, rencana Fase 2, konvensi |
+| `ARCHITECTURE.md` | Keputusan D-01–D-38 (D-30 = Fase 1 online, D-38 = model token), skema, rencana Fase 2, konvensi |
 | `ROADMAP.md` | Tahap 0–9, masing-masing diakhiri STOP |
-| `STYLEGUIDE.md` | Registri token (warna/bentuk/font), preset draf Midnight & Daylight, aturan teks minim |
+| `STYLEGUIDE.md` | Registri token (warna/bentuk/font), preset Midnight & Daylight (titik awal disetujui 27 Des), aturan teks minim |
 | `STORE-COMPLIANCE.md` | Syarat Play, App Store, regulasi + status; syarat yang aktif bila sinkron/AI ditambah |
 | `chat-rule.md` | Pola kerja Fillian × Claude |
 
 ## 2. Features Completed
 
-- **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks & tampilan masih sementara (`L10N(2a)`, `TEMA(2a)`).
+- **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks masih sementara (`L10N(2a)`); tampilan sudah dari token tema (2a-1).
 - Layar sementara "Beranda" (nama app + email + tombol Keluar) — diganti di Tahap 2a/2d.
+- **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font belum dibundel (2a-2) → sementara jatuh ke font bawaan.
 
 ## 3. Features Planned
 
@@ -57,12 +58,14 @@ android/ ios/                # hasil flutter create (ios/ & android/ belum dipak
 docs/                        # dokumen proyek
 env/example.json             # contoh konfigurasi; env/prod.json (URL + publishable key) ada di PC, diabaikan git
 lib/main.dart                # baca AppConfig → Supabase.initialize → ProviderScope
-lib/app/                     # app.dart (pilih layar masuk/Beranda dari authUserProvider), home_placeholder_screen.dart
+lib/app/                     # app.dart (pilih layar masuk/Beranda dari authUserProvider; tema dari provider), home_placeholder_screen.dart
+lib/app/theme/               # color_role, app_colors, app_shape, app_typography, app_tokens (ThemeExtension), presets, contrast, app_theme (buildThemeData), token_text_scale, theme_providers
 lib/core/config/app_config.dart
 lib/features/auth/           # domain (AppUser, AuthRepository) · data (SupabaseAuthRepository) · application (providers, AuthController) · presentation (SignInScreen)
 lib/l10n/.gitkeep
 test/widget_test.dart        # alur masuk/keluar dengan repository palsu
 test/features/auth/map_auth_error_code_test.dart
+test/app/theme/                # tokens_json, presets_contrast (AA), app_theme
 web/                         # index.html, manifest.json (Kantong Kita), vercel.json, ikon
 analysis_options.yaml  pubspec.yaml  .gitignore  .gitattributes  README.md
 ```
@@ -89,7 +92,7 @@ dicek saat dipasang): `riverpod_generator` (opsional), `go_router`,
 
 ## 8. Known Issues / Open Questions
 
-- PRD Q1 (elemen desain terkunci) & Q2 (review preset) menunggu Fillian — Q2 di Tahap 2a.
+- PRD Q1 (elemen desain terkunci) menunggu Fillian. Q2: preset disetujui sebagai titik awal (27 Des); review akhir di kedua HP setelah font dibundel (2a-2).
 - PRD Q5 (versi minimum Android/iOS) baru relevan di Fase 2.
 - Paket UI pihak ketiga yang masih memakai Material lama mungkin butuh *compatibility bridge* `material_ui` — dicek saat memasang paket (mis. grafik, Tahap 4a).
 - Ukuran build web: `main.dart.js` ±1,8 MB + mesin render ±4–7 MB (wasm); waktu muat belum diukur dengan angka — ditinjau ulang di Tahap 6b.

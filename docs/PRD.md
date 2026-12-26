@@ -181,7 +181,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | # | Hal | Status / default |
 |---|---|---|
 | Q1 | **Elemen desain yang dikunci** (tidak bisa dikustom user) | Menunggu Fillian — "desain tertentu yang akan saya tetapkan nanti" |
-| Q2 | **Arah visual & preset bawaan** (draf "Midnight" gelap & "Daylight" terang di STYLEGUIDE §2) | Draf — direview Fillian di Tahap 2a (boleh kirim referensi app/desain) |
+| Q2 | **Arah visual & preset bawaan** ("Midnight" gelap & "Daylight" terang di STYLEGUIDE §2) | 27 Des: draf disetujui sebagai titik awal ("nanti aku sesuaikan"); tema awal ikut HP; font & navigasi bawah dikonfirmasi. Review akhir di kedua HP setelah 2a-2 |
 | Q3 | Daftar kategori bawaan | Draf dibuat Tahap 2c, direview Fillian |
 | Q4 | Mata uang selain IDR di v1 | Default: IDR saja; skema siap multi-mata uang |
 | Q5 | **Versi minimum** yang didukung (Android `minSdk`, iOS deployment target) + model & versi OS HP uji | Target sudah dipastikan terbaru: Android 17 (API 37), iOS 27 SDK (D-29, 20 Des 2026). Minimum menunggu Fillian |

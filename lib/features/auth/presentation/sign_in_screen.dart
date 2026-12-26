@@ -5,7 +5,6 @@ import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
 
 // L10N(2a): teks masih hardcoded bahasa Indonesia; dipindah ke ARB id/en di Tahap 2a.
-// TEMA(2a): tampilan masih tema bawaan; diganti token desain di Tahap 2a.
 
 /// Layar masuk (Fase 1: email + password, akun dibuat lewat dashboard — D-32).
 class SignInScreen extends ConsumerStatefulWidget {

@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 1d hampir selesai (tinggal uji iPhone); **revisi Fase 1 online** (ARCHITECTURE D-30)
+> Terakhir diupdate: 27 Desember 2026 — 2a dipecah 2a-1…2a-5; 2a-1 ✅; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -22,7 +22,11 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 1b-2 | Deploy web ke Vercel, buka di Android & iPhone | ✅ 27 Des 2026 |
 | 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ✅ 27 Des 2026 |
 | 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | 🚧 tinggal uji iPhone |
-| 2a | Sistem token tema + preset, l10n id/en, router, app shell | ⬜ |
+| 2a-1 | Token tema + preset Midnight/Daylight, ikut tema HP | ✅ 27 Des 2026 |
+| 2a-2 | Font & ikon dibundel | ⬜ |
+| 2a-3 | l10n id/en + pemilih bahasa | ⬜ |
+| 2a-4 | go_router: navigasi bawah + guard login | ⬜ |
+| 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
@@ -87,14 +91,34 @@ Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 **Selesai bila:** login di Android & iPhone; buka ulang app tetap masuk; pendaftaran baru ditolak.
 **STOP**
 
-## Tahap 2a — Sistem token tema & app shell ⬜
-- Registri token (STYLEGUIDE §2–§4) → `ThemeData` + `ThemeExtension` (dari `material_ui`); preset Midnight & Daylight; ikut tema sistem
-- Pilih font (3–4) & set ikon; cek lisensi + angka tabular (D-10, X4); bundel sebagai aset
-- l10n id/en + pemilih bahasa (D-17); pindahkan teks bertanda `L10N(2a)` (layar masuk & Beranda sementara) ke ARB, dan tampilan bertanda `TEMA(2a)` ke token
+## Tahap 2a — Sistem token tema & app shell
+Dipecah jadi 5 sub-tahap kecil (27 Des), masing-masing STOP. Keputusan Fillian 27 Des: preset draf dipakai
+sebagai titik awal, tema awal ikut HP, font Space Grotesk + Plus Jakarta Sans, navigasi bawah seperti STYLEGUIDE §8.
+
+### 2a-1 — Token & preset ✅
+- Registri token (STYLEGUIDE §2–§4) di `lib/app/theme/`: `ColorRole`, `AppColors`, `AppShape`, `AppTypography`, `AppTokens` (`ThemeExtension`, JSON toleran — D-38)
+- Preset Midnight & Daylight; `buildThemeData` (flat, komponen dari token); ikut tema HP; token `textScale`
+- Tampilan bertanda `TEMA(2a)` (layar masuk & Beranda sementara) kini membaca tema token
+- Unit test: token ↔ JSON, nilai rusak/di luar rentang, preset lolos kontras AA, ThemeData memakai token
+**Selesai bila:** `flutter analyze` + `flutter test` lolos; layar masuk tampil dengan warna Midnight/Daylight sesuai tema HP.
+**STOP**
+
+### 2a-2 — Font & ikon ⬜
+- Pilih set ikon (keputusan Fillian); bundel Space Grotesk + Plus Jakarta Sans + 1–2 pilihan lain (cek lisensi OFL + angka tabular — D-10, X4)
+- Daftar font yang boleh dipilih di token; uji ukuran build web
+**STOP**
+
+### 2a-3 — Bahasa id/en ⬜
+- l10n ARB id/en + pemilih bahasa (D-17); pindahkan teks bertanda `L10N(2a)` ke ARB
+**STOP**
+
+### 2a-4 — Router & app shell ⬜
 - go_router: navigasi bawah (Beranda, Transaksi, ＋, Laporan, Lainnya) + placeholder; guard login
-- Komponen awal: `AppButton`, `AmountText`, `StatTile`, `EmptyState`
-- Unit test: token ↔ JSON, preset lolos kontras AA
-**Selesai bila:** Fillian mereview preset di kedua HP (PRD Q2); ganti bahasa & tema langsung berlaku.
+**STOP**
+
+### 2a-5 — Komponen awal ⬜
+- `AppButton`, `AmountText`, `StatTile`, `EmptyState` dari token
+**Selesai bila (2a utuh):** Fillian mereview preset di kedua HP (PRD Q2); ganti bahasa & tema langsung berlaku.
 **STOP**
 
 ## Tahap 2b — Repository, Money & waktu ⬜
