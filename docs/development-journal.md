@@ -66,3 +66,24 @@ Repo `github.com/iyunn/kantong-kita` dibuat di `D:\BABAYAGA\HMM\project\kantong-
   Solusi: remote `https://iyunn@github.com/iyunn/kantong-kita.git` (dicatat di chat-rule §2).
 - Judul commit menyatu dengan bullets karena template tanpa baris kosong → di-amend; template chat-rule diperbaiki.
 - Push pertama ternyata memuat dokumen sebelum update D-29 → disusulkan lewat commit update ini.
+
+---
+
+## 2026-12-21 s.d. 26 — Tahap 1b-1 di PC + revisi Fase 1 online
+
+**1b-1 di PC Fillian.** Flutter 3.50.3 terpasang; `flutter create --org id.kantongkita --project-name
+kantong_kita --platforms android,ios,web .` berhasil (README tidak tertimpa). Zip 1b-1 sempat tidak
+ter-extract karena belum terunduh (dikirim ulang). `flutter analyze` memberi info: `package:flutter/material.dart`
+**deprecated** sejak Flutter 3.50 → diganti paket `material_ui` (`flutter pub add material_ui` +
+`dart fix --apply --code=migrate_design_widgets`). HP Android tidak terdeteksi karena Android SDK
+belum ada; instalasi Android Studio dinilai Fillian terlalu lama.
+
+**Revisi arah (25–26 Des).** Fillian mengusulkan Vercel + Supabase dulu, migrasi ke perangkat
+belakangan. Dibandingkan 4 opsi (Flutter Web + Supabase; lokal + sinkron; Firebase; Next.js PWA) →
+dipilih **Flutter Web + Supabase dengan login email** sebagai Fase 1, berkembang ke offline + sinkron
+(Fase 2) memakai Supabase yang sama. Dicatat sebagai ARCHITECTURE D-30–D-37 (D-02 diganti, D-03
+ditunda). Supabase Free (dicek 25 Des): 500 MB per project, 2 project aktif, pause setelah ~1 minggu
+aktivitas rendah, tanpa backup otomatis → satu project + ekspor backup rutin (D-31, D-36).
+STORE-COMPLIANCE: syarat hapus akun & data di server kini berlaku saat terbit (Tahap 5).
+ROADMAP disusun ulang (1b-2 Vercel, 1c Supabase, 1d login, ..., 8a offline, 8b APK).
+Aturan kerja baru: langkah lapangan diberikan **satu per satu** (chat-rule §3).

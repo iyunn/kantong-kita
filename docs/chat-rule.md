@@ -14,12 +14,12 @@
 | | |
 |---|---|
 | Produk | Pencatatan keuangan pribadi + usaha dalam satu app; pemisahan lewat grup dompet; tampilan futuristik flat yang bisa dikustom penuh |
-| Platform v1 | **Android** (app native) + **web/PWA di Vercel** (untuk iPhone, dibuka dari Home Screen). iOS native menyusul (ARCHITECTURE D-26) |
+| Platform | **Fase 1 (sekarang):** web/PWA di Vercel untuk **Android & iPhone** + Supabase. Fase 2: offline + APK Android. Fase 3: store (ARCHITECTURE D-30) |
 | Repo | `github.com/iyunn/kantong-kita` (publik) |
 | Folder lokal | `D:\BABAYAGA\HMM\project\kantong-kita` → bash MSYS2: `/d/BABAYAGA/HMM/project/kantong-kita` |
 | ID aplikasi | `id.kantongkita.app` |
-| Stack | Flutter stable · Riverpod · go_router · drift (SQLite native + SQLCipher / WASM di web) · gen-l10n (id, en) |
-| v1 tanpa | server, akun, sinkron, AI (PRD §3) |
+| Stack | Flutter stable · `material_ui` · Riverpod · go_router · gen-l10n (id, en) · Supabase (Auth email, PostgreSQL + RLS) · drift di Fase 2 |
+| v1 tanpa | AI, mode offline, app native (PRD §3) |
 | Dokumen utama | `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/STYLEGUIDE.md`, `docs/STORE-COMPLIANCE.md` |
 
 ---
@@ -73,9 +73,10 @@ curl $R/docs/project_context.md      # snapshot state aplikasi saat ini
   |---|---|---|
   | `transaction_list_screen.dart` | `lib/features/transactions/presentation/transaction_list_screen.dart` | new / replace / delete |
 
-### Langkah tes standar per tahap
-- **Android:** `flutter run` (HP via USB) — mode profile bila tahap menyentuh performa
-- **iPhone:** `flutter build web --release` → deploy ke Vercel (cara persis ditetapkan Tahap 1b) → buka dari Home Screen
+### Langkah tes standar per tahap (Fase 1)
+- **PC:** `flutter run -d chrome --dart-define-from-file=env/prod.json`
+- **HP:** `flutter build web --release --dart-define-from-file=env/prod.json` → `npx vercel deploy build/web --prod` → buka dari ikon di **Android (Chrome)** & **iPhone (Safari)**
+- **Database:** migrasi baru → `npx supabase db push`; tahap yang menambah tabel menjalankan skrip uji RLS
 
 ---
 
@@ -95,6 +96,11 @@ produk, tampilan, atau perilaku yang terlihat user, Claude **menanyakan dulu** �
 kekosongan dengan asumsi sendiri (pelajaran 19 Des 2026). Detail teknis murni boleh diputuskan
 Claude dengan alasan tertulis (`D-xx`), dan disebut di balasan.
 
+**Langkah lapangan satu per satu** (permintaan Fillian 21 Des): instalasi, setup akun/layanan, dan
+perintah yang bergantung pada hasil sebelumnya diberikan **satu langkah per balasan** — Claude
+menunggu konfirmasi/hasil sebelum memberi langkah berikutnya. Paket kode dalam satu tahap tetap
+boleh dikirim sekaligus.
+
 Kalau Fillian bilang **"sudah aku apply dan commit"** sebelum lanjut edit file yang sama, Claude
 **wajib re-fetch** file tersebut dari raw GitHub.
 
@@ -102,9 +108,11 @@ Kalau Fillian bilang **"sudah aku apply dan commit"** sebelum lanjut edit file y
 
 ## 4. Lingkungan Kerja & Membaca Repo
 
-- Fillian develop di **PC Windows** (Flutter SDK + Android SDK + VS Code), tanpa Mac.
-- Uji di **HP Android fisik** (USB debugging) dan **iPhone** (web di Vercel, Home Screen).
+- Fillian develop di **PC Windows** (Flutter 3.50.3 di `C:\dev\flutter`, VS Code, Node), tanpa Mac. **Android Studio tidak dibutuhkan di Fase 1**.
+- Uji di **HP Android** (Chrome) dan **iPhone** (Safari) lewat URL Vercel yang dipasang ke layar utama.
+- Supabase dikelola lewat CLI (`npx supabase`); dashboard hanya untuk melihat & pengaturan Auth — **skema tidak diubah lewat dashboard** (D-31).
 - Claude **tidak bisa melihat file lokal** — hanya yang sudah di-push.
+- Setelah push, Claude **mengecek GitHub hanya bila perlu** (mis. akan mengedit file itu atau ragu hasilnya). Raw GitHub bisa menampilkan versi lama beberapa menit setelah push (cache) — bila hasilnya janggal, verifikasi lewat `git clone --depth 1`.
 - Error lokal (Gradle, `flutter run`, build web) → minta Fillian paste output terminal lengkap.
 - Error di iPhone/web → screenshot + (bila bisa) pesan error dari konsol.
 
@@ -136,7 +144,9 @@ Kalau Fillian bilang **"sudah aku apply dan commit"** sebelum lanjut edit file y
 
 ## 6. Arsitektur & Teknologi (detail & alasan: `docs/ARCHITECTURE.md`)
 
-- **Lokal & offline** (D-02, D-03): drift; Android terenkripsi SQLCipher, web WASM
+- **Fase 1 online** (D-30): Supabase sumber data; akses data **hanya lewat repository** (D-34) agar Fase 2 (lokal + sinkron) tidak mengubah UI
+- **RLS di semua tabel**, `user_id = auth.uid()`, tanpa policy delete (D-33)
+- **Agregasi di PostgreSQL** (view/fungsi, D-35)
 - **Skema siap-sinkron**: UUID + `created_at`/`updated_at`/`deleted_at`, soft delete (D-04)
 - **Uang = bilangan bulat** satuan terkecil, tidak pernah `double` (D-05)
 - **Grup dompet** untuk pemisahan pribadi/usaha, tanpa mode (D-06)
@@ -150,7 +160,7 @@ Kalau Fillian bilang **"sudah aku apply dan commit"** sebelum lanjut edit file y
 ## 7. Model AI
 
 Sebelum task kompleks, Claude **merekomendasikan Opus atau Sonnet** dan menunggu konfirmasi Fillian.
-Patokan: Tahap 2a, 2b, 3b, 4b, 6a → Opus. Tahap 1b, 2c, 2d, 3a, 3c, 4a, 5, 6b, 7 → Sonnet cukup.
+Patokan: Tahap 1c, 2a, 2b, 3b, 4b, 5, 6a, 8a → Opus. Tahap 1b, 1d, 2c, 2d, 3a, 3c, 4a, 6b, 7, 8b → Sonnet cukup.
 Kalau Fillian sudah bilang "gas" untuk tahap tertentu, itu dianggap konfirmasi.
 
 ---
@@ -180,7 +190,8 @@ ringkasan perubahan dokumen setiap kali update.
 - **Tampilan:** warna, radius, garis, bayangan, font hanya dari token (D-08). Widget baru yang
   memakai nilai hardcoded = ditolak di review.
 - **Teks:** semua dari ARB **id dan en** sekaligus (D-17); sependek mungkin (STYLEGUIDE §6), label aksesibilitas tetap lengkap.
-- **Skema:** setiap tabel data punya kolom [S] (D-04); perubahan skema = `schemaVersion` naik + migrasi + test migrasi.
+- **Skema:** setiap tabel data punya kolom [S] (D-04, D-33); perubahan skema = file `supabase/migrations/NNNN_nama.sql` **baru** (file lama tidak diedit) + RLS + skrip uji RLS.
+- **Kunci:** hanya URL + anon/publishable key, lewat `env/*.json` yang tidak di-commit (D-37). Service role / secret key **tidak pernah** di app, repo, atau CI.
 - **Platform:** fitur khusus native/web lewat antarmuka di `core/platform/` (D-11), bukan `kIsWeb` di widget.
 - Agregasi di SQL; daftar panjang pakai builder + query berhalaman (D-27).
 - Kode generate di-commit (D-20).
@@ -206,9 +217,10 @@ ringkasan perubahan dokumen setiap kali update.
 - [ ] `dart format --set-exit-if-changed .` bersih
 - [ ] `flutter analyze` — tidak ada error/warning baru
 - [ ] Logic kritis (uang, saldo, anggaran, jadwal, backup) punya unit test & lolos `flutter test`
-- [ ] Kode jalan di **dua target**: Android & web (tidak memakai API khusus satu platform di luar `core/platform/`)
+- [ ] Kode jalan di web (Chrome & Safari) dan tidak memakai API khusus satu platform di luar `core/platform/` (agar Fase 2 native tetap jalan)
 - [ ] Tidak ada nilai visual hardcoded; teks baru ada di ARB id **dan** en
-- [ ] Perubahan skema: `schemaVersion` + migrasi + test migrasi
+- [ ] Perubahan skema: migrasi SQL baru + RLS + skrip uji RLS; tidak ada tabel tanpa RLS
+- [ ] Tidak ada akses Supabase langsung dari widget (lewat repository, D-34)
 - [ ] **Cek regresi** fitur lain yang memakai file/tabel/provider/token yang diubah — hasilnya disebut di balasan
 - [ ] File yang diedit sudah di-fetch ulang jika Fillian sudah commit
 - [ ] Tabel output + blok **apply otomatis** (`cd` + `git pull` + `Expand-Archive` nama zip yang benar + `git status --short`) + langkah tes + commit message

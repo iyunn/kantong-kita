@@ -1,7 +1,7 @@
 # PRD — Kantong Kita
 
 > Product Requirements Document. Dibuat: 19 Desember 2026 · Pemilik: Fillian ·
-> Status: **v1.0 — arah produk dikonfirmasi Fillian (19 Des 2026)**; pertanyaan sisa di §10.
+> Status: **v1.1 — arah produk dikonfirmasi Fillian (19 Des 2026); revisi 26 Des: Fase 1 online (Flutter Web di Vercel + Supabase)**; pertanyaan sisa di §10.
 >
 > Dokumen terkait: [`ARCHITECTURE.md`](./ARCHITECTURE.md) (keputusan teknis & skema),
 > [`ROADMAP.md`](./ROADMAP.md) (tahapan kerja), [`STYLEGUIDE.md`](./STYLEGUIDE.md) (tampilan & kustomisasi),
@@ -35,7 +35,8 @@ minim, bisa dikustom sesuai selera, cepat, dan jalan tanpa internet maupun akun.
 
 ## 3. Non-Goals (v1 tidak mengerjakan)
 
-- **Akun, server, sinkron antar-perangkat** → PRD D1.
+- **Mode offline** (database di perangkat + sinkron) → Fase 2, PRD D1. Fase 1 wajib internet.
+- **App Android native (APK)** → Fase 2, PRD D10. Fase 1 Android memakai versi web.
 - **Asisten AI** dalam bentuk apa pun → PRD D2.
 - **App iOS native / App Store** → iPhone memakai versi web dulu (ARCHITECTURE D-01, D-26).
 - Sinkron otomatis dengan bank/e-wallet; membaca SMS/notifikasi bank.
@@ -45,15 +46,16 @@ minim, bisa dikustom sesuai selera, cepat, dan jalan tanpa internet maupun akun.
 
 ## 4. Pengguna & Lingkungan
 
-**Pengguna v1:** Fillian sendiri (Android + iPhone), mungkin keluarga. Dibangun agar siap dipakai
+**Pengguna v1:** Fillian sendiri (Android + iPhone), satu akun. Dibangun agar siap dipakai
 publik: individu yang punya beberapa sumber uang, termasuk pelaku usaha kecil yang mencampur
 keuangan pribadi & usaha.
 
 | Komponen | Nilai |
 |---|---|
-| Android | App native (APK pribadi; AAB saat ke Play) |
+| Android | **Fase 1:** versi web di Chrome (pasang ke layar utama) · Fase 2: app native (APK; AAB saat ke Play) |
 | iPhone | Versi web di Vercel, dipasang ke Home Screen |
-| Koneksi | Tidak dibutuhkan setelah app terpasang/termuat |
+| Data | Supabase (cloud), satu akun untuk semua HP (ARCHITECTURE D-30) |
+| Koneksi | **Fase 1: wajib internet** · Fase 2: offline |
 | Bahasa | Indonesia + Inggris |
 | Mata uang dasar | IDR (struktur siap mata uang lain — Q4) |
 | Development | PC Windows, tanpa Mac |
@@ -64,6 +66,7 @@ keuangan pribadi & usaha.
 
 | ID | Requirement |
 |---|---|
+| A0 | **Login** email + password; sesi tersimpan (tidak perlu login ulang tiap buka); keluar (D-32) |
 | A1 | **Onboarding singkat**: bahasa, mata uang, buat dompet pertama (bisa dilewati) |
 | A2 | **Grup dompet** buatan user (nama, ikon, warna, urutan); dompet boleh tanpa grup |
 | A3 | **Dompet/rekening**: cash, bank, e-wallet, kartu kredit, lainnya; saldo awal; arsip; urutan |
@@ -92,14 +95,15 @@ keuangan pribadi & usaha.
 
 | ID | Requirement |
 |---|---|
-| C1 | **Offline penuh**, tanpa akun |
-| C2 | **Backup & restore** file JSON berversi; pengingat backup bila > 7 hari (D-12, D-13) |
-| C3 | **Kunci aplikasi** PIN (semua) + biometrik (Android) (D-18) |
-| C4 | DB Android terenkripsi (D-03) |
-| C5 | **Web/PWA untuk iPhone**: bisa dipasang ke Home Screen, jalan offline setelah termuat, panduan pemasangan, minta penyimpanan persisten (D-13) |
-| C6 | Notifikasi lokal di Android (berulang, jatuh tempo, anggaran); di web diganti pengingat dalam app (D-11) |
+| C1 | **Fase 1 online** dengan akun; data sama di semua HP yang login. Offline penuh = Fase 2 (D1) |
+| C2 | **Backup & restore** file JSON berversi + ekspor CSV; pengingat backup mingguan (free plan Supabase tanpa backup otomatis — D-12, D-36) |
+| C3 | **Kunci aplikasi** PIN (Fase 1, web) + biometrik (Fase 2, Android native) (D-18) |
+| C4 | Data terlindungi RLS per user di server (D-33); DB Android terenkripsi saat Fase 2 (D-03) |
+| C5 | **Web/PWA untuk Android & iPhone**: bisa dipasang ke layar utama/Home Screen, panduan pemasangan |
+| C6 | Pengingat di dalam app (berulang, jatuh tempo, anggaran); notifikasi HP di Fase 2 (D-11) |
 | C7 | Dua bahasa id/en, bisa diganti di Pengaturan (D-17) |
-| C8 | Izin minimum: notifikasi & biometrik (Android). **Tanpa** kamera, lokasi, kontak, SMS di v1 |
+| C8 | Izin perangkat: **tidak ada** di Fase 1 (web). Tanpa kamera, lokasi, kontak, SMS |
+| C9 | **Hapus akun & semua data** dari dalam app (+ halaman web saat rilis publik) — STORE-COMPLIANCE §5 |
 
 ### D. Kandidat Pengembangan (BELUM DIKONFIRMASI)
 
@@ -107,7 +111,7 @@ Tidak dikerjakan sebelum Fillian memilih. Item baru ditambahkan di sini.
 
 | ID | Kandidat | Catatan |
 |---|---|---|
-| D1 | **Akun + sinkron antar-perangkat** (Android ↔ iPhone) | Rencana di ARCHITECTURE §6; memunculkan syarat store akun |
+| D1 | **Offline + sinkron** (database di perangkat, Fase 2) | ARCHITECTURE §6; akun & server sudah ada sejak Fase 1 |
 | D2 | **Asisten AI**: input bahasa alami, kategori otomatis, tanya-jawab data, insight | Rancangan awal (sebelum konfirmasi) disimpan di journal 19 Des; memunculkan syarat persetujuan AI App Store |
 | D3 | **App iOS native** di App Store | ARCHITECTURE D-26 |
 | D4 | Input cepat berbasis aturan tanpa AI ("makan 25rb gopay") | Bisa offline & gratis |
@@ -116,6 +120,8 @@ Tidak dikerjakan sebelum Fillian memilih. Item baru ditambahkan di sini.
 | D7 | Widget Home Screen Android | Saldo / tambah cepat |
 | D8 | Impor CSV dari aplikasi lain / e-statement bank | Format tiap sumber berbeda |
 | D9 | Tata letak Beranda bisa diatur user | Tidak dipilih di konfirmasi 19 Des; kandidat |
+| D10 | **App Android native (APK)** | Fase 2; butuh Android SDK (lokal atau di CI) |
+| D11 | Login Google / Sign in with Apple | Memicu syarat Apple 4.8 bila ada login pihak ketiga |
 
 ## 6. Kebutuhan Non-Fungsional
 
@@ -123,19 +129,21 @@ Target diukur saat uji, bukan hasil yang sudah terbukti.
 
 | Aspek | Target |
 |---|---|
-| Kinerja | 60 fps scroll 10.000 transaksi; simpan transaksi < 100 ms; cold start Android < 2 dtk; web termuat < 4 dtk pertama kali di 4G, < 1,5 dtk berikutnya (cache) |
+| Kinerja | 60 fps scroll 10.000 transaksi; simpan transaksi < 500 ms (online, Fase 1); web termuat < 4 dtk pertama kali di 4G, < 1,5 dtk berikutnya (cache) — diukur di Chrome Android & Safari iPhone |
 | Ukuran | APK per ABI < 25 MB; bundel web seringan mungkin (renderer & aset diukur Tahap 1b) |
-| Offline | Semua fitur v1 jalan tanpa internet |
-| Keamanan | DB Android terenkripsi; PIN di-hash; tidak ada data keluar perangkat |
+| Offline | Fase 1: tidak (pesan jelas saat tanpa sinyal, input tidak hilang diam-diam). Fase 2: semua fitur offline |
+| Keamanan | RLS teruji di semua tabel; tidak ada secret di repo/app; PIN di-hash; pendaftaran publik dimatikan (D-32, D-33, D-37) |
 | Aksesibilitas | Preset bawaan kontras AA; target sentuh ≥ 48dp; ikut ukuran teks sistem; label aksesibilitas walau teks di layar minim |
-| Maintainability | Lint ketat; unit test logika uang/jadwal/backup; migrasi drift teruji; dokumentasi sesuai `chat-rule.md` |
+| Maintainability | Lint ketat; unit test logika uang/jadwal/backup; migrasi SQL terversi + uji RLS; dokumentasi sesuai `chat-rule.md` |
 
 ## 7. Definition of Done — v1.0
 
-- [ ] Semua fitur §5.A–C jalan di HP Android fisik **dan** iPhone (web, Home Screen)
-- [ ] Backup dari Android → restore di iPhone (dan sebaliknya) menghasilkan data identik
+- [ ] Semua fitur §5.A–C jalan di HP Android (Chrome) **dan** iPhone (Safari, Home Screen)
+- [ ] Transaksi yang dicatat di satu HP muncul di HP lain setelah dimuat ulang
+- [ ] Skrip uji RLS lolos (user lain tidak bisa membaca/mengubah data)
+- [ ] Ekspor backup → restore ke akun uji menghasilkan data identik
 - [ ] Unit test uang, saldo, anggaran, jadwal berulang, utang, backup lolos
-- [ ] Target performa §6 terukur di HP Android kelas menengah
+- [ ] Target performa §6 terukur di kedua HP
 - [ ] Preset bawaan lolos audit kontras di kedua tema
 - [ ] Semua butir STORE-COMPLIANCE §1–§3 berstatus ✅ (siap terbit walau belum diunggah)
 
@@ -143,8 +151,9 @@ Target diukur saat uji, bukan hasil yang sudah terbukti.
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Data di web (iPhone) terhapus browser | Data hilang | Pasang ke Home Screen, penyimpanan persisten, pengingat backup (D-13) |
-| Data di Android hilang (HP rusak/uninstall) | Data hilang | Pengingat backup; sinkron = kandidat D1 |
+| Tanpa internet tidak bisa mencatat (Fase 1) | Transaksi terlupa | Pesan jelas; Fase 2 offline (D1) |
+| Supabase free di-pause / tanpa backup otomatis | App tidak bisa dipakai / data hilang | Pemakaian harian, ekspor backup mingguan, `supabase db dump` opsional (D-36) |
+| RLS salah konfigurasi | Data terbuka untuk publik | RLS di semua tabel + skrip uji per tabel (D-33) |
 | Flutter Web lebih berat/lambat di Safari | Pengalaman iPhone kurang mulus | Flat tanpa blur (D-09); ukur renderer & ukuran bundel di Tahap 1b; app native iOS = D3 |
 | Kustomisasi penuh membuat UI tidak terbaca | User bingung/terkunci | Preset AA, indikator keterbacaan, reset darurat (D-28) |
 | Kustomisasi penuh menurunkan performa | Lambat | Token dibaca dari `ThemeExtension`, tema baru diterapkan sekali (D-27) |
@@ -158,12 +167,13 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Milestone | Isi |
 |---|---|
 | M0 | Keputusan arah produk ✅ + repo & dokumen |
-| M1 | Fondasi: proyek Flutter (Android + web), CI, deploy web ke Vercel, sistem token tema, DB lokal |
+| M1 | Fondasi: proyek Flutter, CI, deploy web ke Vercel, Supabase + skema + RLS, login, sistem token tema |
 | M2 | Pencatatan: grup dompet, dompet, kategori, transaksi |
 | M3 | Fitur keuangan: anggaran, berulang, utang-piutang, target |
 | M4 | Laporan & ekspor, backup/restore |
 | M5 | Editor tema, kunci aplikasi, kebijakan privasi, poles performa |
-| M6 | Build rilis Android + web produksi (siap terbit) |
+| M6 | Rilis v1 web produksi (Fase 1 selesai) |
+| M6b | Fase 2: offline + sinkron, APK Android |
 | M7 | Store (terpisah, keputusan Fillian) |
 
 ## 10. Asumsi & Pertanyaan Terbuka
@@ -176,9 +186,10 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Q4 | Mata uang selain IDR di v1 | Default: IDR saja; skema siap multi-mata uang |
 | Q5 | **Versi minimum** yang didukung (Android `minSdk`, iOS deployment target) + model & versi OS HP uji | Target sudah dipastikan terbaru: Android 17 (API 37), iOS 27 SDK (D-29, 20 Des 2026). Minimum menunggu Fillian |
 | Q6 | Kapan masuk store (akun Play US$25 sekali, Apple US$99/tahun) | Ditunda — "publish belakangan" |
-| Q7 | Laporan crash (mis. Sentry/Crashlytics) | Default v1: **tanpa** (tidak ada data keluar perangkat) |
+| Q7 | Laporan crash (mis. Sentry/Crashlytics) | Default v1: **tanpa** |
 | Q8 | Hosting kebijakan privasi | Default: halaman statis di project Vercel yang sama |
 | Q9 | Model bisnis bila publik | Ditunda; tidak memengaruhi v1 |
+| Q10 | Paket Supabase bila dipakai orang lain / publik | Free untuk fase pribadi; dinilai ulang sebelum publik (D-36) |
 
 ### Keputusan yang sudah dijawab (19 Des 2026)
 
@@ -186,9 +197,9 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 |---|---|
 | Pengguna | Pribadi + usaha dalam satu app, tanpa mode; terpisah lewat sumber uang (grup dompet bebas) |
 | AI | Tanpa AI dulu |
-| Data & akun | Offline + sync opsional dipilih, tapi sinkron **nanti**; v1 lokal per HP |
+| Data & akun | 19 Des: offline + sinkron nanti, v1 lokal per HP. **Diubah 25–26 Des:** Fase 1 online — Flutter Web di Vercel (Android & iPhone) + Supabase dengan login email; offline & APK menyusul (alasan: setup Android Studio memberatkan) |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
-| Perangkat | Android + iPhone; iPhone lewat web di Vercel |
+| Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |
 | Tujuan | Pakai sendiri dulu, tapi siap terbit kapan saja |
 | Nama / ID | Kantong Kita · `id.kantongkita.app` |

@@ -2,10 +2,9 @@
 
 Pencatatan keuangan pribadi **dan** usaha dalam satu aplikasi. Semua dompet, rekening, dan e-wallet
 di satu tempat, dikelompokkan bebas ("Pribadi", "Toko", …). Anggaran, transaksi berulang,
-utang-piutang, target tabungan, dan laporan per grup atau gabungan. Offline, tanpa akun, tampilan
-futuristik yang bisa kamu atur sendiri.
+utang-piutang, target tabungan, dan laporan per grup atau gabungan. Tampilan futuristik yang bisa kamu atur sendiri.
 
-**Platform:** Android · Web (untuk iPhone, pasang ke Home Screen)
+**Platform:** Fase 1 — web di Vercel untuk Android & iPhone (pasang ke layar utama) + Supabase · Fase 2 — offline & app Android
 **Status:** perancangan v1.0 — belum ada kode. Lihat [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Dokumen
@@ -23,4 +22,4 @@ futuristik yang bisa kamu atur sendiri.
 
 ## Stack
 
-Flutter · Riverpod · go_router · drift (SQLite + SQLCipher di Android, WASM di web) · gen-l10n (id, en)
+Flutter · material_ui · Riverpod · go_router · Supabase (Auth, PostgreSQL + RLS) · gen-l10n (id, en) · drift (Fase 2)
