@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Sementara sampai Beranda dibuat (Tahap 2a/2d). L10N(2a).
+// Sementara sampai Beranda dibuat (Tahap 2a-4/2d).
 
 class HomePlaceholderScreen extends ConsumerWidget {
   const HomePlaceholderScreen({required this.user, super.key});
@@ -15,6 +16,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final isBusy = ref.watch(authControllerProvider).isLoading;
 
     return Scaffold(
@@ -23,7 +25,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Kantong Kita', style: textTheme.headlineMedium),
+              Text(l10n.appTitle, style: textTheme.headlineMedium),
               const SizedBox(height: 8),
               Text(user.email ?? '', style: textTheme.bodyMedium),
               const SizedBox(height: 24),
@@ -32,7 +34,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
                 onPressed: isBusy
                     ? null
                     : () => ref.read(authControllerProvider.notifier).signOut(),
-                child: const Text('Keluar'),
+                child: Text(l10n.signOut),
               ),
             ],
           ),

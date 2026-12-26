@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅; logo app dikerjakan (sebelum 2a-3); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; berikutnya 2a-4 (router & Pengaturan); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -24,7 +24,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | 🚧 tinggal uji iPhone |
 | 2a-1 | Token tema + preset Midnight/Daylight, ikut tema HP | ✅ 27 Des 2026 |
 | 2a-2 | Font & ikon dibundel | ✅ 27 Des 2026 |
-| 2a-3 | l10n id/en + pemilih bahasa | ⬜ |
+| 2a-3 | l10n id/en + pilihan bahasa (disimpan per HP) | ✅ 27 Des 2026 |
 | 2a-4 | go_router: navigasi bawah + guard login | ⬜ |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
@@ -116,12 +116,19 @@ sebagai titik awal, tema awal ikut HP, font Space Grotesk + Plus Jakarta Sans, n
 - `web/index.html`: judul & nama ikon iPhone "Kantong Kita" (sebelumnya `kantong_kita`), deskripsi
 **Selesai bila:** ikon baru tampil setelah app dipasang ulang ke layar utama Android & iPhone.
 
-### 2a-3 — Bahasa id/en ⬜
-- l10n ARB id/en + pemilih bahasa (D-17); pindahkan teks bertanda `L10N(2a)` ke ARB
+### 2a-3 — Bahasa id/en ✅
+Keputusan Fillian 27 Des: bahasa awal **ikut HP** (HP Inggris → Inggris, lainnya → Indonesia); pilihan bahasa
+disimpan **per HP**; tombol ganti bahasa **hanya di Pengaturan** (2a-4), tidak di layar masuk.
+- `flutter gen-l10n` (`l10n.yaml`): `lib/l10n/app_id.arb` (template) + `app_en.arb`; file Dart hasil generate ikut di-commit
+- `AppLanguage` (system/id/en) + `resolveAppLocale`; `LanguageController` + `SharedPreferencesLanguageStore` (LocalStorage di web); dibaca di `main` sebelum layar pertama
+- Teks bertanda `L10N(2a)` (layar masuk, Beranda sementara) dipindah ke ARB; delegasi lokal Material dari `material_ui`
+- Test: aturan bahasa HP, ganti bahasa langsung berlaku & tersimpan, kunci ARB id = en
+**Selesai bila:** analyze + test lolos; HP berbahasa Indonesia → layar masuk Indonesia; (opsional) Chrome PC berbahasa Inggris → Inggris.
 **STOP**
 
 ### 2a-4 — Router & app shell ⬜
 - go_router: navigasi bawah (Beranda, Transaksi, ＋, Laporan, Lainnya) + placeholder; guard login
+- Lainnya › Pengaturan › Bahasa (Ikuti bahasa HP / Bahasa Indonesia / English) + Tentang › Lisensi (X4)
 **STOP**
 
 ### 2a-5 — Komponen awal ⬜

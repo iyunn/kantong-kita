@@ -180,3 +180,15 @@ SVG sumber di `assets/brand/`; PNG web dirender dengan rsvg-convert (maskable: i
 masker bulat; apple-touch-icon tanpa transparansi). Ditemukan `web/index.html` masih bawaan template: judul &
 nama ikon iPhone `kantong_kita` → "Kantong Kita".
 
+---
+
+## 2026-12-27 — Tahap 2a-3: bahasa id/en
+
+Rancangan D-17 ("ikut bahasa sistem") ternyata asumsi Claude, sedangkan `user_settings.locale` di database default `id`
+tanpa opsi "ikut HP" → ditanyakan. Keputusan Fillian: ikut HP (Inggris → Inggris, lainnya → Indonesia), simpan
+**per HP**, pemilih hanya di Pengaturan. Dicek dari sumber Flutter: gen-l10n tidak lagi memakai paket sintetis
+(file ke `lib/l10n/`, ikut di-commit, `format: true` agar cocok dengan cek format CI) dan mengenali `material_ui`;
+delegasi lokal Material diambil dari `material_ui` (`GlobalMaterialLocalizations.delegates`), bukan
+`flutter_localizations`, agar tipe `MaterialLocalizations` cocok. `shared_preferences` 2.5.6 (`SharedPreferencesAsync`;
+di web memakai LocalStorage). Widget test kini memaksa bahasa Indonesia karena mesin uji berbahasa Inggris.
+`flutter analyze` + `flutter test` lolos; deploy, di Android (bahasa Indonesia) layar masuk tetap berbahasa Indonesia. **2a-3 selesai.**

@@ -1,0 +1,9 @@
+# Bahasa id/en (ARCHITECTURE D-17). File Dart dibuat otomatis oleh `flutter pub get`
+# / `flutter gen-l10n` ke lib/l10n/ dan ikut di-commit. Ubah teks di file .arb saja.
+arb-dir: lib/l10n
+template-arb-file: app_id.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+preferred-supported-locales: [id, en]
+nullable-getter: false
+format: true

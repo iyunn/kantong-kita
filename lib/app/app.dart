@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/home_placeholder_screen.dart';
+import 'package:kantong_kita/app/l10n/app_language.dart';
+import 'package:kantong_kita/app/l10n/l10n.dart';
+import 'package:kantong_kita/app/l10n/language_providers.dart';
 import 'package:kantong_kita/app/theme/theme_providers.dart';
 import 'package:kantong_kita/app/theme/token_text_scale.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Font (2a-2), l10n (2a-3), dan router go_router (2a-4) menyusul.
+// Router go_router + navigasi bawah menyusul di Tahap 2a-4.
 
 class KantongKitaApp extends ConsumerWidget {
   const KantongKitaApp({super.key});
@@ -14,10 +17,20 @@ class KantongKitaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authUserProvider);
+    final language = ref.watch(languageProvider);
 
     return MaterialApp(
-      title: 'Kantong Kita',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
+      locale: language.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Delegasi Material/Cupertino/Widgets dari material_ui (bukan
+      // flutter_localizations) agar cocok dengan widget material_ui.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      localeListResolutionCallback: (locales, _) => resolveAppLocale(locales),
       theme: ref.watch(lightThemeProvider),
       darkTheme: ref.watch(darkThemeProvider),
       themeMode: ref.watch(themeModeProvider),
@@ -44,6 +57,7 @@ class _SplashScreen extends StatelessWidget {
 }
 
 /// Ditampilkan bila aplikasi di-build tanpa `--dart-define-from-file=env/prod.json`.
+/// Pesan untuk pengembang, sengaja tidak diterjemahkan (tidak pernah dilihat user).
 class ConfigMissingApp extends StatelessWidget {
   const ConfigMissingApp({super.key});
 

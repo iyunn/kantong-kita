@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kantong_kita/app/app.dart';
 import 'package:kantong_kita/app/home_placeholder_screen.dart';
+import 'package:kantong_kita/app/l10n/app_language.dart';
+import 'package:kantong_kita/app/l10n/language_providers.dart';
+import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
@@ -49,8 +52,31 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> dispose() => _changes.close();
 }
 
-Widget _app(FakeAuthRepository repo) => ProviderScope(
-  overrides: [authRepositoryProvider.overrideWithValue(repo)],
+/// Penyimpanan bahasa palsu (tanpa LocalStorage).
+class FakeLanguageStore implements LanguageStore {
+  AppLanguage? saved;
+
+  @override
+  Future<AppLanguage> read() async => saved ?? AppLanguage.system;
+
+  @override
+  Future<void> write(AppLanguage language) async => saved = language;
+}
+
+/// Default Indonesia agar teks yang dicek tidak bergantung bahasa mesin uji
+/// (lingkungan test berbahasa Inggris).
+Widget _app(
+  FakeAuthRepository repo, {
+  AppLanguage language = AppLanguage.id,
+  LanguageStore? languageStore,
+}) => ProviderScope(
+  overrides: [
+    authRepositoryProvider.overrideWithValue(repo),
+    initialLanguageProvider.overrideWithValue(language),
+    languageStoreProvider.overrideWithValue(
+      languageStore ?? FakeLanguageStore(),
+    ),
+  ],
   child: const KantongKitaApp(),
 );
 
@@ -144,5 +170,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+  });
+
+  testWidgets('bahasa Inggris → teks layar masuk berbahasa Inggris', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(repo, language: AppLanguage.en));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsOneWidget);
+    await tester.tap(find.byKey(SignInScreen.submitKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email'), findsOneWidget);
+  });
+
+  testWidgets('ikut bahasa HP: HP berbahasa Inggris → Inggris', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(_app(repo, language: AppLanguage.system));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('ikut bahasa HP: bahasa lain → Indonesia', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(_app(repo, language: AppLanguage.system));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Masuk'), findsOneWidget);
+  });
+
+  testWidgets('ganti bahasa langsung berlaku & tersimpan di HP', (
+    tester,
+  ) async {
+    final store = FakeLanguageStore();
+    await tester.pumpWidget(_app(repo, languageStore: store));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SignInScreen)),
+    );
+    await container.read(languageProvider.notifier).select(AppLanguage.en);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(store.saved, AppLanguage.en);
   });
 }

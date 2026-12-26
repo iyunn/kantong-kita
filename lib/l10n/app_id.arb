@@ -1,0 +1,75 @@
+{
+  "@@locale": "id",
+  "appTitle": "Kantong Kita",
+  "@appTitle": {
+    "description": "Nama app (judul tab, layar masuk). Tidak diterjemahkan."
+  },
+  "signInEmailLabel": "Email",
+  "@signInEmailLabel": {
+    "description": "Label kolom email di layar masuk."
+  },
+  "signInPasswordLabel": "Password",
+  "@signInPasswordLabel": {
+    "description": "Label kolom password di layar masuk."
+  },
+  "signInShowPassword": "Tampilkan password",
+  "@signInShowPassword": {
+    "description": "Tooltip ikon mata saat password tersembunyi."
+  },
+  "signInHidePassword": "Sembunyikan password",
+  "@signInHidePassword": {
+    "description": "Tooltip ikon mata saat password terlihat."
+  },
+  "signInSubmit": "Masuk",
+  "@signInSubmit": {
+    "description": "Tombol utama layar masuk."
+  },
+  "signInEmailRequired": "Email belum diisi",
+  "@signInEmailRequired": {
+    "description": "Validasi: kolom email kosong."
+  },
+  "signInEmailInvalid": "Format email tidak valid",
+  "@signInEmailInvalid": {
+    "description": "Validasi: format email salah."
+  },
+  "signInPasswordRequired": "Password belum diisi",
+  "@signInPasswordRequired": {
+    "description": "Validasi: kolom password kosong."
+  },
+  "signInErrorInvalidCredentials": "Email atau password salah",
+  "@signInErrorInvalidCredentials": {
+    "description": "Error masuk: email/password salah."
+  },
+  "signInErrorEmailNotConfirmed": "Email belum dikonfirmasi",
+  "@signInErrorEmailNotConfirmed": {
+    "description": "Error masuk: email belum dikonfirmasi."
+  },
+  "signInErrorRateLimited": "Terlalu banyak percobaan. Tunggu sebentar.",
+  "@signInErrorRateLimited": {
+    "description": "Error masuk: dibatasi karena terlalu sering."
+  },
+  "signInErrorNetwork": "Tidak ada koneksi. Coba lagi.",
+  "@signInErrorNetwork": {
+    "description": "Error masuk: tanpa koneksi."
+  },
+  "signInErrorUnknown": "Gagal masuk. Coba lagi.",
+  "@signInErrorUnknown": {
+    "description": "Error masuk: penyebab lain."
+  },
+  "signOut": "Keluar",
+  "@signOut": {
+    "description": "Tombol keluar dari akun."
+  },
+  "languageSystem": "Ikuti bahasa HP",
+  "@languageSystem": {
+    "description": "Pilihan bahasa: ikut bahasa HP (Pengaturan, Tahap 2a-4)."
+  },
+  "languageIndonesian": "Bahasa Indonesia",
+  "@languageIndonesian": {
+    "description": "Pilihan bahasa Indonesia — ditulis dalam bahasanya sendiri."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Pilihan bahasa Inggris — ditulis dalam bahasanya sendiri."
+  }
+}

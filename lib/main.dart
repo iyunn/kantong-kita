@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/app.dart';
+import 'package:kantong_kita/app/l10n/language_providers.dart';
+import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/licenses.dart';
 import 'package:kantong_kita/core/config/app_config.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,5 +22,13 @@ Future<void> main() async {
     publishableKey: config.supabasePublishableKey,
   );
 
-  runApp(const ProviderScope(child: KantongKitaApp()));
+  // Bahasa dibaca sebelum layar pertama agar tidak berkedip ganti bahasa.
+  final language = await SharedPreferencesLanguageStore().read();
+
+  runApp(
+    ProviderScope(
+      overrides: [initialLanguageProvider.overrideWithValue(language)],
+      child: const KantongKitaApp(),
+    ),
+  );
 }

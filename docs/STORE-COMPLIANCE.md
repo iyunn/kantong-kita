@@ -96,6 +96,7 @@ Cek ulang terakhir: **20 Desember 2026** (target OS terbaru: Android 17, iOS 27)
 | Dompet, grup, kategori, transaksi, anggaran, berulang, utang, target, profil tema, pengaturan | Supabase PostgreSQL, terlindungi RLS per user (D-33) | Ya — ke Supabase (pemroses); tidak dibagikan ke pihak lain |
 | File backup/CSV/PDF | Perangkat user (diunduh) | Hanya bila user membagikannya sendiri |
 | PIN kunci app | Perangkat (hash) | Tidak |
+| Pilihan bahasa | Perangkat (`shared_preferences` / LocalStorage browser) | Tidak |
 | Log crash / analitik | — | **Tidak ada di v1** (PRD Q7) |
 | Lokasi, kontak, kamera, SMS | — | Tidak dikumpulkan |
 

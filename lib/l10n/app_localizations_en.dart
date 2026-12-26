@@ -1,0 +1,65 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Kantong Kita';
+
+  @override
+  String get signInEmailLabel => 'Email';
+
+  @override
+  String get signInPasswordLabel => 'Password';
+
+  @override
+  String get signInShowPassword => 'Show password';
+
+  @override
+  String get signInHidePassword => 'Hide password';
+
+  @override
+  String get signInSubmit => 'Sign in';
+
+  @override
+  String get signInEmailRequired => 'Enter your email';
+
+  @override
+  String get signInEmailInvalid => 'Invalid email format';
+
+  @override
+  String get signInPasswordRequired => 'Enter your password';
+
+  @override
+  String get signInErrorInvalidCredentials => 'Wrong email or password';
+
+  @override
+  String get signInErrorEmailNotConfirmed => 'Email not confirmed yet';
+
+  @override
+  String get signInErrorRateLimited => 'Too many attempts. Please wait.';
+
+  @override
+  String get signInErrorNetwork => 'No connection. Try again.';
+
+  @override
+  String get signInErrorUnknown => 'Couldn\'t sign in. Try again.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get languageSystem => 'Use device language';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageEnglish => 'English';
+}

@@ -1,11 +1,10 @@
 import 'package:flutter/services.dart' show TextInput;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
-
-// L10N(2a): teks masih hardcoded bahasa Indonesia; dipindah ke ARB id/en di Tahap 2a.
 
 /// Layar masuk (Fase 1: email + password, akun dibuat lewat dashboard — D-32).
 class SignInScreen extends ConsumerStatefulWidget {
@@ -45,7 +44,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final action = ref.watch(authControllerProvider);
     final isLoading = action.isLoading;
-    final errorText = action.hasError ? _messageFor(action.error) : null;
+    final l10n = context.l10n;
+    final errorText = action.hasError ? _messageFor(action.error, l10n) : null;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -61,7 +61,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('Kantong Kita', style: textTheme.headlineMedium),
+                      Text(l10n.appTitle, style: textTheme.headlineMedium),
                       const SizedBox(height: 32),
                       TextFormField(
                         key: SignInScreen.emailFieldKey,
@@ -71,8 +71,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
                         autocorrect: false,
-                        decoration: const InputDecoration(labelText: 'Email'),
-                        validator: _validateEmail,
+                        decoration: InputDecoration(
+                          labelText: l10n.signInEmailLabel,
+                        ),
+                        validator: (value) => _validateEmail(value, l10n),
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
@@ -83,11 +85,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: l10n.signInPasswordLabel,
                           suffixIcon: IconButton(
                             tooltip: _obscurePassword
-                                ? 'Tampilkan password'
-                                : 'Sembunyikan password',
+                                ? l10n.signInShowPassword
+                                : l10n.signInHidePassword,
                             icon: TokenIcon(
                               _obscurePassword ? AppIcon.show : AppIcon.hide,
                             ),
@@ -97,7 +99,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           ),
                         ),
                         validator: (value) => (value == null || value.isEmpty)
-                            ? 'Password belum diisi'
+                            ? l10n.signInPasswordRequired
                             : null,
                         onFieldSubmitted: (_) => _submit(),
                       ),
@@ -121,7 +123,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Masuk'),
+                            : Text(l10n.signInSubmit),
                       ),
                     ],
                   ),
@@ -135,24 +137,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 }
 
-String? _validateEmail(String? value) {
+String? _validateEmail(String? value, AppLocalizations l10n) {
   final email = value?.trim() ?? '';
-  if (email.isEmpty) return 'Email belum diisi';
+  if (email.isEmpty) return l10n.signInEmailRequired;
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-    return 'Format email tidak valid';
+    return l10n.signInEmailInvalid;
   }
   return null;
 }
 
-String _messageFor(Object? error) {
+String _messageFor(Object? error, AppLocalizations l10n) {
   final failure = error is SignInException
       ? error.failure
       : SignInFailure.unknown;
   return switch (failure) {
-    SignInFailure.invalidCredentials => 'Email atau password salah',
-    SignInFailure.emailNotConfirmed => 'Email belum dikonfirmasi',
-    SignInFailure.rateLimited => 'Terlalu banyak percobaan. Tunggu sebentar.',
-    SignInFailure.network => 'Tidak ada koneksi. Coba lagi.',
-    SignInFailure.unknown => 'Gagal masuk. Coba lagi.',
+    SignInFailure.invalidCredentials => l10n.signInErrorInvalidCredentials,
+    SignInFailure.emailNotConfirmed => l10n.signInErrorEmailNotConfirmed,
+    SignInFailure.rateLimited => l10n.signInErrorRateLimited,
+    SignInFailure.network => l10n.signInErrorNetwork,
+    SignInFailure.unknown => l10n.signInErrorUnknown,
   };
 }

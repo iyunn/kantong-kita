@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kantong Kita",
+  "signInEmailLabel": "Email",
+  "signInPasswordLabel": "Password",
+  "signInShowPassword": "Show password",
+  "signInHidePassword": "Hide password",
+  "signInSubmit": "Sign in",
+  "signInEmailRequired": "Enter your email",
+  "signInEmailInvalid": "Invalid email format",
+  "signInPasswordRequired": "Enter your password",
+  "signInErrorInvalidCredentials": "Wrong email or password",
+  "signInErrorEmailNotConfirmed": "Email not confirmed yet",
+  "signInErrorRateLimited": "Too many attempts. Please wait.",
+  "signInErrorNetwork": "No connection. Try again.",
+  "signInErrorUnknown": "Couldn't sign in. Try again.",
+  "signOut": "Sign out",
+  "languageSystem": "Use device language",
+  "languageIndonesian": "Bahasa Indonesia",
+  "languageEnglish": "English"
+}

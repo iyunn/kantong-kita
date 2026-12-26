@@ -199,6 +199,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | AI | Tanpa AI dulu |
 | Data & akun | 19 Des: offline + sinkron nanti, v1 lokal per HP. **Diubah 25–26 Des:** Fase 1 online — Flutter Web di Vercel (Android & iPhone) + Supabase dengan login email; offline & APK menyusul (alasan: setup Android Studio memberatkan) |
 | Ikon & penanda | 27 Des: ikon app **Phosphor**; kategori, grup dompet, dompet, target & utang boleh **emoji (dari keyboard HP) atau ikon**; font hanya Space Grotesk + Plus Jakarta Sans dulu |
+| Bahasa | 27 Des: bahasa awal ikut HP (Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP; pemilih bahasa hanya di Pengaturan |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

@@ -37,6 +37,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.18.6
   flutter_riverpod: ^3.5.0
+  # l10n (D-17): versi intl dikunci oleh Flutter SDK, maka `any`.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +59,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Membuat lib/l10n/app_localizations*.dart dari file .arb (lihat l10n.yaml).
+  generate: true
+
   # Material Icons masih dipakai widget Material bawaan (mis. panah kembali);
   # ikon tampilan app memakai Phosphor lewat AppIcon (lib/app/theme/app_icons.dart).
   # Font ikon di-tree-shake saat build release: hanya glyph yang dipakai ikut terkirim.
