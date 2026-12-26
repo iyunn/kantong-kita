@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2b-1 selesai (Money & waktu); berikutnya 2b-2; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2b-2 selesai (view saldo + ikut dijumlah per dompet); berikutnya 2b-3; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -17,7 +17,7 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 | Dokumen | Isi |
 |---|---|
 | `PRD.md` | Scope v1, keputusan Fillian 19 Des, pertanyaan terbuka Q1–Q9 |
-| `ARCHITECTURE.md` | Keputusan D-01–D-39 (D-30 = Fase 1 online, D-38 = model token, D-39 = ikon & penanda emoji), skema, rencana Fase 2, konvensi |
+| `ARCHITECTURE.md` | Keputusan D-01–D-40 (D-30 = Fase 1 online, D-38 = model token, D-39 = ikon & penanda emoji), skema, rencana Fase 2, konvensi |
 | `ROADMAP.md` | Tahap 0–9, masing-masing diakhiri STOP |
 | `STYLEGUIDE.md` | Registri token (warna/bentuk/font), preset Midnight & Daylight (titik awal disetujui 27 Des), aturan teks minim |
 | `STORE-COMPLIANCE.md` | Syarat Play, App Store, regulasi + status; syarat yang aktif bila sinkron/AI ditambah |
@@ -48,9 +48,11 @@ Migrasi yang sudah di-push (`npx supabase db push --remote`):
 |---|---|
 | `20261227000100_core.sql` | Tabel `user_settings` (dibuat otomatis lewat trigger `on_auth_user_created`), `wallet_groups`, `wallets`, `categories`, `transactions`; trigger `updated_at`; validasi kategori (sub 1 tingkat, jenis sama induk) & transaksi (jenis kategori cocok, transfer mata uang sama); foreign key gabungan `(id, user_id)` agar baris hanya merujuk data milik user yang sama |
 | `20261227000200_rls.sql` | RLS semua tabel; policy select/insert/update `user_id = (select auth.uid())`; hak DELETE dicabut (soft delete); anon tanpa akses |
+| `20261227000300_balances.sql` | Di-push 27 Des (2b-2). View saldo `wallet_balances`, `wallet_group_balances`, `balance_totals` (`security_invoker`, hanya baca, D-40) |
+| `20261227000400_include_in_total.sql` | Di-push 27 Des. Kolom `wallets.include_in_total` + trigger arsip → default tidak ikut; total grup & total memakai pilihan ini |
 
-Uji: `supabase/tests/rls_core.sql` (13 skenario) — **lulus** di Supabase (27 Des) dan di PostgreSQL uji workspace Claude.
-Belum ada: `budgets`, `recurring_rules`, `debts`, `goals`, `theme_profiles`, fungsi saldo/laporan (tahap berikutnya).
+Uji: `supabase/tests/balances.sql` (12 skenario saldo & ikut dijumlah, lulus di PostgreSQL uji Claude & Supabase 27 Des) · `supabase/tests/rls_core.sql` (13 skenario) — **lulus** di Supabase (27 Des) dan di PostgreSQL uji workspace Claude.
+Belum ada: `budgets`, `recurring_rules`, `debts`, `goals`, `theme_profiles`, fungsi laporan (tahap berikutnya).
 Uang `bigint` satuan terkecil; `transactions.amount` > 0 kecuali `adjustment` (boleh negatif).
 
 ## 5. File Structure

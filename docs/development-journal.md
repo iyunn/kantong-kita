@@ -252,3 +252,16 @@ Rp10 triliun agar satuan terkecil tetap di bawah batas aman bilangan bulat JavaS
 menghitung di UTC agar pergantian jam musim panas tidak menggeser tanggal.
 `flutter analyze` + `flutter test` lolos. **2b-1 selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2b-2: saldo di database
+
+Tiga view `security_invoker` (dompet, grup, total). Diuji di PostgreSQL 16 workspace Claude dengan tiruan `auth`:
+`balances.sql` lulus, `rls_core.sql` tetap lulus, tidak ada baris tertinggal setelah ROLLBACK. Uji negatif: rumus biaya
+transfer sengaja dirusak → test berhenti di "GAGAL 1" (test benar-benar mendeteksi kesalahan). Keputusan Claude yang
+perlu Fillian ketahui (D-40): dompet diarsipkan tidak ikut total grup & total, saldonya tetap terlihat di dompet itu.Migrasi `…000300` di-push. Fillian meminta tiap dompet bisa diatur ikut dijumlah atau tidak (arsip → default tidak)
+→ migrasi `…000400`. Rancangan pertama ("pilihan eksplisit user menang bila dikirim bersamaan") tidak bisa dibedakan
+di database dari "tidak memilih" bila nilainya sama → disederhanakan: setiap perubahan arsip mereset ke bawaan,
+sesudahnya bebas diubah. Diuji ulang di database bersih: `rls_core.sql` & `balances.sql` lulus.
+Migrasi `…000400` di-push; `balances.sql` **lulus di Supabase SQL Editor**. **2b-2 selesai.**
+

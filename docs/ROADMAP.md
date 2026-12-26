@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b-1 ✅; berikutnya 2b-2 (saldo di database); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b-1 ✅, 2b-2 ✅; berikutnya 2b-3 (repository); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -29,7 +29,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ✅ 27 Des 2026 |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) + format rupiah | ✅ 27 Des 2026 (2a utuh: tinggal review preset di iPhone) |
 | 2b-1 | `Money`, `Currency`, baca input nominal, `CalendarDate` / waktu transaksi | ✅ 27 Des 2026 |
-| 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + uji RLS | ⬜ |
+| 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + ikut dijumlah per dompet + uji RLS | ✅ 27 Des 2026 |
 | 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
@@ -170,8 +170,11 @@ Dipecah tiga (27 Des), masing-masing STOP.
 **Selesai bila:** analyze + test lolos.
 **STOP**
 
-### 2b-2 — Saldo di database ⬜
-- migrasi `…_balances.sql`: view/fungsi saldo dompet, grup, total (D-15, D-35) dengan RLS + uji di PostgreSQL & Supabase
+### 2b-2 — Saldo di database ✅
+- migrasi `20261227000300_balances.sql`: view `wallet_balances`, `wallet_group_balances`, `balance_totals` (`security_invoker`, hanya baca, anon tanpa akses) — D-15, D-35, D-40
+- migrasi `20261227000400_include_in_total.sql`: pilihan **ikut dijumlah** per dompet (permintaan Fillian), arsip → default tidak ikut
+- `supabase/tests/balances.sql` (12 skenario, termasuk ikut dijumlah): saldo per jenis transaksi, transfer + biaya antar-grup, soft delete & restore, dompet terhapus/diarsipkan, grup kosong, total, isolasi user B, view hanya baca, anon ditolak
+**Selesai bila:** lulus di PostgreSQL uji Claude ✅ dan di Supabase SQL Editor ✅; `rls_core.sql` tetap lulus.
 **STOP**
 
 ### 2b-3 — Repository ⬜
@@ -179,7 +182,7 @@ Dipecah tiga (27 Des), masing-masing STOP.
 **STOP**
 
 ## Tahap 2c — Grup dompet, dompet, kategori ⬜
-- CRUD grup dompet (D-06), dompet (jenis, grup, saldo awal, arsip, urutan)
+- CRUD grup dompet (D-06), dompet (jenis, grup, saldo awal, arsip, urutan, **ikut dijumlah ke total** — D-40)
 - Kategori bawaan id/en dengan emoji (draf → review Fillian, Q3) + CRUD kategori
 - Penanda emoji (keyboard HP) atau ikon (katalog Phosphor terkurasi) untuk grup, dompet, kategori (D-39)
 - Onboarding singkat (PRD A1)
