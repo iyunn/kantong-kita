@@ -334,6 +334,150 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Minus {amount}'**
   String amountNegativeSemantics(String amount);
+
+  /// Kategori bawaan (expense), system_key "food".
+  ///
+  /// In id, this message translates to:
+  /// **'Makan & Minum'**
+  String get categoryFood;
+
+  /// Kategori bawaan (expense), system_key "groceries".
+  ///
+  /// In id, this message translates to:
+  /// **'Belanja Harian'**
+  String get categoryGroceries;
+
+  /// Kategori bawaan (expense), system_key "transport".
+  ///
+  /// In id, this message translates to:
+  /// **'Transportasi'**
+  String get categoryTransport;
+
+  /// Kategori bawaan (expense), system_key "housing".
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat Tinggal'**
+  String get categoryHousing;
+
+  /// Kategori bawaan (expense), system_key "bills".
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan'**
+  String get categoryBills;
+
+  /// Kategori bawaan (expense), system_key "phone_internet".
+  ///
+  /// In id, this message translates to:
+  /// **'Pulsa & Internet'**
+  String get categoryPhoneInternet;
+
+  /// Kategori bawaan (expense), system_key "health".
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan'**
+  String get categoryHealth;
+
+  /// Kategori bawaan (expense), system_key "education".
+  ///
+  /// In id, this message translates to:
+  /// **'Pendidikan'**
+  String get categoryEducation;
+
+  /// Kategori bawaan (expense), system_key "entertainment".
+  ///
+  /// In id, this message translates to:
+  /// **'Hiburan'**
+  String get categoryEntertainment;
+
+  /// Kategori bawaan (expense), system_key "clothing_care".
+  ///
+  /// In id, this message translates to:
+  /// **'Pakaian & Perawatan'**
+  String get categoryClothingCare;
+
+  /// Kategori bawaan (expense), system_key "gifts_social".
+  ///
+  /// In id, this message translates to:
+  /// **'Hadiah & Sosial'**
+  String get categoryGiftsSocial;
+
+  /// Kategori bawaan (expense), system_key "charity".
+  ///
+  /// In id, this message translates to:
+  /// **'Sedekah & Donasi'**
+  String get categoryCharity;
+
+  /// Kategori bawaan (expense), system_key "installments".
+  ///
+  /// In id, this message translates to:
+  /// **'Cicilan'**
+  String get categoryInstallments;
+
+  /// Kategori bawaan (expense), system_key "inventory".
+  ///
+  /// In id, this message translates to:
+  /// **'Stok Barang'**
+  String get categoryInventory;
+
+  /// Kategori bawaan (expense), system_key "business_operations".
+  ///
+  /// In id, this message translates to:
+  /// **'Operasional Usaha'**
+  String get categoryBusinessOperations;
+
+  /// Kategori bawaan (expense), system_key "other_expense".
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get categoryOtherExpense;
+
+  /// Kategori bawaan (income), system_key "salary".
+  ///
+  /// In id, this message translates to:
+  /// **'Gaji'**
+  String get categorySalary;
+
+  /// Kategori bawaan (income), system_key "sales".
+  ///
+  /// In id, this message translates to:
+  /// **'Penjualan'**
+  String get categorySales;
+
+  /// Kategori bawaan (income), system_key "bonus_gifts".
+  ///
+  /// In id, this message translates to:
+  /// **'Bonus & Hadiah'**
+  String get categoryBonusGifts;
+
+  /// Kategori bawaan (income), system_key "investment".
+  ///
+  /// In id, this message translates to:
+  /// **'Investasi'**
+  String get categoryInvestment;
+
+  /// Kategori bawaan (income), system_key "refund".
+  ///
+  /// In id, this message translates to:
+  /// **'Pengembalian Dana'**
+  String get categoryRefund;
+
+  /// Kategori bawaan (income), system_key "other_income".
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get categoryOtherIncome;
+
+  /// Nama grup dompet bawaan (dibuat saat onboarding).
+  ///
+  /// In id, this message translates to:
+  /// **'Pribadi'**
+  String get groupPersonal;
+
+  /// Nama grup dompet bawaan (dibuat saat onboarding).
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha Sampingan'**
+  String get groupSideBusiness;
 }
 
 class _AppLocalizationsDelegate

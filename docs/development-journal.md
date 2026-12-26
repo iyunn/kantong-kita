@@ -277,3 +277,13 @@ Arsip & "ikut dijumlah" dikirim sebagai update terpisah agar cocok dengan trigge
 ke "tanpa grup" lalu grup di-soft delete (dua langkah, aman diulang).
 `flutter analyze` + `flutter test` lolos. **2b-3 selesai — Tahap 2b selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2c dimulai: 2c-1 data bawaan
+
+Draf kategori bawaan ditampilkan → disetujui Fillian (PRD Q3 selesai). Keputusan lain: Dompet & Kategori di Lainnya,
+onboarding singkat, grup bawaan "Pribadi" + "Usaha Sampingan". 2c dipecah empat. Data bawaan dibuat lewat RPC
+`seed_defaults` (D-41) agar atomik & sekali jalan. Diuji di PostgreSQL workspace: `onboarding.sql` (7 skenario,
+termasuk kegagalan di tengah tidak menyisakan data) lulus; `rls_core.sql` & `balances.sql` tetap lulus.
+`flutter analyze` + `flutter test` lolos; migrasi `…000500` di-push; `onboarding.sql` **lulus di Supabase**. **2c-1 selesai.**
+

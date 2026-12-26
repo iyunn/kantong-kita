@@ -136,4 +136,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String amountNegativeSemantics(String amount) {
     return 'Minus $amount';
   }
+
+  @override
+  String get categoryFood => 'Food & Drinks';
+
+  @override
+  String get categoryGroceries => 'Groceries';
+
+  @override
+  String get categoryTransport => 'Transport';
+
+  @override
+  String get categoryHousing => 'Housing';
+
+  @override
+  String get categoryBills => 'Bills';
+
+  @override
+  String get categoryPhoneInternet => 'Phone & Internet';
+
+  @override
+  String get categoryHealth => 'Health';
+
+  @override
+  String get categoryEducation => 'Education';
+
+  @override
+  String get categoryEntertainment => 'Entertainment';
+
+  @override
+  String get categoryClothingCare => 'Clothing & Care';
+
+  @override
+  String get categoryGiftsSocial => 'Gifts & Social';
+
+  @override
+  String get categoryCharity => 'Charity & Donations';
+
+  @override
+  String get categoryInstallments => 'Installments';
+
+  @override
+  String get categoryInventory => 'Inventory';
+
+  @override
+  String get categoryBusinessOperations => 'Business Operations';
+
+  @override
+  String get categoryOtherExpense => 'Other';
+
+  @override
+  String get categorySalary => 'Salary';
+
+  @override
+  String get categorySales => 'Sales';
+
+  @override
+  String get categoryBonusGifts => 'Bonus & Gifts';
+
+  @override
+  String get categoryInvestment => 'Investment';
+
+  @override
+  String get categoryRefund => 'Refund';
+
+  @override
+  String get categoryOtherIncome => 'Other';
+
+  @override
+  String get groupPersonal => 'Personal';
+
+  @override
+  String get groupSideBusiness => 'Side Business';
 }

@@ -183,5 +183,101 @@
         "example": "Rp25.000"
       }
     }
+  },
+  "categoryFood": "Makan & Minum",
+  "@categoryFood": {
+    "description": "Kategori bawaan (expense), system_key \"food\"."
+  },
+  "categoryGroceries": "Belanja Harian",
+  "@categoryGroceries": {
+    "description": "Kategori bawaan (expense), system_key \"groceries\"."
+  },
+  "categoryTransport": "Transportasi",
+  "@categoryTransport": {
+    "description": "Kategori bawaan (expense), system_key \"transport\"."
+  },
+  "categoryHousing": "Tempat Tinggal",
+  "@categoryHousing": {
+    "description": "Kategori bawaan (expense), system_key \"housing\"."
+  },
+  "categoryBills": "Tagihan",
+  "@categoryBills": {
+    "description": "Kategori bawaan (expense), system_key \"bills\"."
+  },
+  "categoryPhoneInternet": "Pulsa & Internet",
+  "@categoryPhoneInternet": {
+    "description": "Kategori bawaan (expense), system_key \"phone_internet\"."
+  },
+  "categoryHealth": "Kesehatan",
+  "@categoryHealth": {
+    "description": "Kategori bawaan (expense), system_key \"health\"."
+  },
+  "categoryEducation": "Pendidikan",
+  "@categoryEducation": {
+    "description": "Kategori bawaan (expense), system_key \"education\"."
+  },
+  "categoryEntertainment": "Hiburan",
+  "@categoryEntertainment": {
+    "description": "Kategori bawaan (expense), system_key \"entertainment\"."
+  },
+  "categoryClothingCare": "Pakaian & Perawatan",
+  "@categoryClothingCare": {
+    "description": "Kategori bawaan (expense), system_key \"clothing_care\"."
+  },
+  "categoryGiftsSocial": "Hadiah & Sosial",
+  "@categoryGiftsSocial": {
+    "description": "Kategori bawaan (expense), system_key \"gifts_social\"."
+  },
+  "categoryCharity": "Sedekah & Donasi",
+  "@categoryCharity": {
+    "description": "Kategori bawaan (expense), system_key \"charity\"."
+  },
+  "categoryInstallments": "Cicilan",
+  "@categoryInstallments": {
+    "description": "Kategori bawaan (expense), system_key \"installments\"."
+  },
+  "categoryInventory": "Stok Barang",
+  "@categoryInventory": {
+    "description": "Kategori bawaan (expense), system_key \"inventory\"."
+  },
+  "categoryBusinessOperations": "Operasional Usaha",
+  "@categoryBusinessOperations": {
+    "description": "Kategori bawaan (expense), system_key \"business_operations\"."
+  },
+  "categoryOtherExpense": "Lainnya",
+  "@categoryOtherExpense": {
+    "description": "Kategori bawaan (expense), system_key \"other_expense\"."
+  },
+  "categorySalary": "Gaji",
+  "@categorySalary": {
+    "description": "Kategori bawaan (income), system_key \"salary\"."
+  },
+  "categorySales": "Penjualan",
+  "@categorySales": {
+    "description": "Kategori bawaan (income), system_key \"sales\"."
+  },
+  "categoryBonusGifts": "Bonus & Hadiah",
+  "@categoryBonusGifts": {
+    "description": "Kategori bawaan (income), system_key \"bonus_gifts\"."
+  },
+  "categoryInvestment": "Investasi",
+  "@categoryInvestment": {
+    "description": "Kategori bawaan (income), system_key \"investment\"."
+  },
+  "categoryRefund": "Pengembalian Dana",
+  "@categoryRefund": {
+    "description": "Kategori bawaan (income), system_key \"refund\"."
+  },
+  "categoryOtherIncome": "Lainnya",
+  "@categoryOtherIncome": {
+    "description": "Kategori bawaan (income), system_key \"other_income\"."
+  },
+  "groupPersonal": "Pribadi",
+  "@groupPersonal": {
+    "description": "Nama grup dompet bawaan (dibuat saat onboarding)."
+  },
+  "groupSideBusiness": "Usaha Sampingan",
+  "@groupSideBusiness": {
+    "description": "Nama grup dompet bawaan (dibuat saat onboarding)."
   }
 }

@@ -138,4 +138,76 @@ class AppLocalizationsId extends AppLocalizations {
   String amountNegativeSemantics(String amount) {
     return 'Minus $amount';
   }
+
+  @override
+  String get categoryFood => 'Makan & Minum';
+
+  @override
+  String get categoryGroceries => 'Belanja Harian';
+
+  @override
+  String get categoryTransport => 'Transportasi';
+
+  @override
+  String get categoryHousing => 'Tempat Tinggal';
+
+  @override
+  String get categoryBills => 'Tagihan';
+
+  @override
+  String get categoryPhoneInternet => 'Pulsa & Internet';
+
+  @override
+  String get categoryHealth => 'Kesehatan';
+
+  @override
+  String get categoryEducation => 'Pendidikan';
+
+  @override
+  String get categoryEntertainment => 'Hiburan';
+
+  @override
+  String get categoryClothingCare => 'Pakaian & Perawatan';
+
+  @override
+  String get categoryGiftsSocial => 'Hadiah & Sosial';
+
+  @override
+  String get categoryCharity => 'Sedekah & Donasi';
+
+  @override
+  String get categoryInstallments => 'Cicilan';
+
+  @override
+  String get categoryInventory => 'Stok Barang';
+
+  @override
+  String get categoryBusinessOperations => 'Operasional Usaha';
+
+  @override
+  String get categoryOtherExpense => 'Lainnya';
+
+  @override
+  String get categorySalary => 'Gaji';
+
+  @override
+  String get categorySales => 'Penjualan';
+
+  @override
+  String get categoryBonusGifts => 'Bonus & Hadiah';
+
+  @override
+  String get categoryInvestment => 'Investasi';
+
+  @override
+  String get categoryRefund => 'Pengembalian Dana';
+
+  @override
+  String get categoryOtherIncome => 'Lainnya';
+
+  @override
+  String get groupPersonal => 'Pribadi';
+
+  @override
+  String get groupSideBusiness => 'Usaha Sampingan';
 }

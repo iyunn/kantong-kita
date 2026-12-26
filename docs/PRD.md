@@ -182,7 +182,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 |---|---|---|
 | Q1 | **Elemen desain yang dikunci** (tidak bisa dikustom user) | Menunggu Fillian — "desain tertentu yang akan saya tetapkan nanti" |
 | Q2 | **Arah visual & preset bawaan** ("Midnight" gelap & "Daylight" terang di STYLEGUIDE §2) | 27 Des: draf disetujui sebagai titik awal ("nanti aku sesuaikan"); tema awal ikut HP; font & navigasi bawah dikonfirmasi. Review akhir di kedua HP setelah 2a-2 |
-| Q3 | Daftar kategori bawaan | Draf dibuat Tahap 2c, direview Fillian |
+| Q3 | Daftar kategori bawaan | 27 Des: **disetujui** — 16 pengeluaran (🍜 Makan & Minum … 🧩 Lainnya, termasuk 📦 Stok Barang & 🧾 Operasional Usaha) + 6 pemasukan (💰 Gaji, 🏪 Penjualan, …); daftar di `default_catalog.dart` |
 | Q4 | Mata uang selain IDR di v1 | Default: IDR saja; skema siap multi-mata uang |
 | Q5 | **Versi minimum** yang didukung (Android `minSdk`, iOS deployment target) + model & versi OS HP uji | Target sudah dipastikan terbaru: Android 17 (API 37), iOS 27 SDK (D-29, 20 Des 2026). Minimum menunggu Fillian |
 | Q6 | Kapan masuk store (akun Play US$25 sekali, Apple US$99/tahun) | Ditunda — "publish belakangan" |
@@ -203,6 +203,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Navigasi | 27 Des: label menu bawah awalnya hanya menu aktif → **direvisi setelah dicoba di HP: label selalu tampil, gaya Bank Jago, tanpa latar pil**; Lainnya = kotak (fitur keuangan) + daftar (Pengaturan, Tentang); ＋ membuka sheet "Segera hadir" sampai Tahap 2d |
 | Format uang | 27 Des: format Indonesia di kedua bahasa (`Rp25.000`); ringkas `Rp25rb` / `Rp1,5jt` di grafik & chip |
 | Total saldo | 27 Des: tiap dompet bisa diatur **ikut dijumlah ke total atau tidak**; dompet diarsipkan otomatis tidak ikut (bisa dinyalakan lagi) |
+| Onboarding & grup | 27 Des: Dompet & Kategori di Lainnya; login pertama → onboarding singkat (dompet pertama, bisa dilewati); grup bawaan Pribadi + Usaha Sampingan |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅ (2b-1…2b-3); berikutnya 2c (grup dompet, dompet, kategori); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅ (data bawaan); berikutnya 2c-2 (onboarding); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -31,7 +31,10 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2b-1 | `Money`, `Currency`, baca input nominal, `CalendarDate` / waktu transaksi | ✅ 27 Des 2026 |
 | 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + ikut dijumlah per dompet + uji RLS | ✅ 27 Des 2026 |
 | 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ✅ 27 Des 2026 |
-| 2c | Grup dompet, dompet, kategori | ⬜ |
+| 2c-1 | Data bawaan: grup Pribadi + Usaha Sampingan, 22 kategori bawaan (RPC `seed_defaults`) | ✅ 27 Des 2026 |
+| 2c-2 | Layar onboarding (dompet pertama, bisa dilewati) | ⬜ |
+| 2c-3 | Layar Dompet & grup (Lainnya) | ⬜ |
+| 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
 | 3b | Transaksi berulang + pengingat di app | ⬜ |
@@ -185,12 +188,29 @@ Dipecah tiga (27 Des), masing-masing STOP.
 - Test: pemetaan error, `Marker`, pemetaan baris dompet/grup/kategori/saldo (query Supabase sungguhan diuji di layar 2c)
 **STOP**
 
-## Tahap 2c — Grup dompet, dompet, kategori ⬜
-- CRUD grup dompet (D-06), dompet (jenis, grup, saldo awal, arsip, urutan, **ikut dijumlah ke total** — D-40)
-- Kategori bawaan id/en dengan emoji (draf → review Fillian, Q3) + CRUD kategori
-- Penanda emoji (keyboard HP) atau ikon (katalog Phosphor terkurasi) untuk grup, dompet, kategori (D-39)
-- Onboarding singkat (PRD A1)
-**Selesai bila:** semua bisa dikelola di kedua HP; data sama di keduanya setelah dimuat ulang.
+## Tahap 2c — Grup dompet, dompet, kategori
+Keputusan Fillian 27 Des: kategori bawaan sesuai draf (16 pengeluaran, 6 pemasukan — PRD Q3); Dompet & Kategori
+sebagai kotak di **Lainnya**; login pertama → **onboarding singkat**; grup bawaan **Pribadi + Usaha Sampingan**.
+Dipecah empat, masing-masing STOP.
+
+### 2c-1 — Data bawaan ✅
+- migrasi `20261227000500_onboarding.sql`: `user_settings.onboarded_at` + RPC `seed_defaults(grup, kategori)` — sekali jalan, atomik, `security invoker`, anon ditolak (D-41)
+- `DefaultCategory` (22, `system_key` + emoji + nama id/en), `categoryDisplayName`, `OnboardingRepository`
+- Test: `supabase/tests/onboarding.sql` (7 skenario) + katalog & parameter RPC di Dart
+**Selesai bila:** analyze + test lolos; `db push`; `onboarding.sql` lulus di Supabase.
+**STOP**
+
+### 2c-2 — Onboarding ⬜
+- Saat `onboarded_at` kosong → layar onboarding: nama dompet pertama + saldo awal (masuk grup Pribadi), tombol Lewati; selesai/lewati = `seed_defaults`
+**STOP**
+
+### 2c-3 — Dompet & grup ⬜
+- Lainnya › Dompet: daftar per grup + saldo, tambah/ubah (jenis, grup, saldo awal, emoji/ikon), arsip, **ikut dijumlah** (D-40), urutan; kelola grup
+**STOP**
+
+### 2c-4 — Kategori ⬜
+- Lainnya › Kategori: per jenis, sub-kategori 1 tingkat, tambah/ubah (emoji dari keyboard / ikon dari katalog — D-39), arsip; ganti nama kategori bawaan = hapus `system_key` agar nama user yang tampil
+**Selesai bila (2c utuh):** semua bisa dikelola di kedua HP; data sama di keduanya setelah dimuat ulang.
 **STOP**
 
 ## Tahap 2d — Transaksi ⬜
