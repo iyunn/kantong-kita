@@ -68,9 +68,9 @@ keuangan pribadi & usaha.
 |---|---|
 | A0 | **Login** email + password; sesi tersimpan (tidak perlu login ulang tiap buka); keluar (D-32) |
 | A1 | **Onboarding singkat**: bahasa, mata uang, buat dompet pertama (bisa dilewati) |
-| A2 | **Grup dompet** buatan user (nama, ikon, warna, urutan); dompet boleh tanpa grup |
+| A2 | **Grup dompet** buatan user (nama, emoji/ikon, warna, urutan); dompet boleh tanpa grup |
 | A3 | **Dompet/rekening**: cash, bank, e-wallet, kartu kredit, lainnya; saldo awal; arsip; urutan |
-| A4 | **Kategori** pemasukan/pengeluaran, 1 tingkat sub-kategori, ikon & warna; set bawaan id/en (Q3) |
+| A4 | **Kategori** pemasukan/pengeluaran, 1 tingkat sub-kategori, **emoji atau ikon** & warna (mis. "🚗 Maintenance Mobil"); set bawaan id/en (Q3) |
 | A5 | **Transaksi**: pemasukan, pengeluaran, transfer antar-dompet/antar-grup (+ biaya admin), penyesuaian saldo; catatan & tag; ubah; hapus dengan Urungkan |
 | A6 | **Daftar transaksi** per tanggal + total harian; filter grup/dompet/kategori/tipe/rentang; cari teks |
 | A7 | **Anggaran bulanan** per kategori atau total, bisa dibatasi ke satu grup; peringatan 80% & 100%; rollover opsional |
@@ -198,6 +198,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Pengguna | Pribadi + usaha dalam satu app, tanpa mode; terpisah lewat sumber uang (grup dompet bebas) |
 | AI | Tanpa AI dulu |
 | Data & akun | 19 Des: offline + sinkron nanti, v1 lokal per HP. **Diubah 25–26 Des:** Fase 1 online — Flutter Web di Vercel (Android & iPhone) + Supabase dengan login email; offline & APK menyusul (alasan: setup Android Studio memberatkan) |
+| Ikon & penanda | 27 Des: ikon app **Phosphor**; kategori, grup dompet, dompet, target & utang boleh **emoji (dari keyboard HP) atau ikon**; font hanya Space Grotesk + Plus Jakarta Sans dulu |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

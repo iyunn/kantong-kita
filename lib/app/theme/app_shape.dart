@@ -1,3 +1,4 @@
+import 'package:kantong_kita/app/theme/icon_weight.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Rentang nilai yang boleh dipakai (sama dengan rentang editor, STYLEGUIDE §3).
@@ -14,6 +15,7 @@ class AppShape {
     this.pill = true,
     this.borderWidth = 1,
     this.shadowLevel = 0,
+    this.iconWeight = IconWeight.regular,
   });
 
   /// Nilai di luar rentang dipotong ke batasnya; nilai rusak memakai [fallback].
@@ -28,6 +30,7 @@ class AppShape {
 
     final pill = json['pill'];
     final shadow = json['shadowLevel'];
+    final iconWeight = json['iconWeight'];
     return AppShape(
       radiusSm: read('radiusSm', fallback.radiusSm, radiusSmRange),
       radiusMd: read('radiusMd', fallback.radiusMd, radiusMdRange),
@@ -38,6 +41,10 @@ class AppShape {
       shadowLevel: shadow is num
           ? shadow.round().clamp(0, maxShadowLevel).toInt()
           : fallback.shadowLevel,
+      iconWeight: IconWeight.values.firstWhere(
+        (weight) => weight.name == iconWeight,
+        orElse: () => fallback.iconWeight,
+      ),
     );
   }
 
@@ -62,6 +69,9 @@ class AppShape {
   /// 0 = flat (D-09); 1–2 = bayangan tipis satu lapis.
   final int shadowLevel;
 
+  /// Ketebalan garis ikon app (set Phosphor).
+  final IconWeight iconWeight;
+
   AppShape copyWith({
     double? radiusSm,
     double? radiusMd,
@@ -70,6 +80,7 @@ class AppShape {
     bool? pill,
     double? borderWidth,
     int? shadowLevel,
+    IconWeight? iconWeight,
   }) => AppShape(
     radiusSm: radiusSm ?? this.radiusSm,
     radiusMd: radiusMd ?? this.radiusMd,
@@ -78,6 +89,7 @@ class AppShape {
     pill: pill ?? this.pill,
     borderWidth: borderWidth ?? this.borderWidth,
     shadowLevel: shadowLevel ?? this.shadowLevel,
+    iconWeight: iconWeight ?? this.iconWeight,
   );
 
   Map<String, Object> toJson() => {
@@ -88,6 +100,7 @@ class AppShape {
     'pill': pill,
     'borderWidth': borderWidth,
     'shadowLevel': shadowLevel,
+    'iconWeight': iconWeight.name,
   };
 
   static AppShape lerp(AppShape a, AppShape b, double t) {
@@ -103,6 +116,7 @@ class AppShape {
         a.shadowLevel.toDouble(),
         b.shadowLevel.toDouble(),
       ).round(),
+      iconWeight: t < 0.5 ? a.iconWeight : b.iconWeight,
     );
   }
 
@@ -115,7 +129,8 @@ class AppShape {
       other.radiusXl == radiusXl &&
       other.pill == pill &&
       other.borderWidth == borderWidth &&
-      other.shadowLevel == shadowLevel;
+      other.shadowLevel == shadowLevel &&
+      other.iconWeight == iconWeight;
 
   @override
   int get hashCode => Object.hash(
@@ -126,5 +141,6 @@ class AppShape {
     pill,
     borderWidth,
     shadowLevel,
+    iconWeight,
   );
 }

@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Token tipografi (STYLEGUIDE §4).
-///
-/// FONT(2a-2): font belum dibundel; sampai Tahap 2a-2 nama keluarga font di sini
-/// jatuh ke font bawaan platform. Daftar font yang boleh dipilih juga menyusul di 2a-2.
+/// Token tipografi (STYLEGUIDE §4). Font dibundel sebagai aset (D-10), lihat
+/// `pubspec.yaml` › `fonts` dan `assets/fonts/`.
 @immutable
 class AppTypography {
   const AppTypography({
-    this.fontDisplay = 'Space Grotesk',
-    this.fontBody = 'Plus Jakarta Sans',
+    this.fontDisplay = spaceGrotesk,
+    this.fontBody = plusJakartaSans,
     this.textScale = 1,
   });
 
@@ -19,9 +17,7 @@ class AppTypography {
     if (json is! Map) return fallback;
     String readFont(String key, String base) {
       final value = json[key];
-      return value is String && value.trim().isNotEmpty && value.length <= 64
-          ? value.trim()
-          : base;
+      return value is String && availableFonts.contains(value) ? value : base;
     }
 
     final scale = json['textScale'];
@@ -33,6 +29,14 @@ class AppTypography {
           : fallback.textScale,
     );
   }
+
+  static const String spaceGrotesk = 'Space Grotesk';
+  static const String plusJakartaSans = 'Plus Jakarta Sans';
+
+  /// Font yang dibundel = satu-satunya yang boleh dipilih. Nama harus sama
+  /// dengan `family` di `pubspec.yaml`. Font baru: tambah aset + OFL.txt +
+  /// `fontLicenses` (lib/app/licenses.dart) + nama di sini.
+  static const List<String> availableFonts = [spaceGrotesk, plusJakartaSans];
 
   static const double textScaleMin = 0.85;
   static const double textScaleMax = 1.3;

@@ -6,6 +6,7 @@ import 'package:kantong_kita/app/theme/app_shape.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
 import 'package:kantong_kita/app/theme/app_typography.dart';
 import 'package:kantong_kita/app/theme/color_role.dart';
+import 'package:kantong_kita/app/theme/icon_weight.dart';
 import 'package:kantong_kita/app/theme/presets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +50,8 @@ void main() {
     test('JSON sebagian: hanya nilai yang ada yang berubah', () {
       final tokens = AppTokens.fromJson(const {
         'colors': {'accent': '#FF0000'},
-        'shape': {'pill': false},
+        'shape': {'pill': false, 'iconWeight': 'light'},
+        'typography': {'fontDisplay': 'Plus Jakarta Sans'},
       }, fallback: midnight);
 
       expect(tokens.colors.accent, const Color(0xFFFF0000));
@@ -57,7 +59,9 @@ void main() {
       expect(tokens.shape.pill, isFalse);
       expect(tokens.shape.radiusMd, midnight.shape.radiusMd);
       expect(tokens.brightness, Brightness.dark);
-      expect(tokens.typography, midnight.typography);
+      expect(tokens.shape.iconWeight, IconWeight.light);
+      expect(tokens.typography.fontDisplay, 'Plus Jakarta Sans');
+      expect(tokens.typography.fontBody, midnight.typography.fontBody);
     });
 
     test('nilai rusak memakai fallback, angka di luar rentang dipotong', () {
@@ -69,8 +73,13 @@ void main() {
           'radiusSm': -5,
           'borderWidth': 'tebal',
           'shadowLevel': 9,
+          'iconWeight': 'tebal',
         },
-        'typography': {'fontBody': '', 'textScale': 5},
+        'typography': {
+          'fontBody': '',
+          'fontDisplay': 'Comic Sans',
+          'textScale': 5,
+        },
       }, fallback: daylight);
 
       expect(tokens.brightness, Brightness.light);
@@ -79,7 +88,9 @@ void main() {
       expect(tokens.shape.radiusSm, 0);
       expect(tokens.shape.borderWidth, daylight.shape.borderWidth);
       expect(tokens.shape.shadowLevel, AppShape.maxShadowLevel);
+      expect(tokens.shape.iconWeight, daylight.shape.iconWeight);
       expect(tokens.typography.fontBody, daylight.typography.fontBody);
+      expect(tokens.typography.fontDisplay, daylight.typography.fontDisplay);
       expect(tokens.typography.textScale, AppTypography.textScaleMax);
     });
 

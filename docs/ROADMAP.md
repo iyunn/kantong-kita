@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a dipecah 2a-1…2a-5; 2a-1 ✅; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅; logo app dikerjakan (sebelum 2a-3); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -23,7 +23,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ✅ 27 Des 2026 |
 | 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | 🚧 tinggal uji iPhone |
 | 2a-1 | Token tema + preset Midnight/Daylight, ikut tema HP | ✅ 27 Des 2026 |
-| 2a-2 | Font & ikon dibundel | ⬜ |
+| 2a-2 | Font & ikon dibundel | ✅ 27 Des 2026 |
 | 2a-3 | l10n id/en + pemilih bahasa | ⬜ |
 | 2a-4 | go_router: navigasi bawah + guard login | ⬜ |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
@@ -103,10 +103,18 @@ sebagai titik awal, tema awal ikut HP, font Space Grotesk + Plus Jakarta Sans, n
 **Selesai bila:** `flutter analyze` + `flutter test` lolos; layar masuk tampil dengan warna Midnight/Daylight sesuai tema HP.
 **STOP**
 
-### 2a-2 — Font & ikon ⬜
-- Pilih set ikon (keputusan Fillian); bundel Space Grotesk + Plus Jakarta Sans + 1–2 pilihan lain (cek lisensi OFL + angka tabular — D-10, X4)
-- Daftar font yang boleh dipilih di token; uji ukuran build web
+### 2a-2 — Font & ikon ✅
+- Ikon app: **Phosphor** (MIT), font ikon dibundel sendiri (paket `phosphor_flutter` tidak kompatibel Flutter 3.50) lewat registri `AppIcon` + `TokenIcon`; token `iconWeight` (thin/light/regular/bold)
+- Font: Space Grotesk 500/600/700 + Plus Jakarta Sans 400/500/600 sebagai aset (bobot statis dari google/fonts, OFL); hanya font yang dibundel boleh dipilih di token
+- OFL.txt + LICENSE Phosphor dibundel & didaftarkan ke daftar lisensi app (X4); ikon Material di layar masuk diganti `AppIcon`
+- Unit test: gaya ikon ↔ font Phosphor, `TokenIcon` membaca token, lisensi font ada & terdaftar
+**Selesai bila:** analyze + test lolos; di HP judul & angka tampil Space Grotesk, teks isi Plus Jakarta Sans, ikon mata di kolom password Phosphor.
 **STOP**
+
+### Logo app ✅ (sisipan, permintaan Fillian 27 Des)
+- Logo kantong (STYLEGUIDE §7.2): SVG sumber di `assets/brand/`, ikon web 192/512 + maskable + apple-touch-icon 180 + favicon
+- `web/index.html`: judul & nama ikon iPhone "Kantong Kita" (sebelumnya `kantong_kita`), deskripsi
+**Selesai bila:** ikon baru tampil setelah app dipasang ulang ke layar utama Android & iPhone.
 
 ### 2a-3 — Bahasa id/en ⬜
 - l10n ARB id/en + pemilih bahasa (D-17); pindahkan teks bertanda `L10N(2a)` ke ARB
@@ -130,7 +138,8 @@ sebagai titik awal, tema awal ikut HP, font Space Grotesk + Plus Jakarta Sans, n
 
 ## Tahap 2c — Grup dompet, dompet, kategori ⬜
 - CRUD grup dompet (D-06), dompet (jenis, grup, saldo awal, arsip, urutan)
-- Kategori bawaan id/en (draf → review Fillian, Q3) + CRUD kategori
+- Kategori bawaan id/en dengan emoji (draf → review Fillian, Q3) + CRUD kategori
+- Penanda emoji (keyboard HP) atau ikon (katalog Phosphor terkurasi) untuk grup, dompet, kategori (D-39)
 - Onboarding singkat (PRD A1)
 **Selesai bila:** semua bisa dikelola di kedua HP; data sama di keduanya setelah dimuat ulang.
 **STOP**

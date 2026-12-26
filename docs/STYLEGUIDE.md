@@ -27,7 +27,8 @@ bidang warna solid, tipografi geometris, ruang kosong lega.
 6. **Cepat terasa cepat**: transisi pendek (≤ 200 ms) dan hanya sebagai respons aksi.
 
 **Hindari:** kartu identik bertumpuk, HURUF KAPITAL ber-tracking lebar di mana-mana, emoji sebagai
-ikon, ilustrasi besar di layar kerja, animasi masuk di setiap bagian, teks abu-abu yang terlalu pudar.
+ikon *tampilan app* (menu, tombol — emoji boleh untuk data milik user, §7.1), ilustrasi besar di layar kerja,
+animasi masuk di setiap bagian, teks abu-abu yang terlalu pudar.
 
 ---
 
@@ -119,6 +120,7 @@ status, navigasi, grafik) diturunkan dari palet draf; semuanya diuji otomatis.
 | `pill` | on | on/off | Tombol & segmented berbentuk pil (off = pakai `radiusMd`) |
 | `borderWidth` | 1 | 0–2 | Garis kartu & kontrol (0 = kartu tanpa garis, dibedakan warna permukaan) |
 | `shadowLevel` | 0 | 0–2 | Bayangan kartu (0 = flat sesuai D-09; 1–2 = bayangan tipis, satu lapis, tanpa blur besar) |
+| `iconWeight` | regular | thin / light / regular / bold | Ketebalan garis ikon app (Phosphor); menu aktif memakai versi isi (*fill*) |
 
 Satu kontrol "Kelengkungan" di editor menggeser keempat radius sekaligus secara proporsional;
 mode lanjutan membuka nilai per token.
@@ -129,9 +131,14 @@ mode lanjutan membuka nilai per token.
 
 | Token | Default | Pilihan |
 |---|---|---|
-| `fontDisplay` (judul & angka) | **Space Grotesk** (dikonfirmasi 27 Des) | 3–4 font variable berlisensi terbuka yang dibundel (D-10), dipilih & dicek lisensi + dukungan angka tabular di Tahap 2a |
+| `fontDisplay` (judul & angka) | **Space Grotesk** (dikonfirmasi 27 Des) | Font yang dibundel (`AppTypography.availableFonts`); nama lain di profil diabaikan |
 | `fontBody` (isi) | **Plus Jakarta Sans** (dikonfirmasi 27 Des) | Set yang sama |
 | `textScale` | 1,0 | 0,85–1,3 (dikalikan lagi dengan skala teks sistem) |
+
+**Font dibundel (Tahap 2a-2, 27 Des):** hanya dua font ini dulu (keputusan Fillian, app tetap ringan; font lain
+bisa ditambah kapan saja). Sumber `google/fonts` (OFL 1.1, tanpa *Reserved Font Name*), dijadikan bobot statis
+dengan fontTools: Space Grotesk 500/600/700, Plus Jakarta Sans 400/500/600 (±0,5 MB total). Keduanya punya
+fitur angka tabular (`tnum`) dan tanda minus `−` (U+2212). File OFL.txt ikut dibundel & tampil di daftar lisensi.
 
 Peran ukuran (sebelum `textScale`):
 
@@ -189,9 +196,24 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 | `UndoSnack` | Hapus + Urungkan (pengganti dialog konfirmasi untuk aksi yang bisa dibatalkan) |
 | `ConfirmDialog` | Hanya untuk aksi permanen (hapus dompet beserta transaksinya, restore yang menimpa data) |
 | `EmptyState` | Ikon + 3–5 kata + satu tombol |
-| Ikon | Satu set ikon garis konsisten (dipilih Tahap 2a), ikut warna token |
+| Ikon | **Phosphor** (MIT, dipilih Fillian 27 Des) lewat `AppIcon` + `TokenIcon` (`lib/app/theme/app_icons.dart`): nama = makna di app, ketebalan dari token `iconWeight`. Font ikon Phosphor dibundel sendiri di `assets/fonts/phosphor/` (tanpa paket pub). Widget tidak memakai `Icons…` langsung |
+
+### 7.1 Penanda data milik user (keputusan Fillian 27 Des)
+
+- Kategori, grup dompet, dompet, target tabungan, dan utang bisa diberi **emoji atau ikon** — contoh "🚗 Maintenance Mobil".
+- **Emoji** diketik lewat keyboard HP (tanpa pemilih emoji di app → app tetap ringan). **Ikon** dipilih dari daftar Phosphor terkurasi di app.
+- Tampilan emoji mengikuti sistem (Android & iPhone sedikit berbeda); di web, font emoji diunduh browser/Flutter saat pertama tampil.
+- Penyimpanan & validasi: ARCHITECTURE D-39. Default kategori bawaan diberi emoji (daftar di Tahap 2c, PRD Q3).
 
 ---
+
+## 7.2 Logo (disetujui Fillian 27 Des)
+
+Uang kertas hijau yang berantakan + koin kuning masuk ke **kantong** ungu yang rapi (jahitan putus-putus) — keuangan
+yang kacau jadi teratur. Latar `#0B0D12`, kantong `#9D8CFF`, uang `#3DDC97`/`#2FB97C`, koin `#FFC857`. Flat, tanpa gradasi.
+Sumber: `assets/brand/logo.svg` (sudut membulat), `logo-full-bleed.svg` (iPhone), `logo-maskable.svg` (isi 80% untuk
+ikon bulat Android). PNG di `web/icons/` + `web/favicon.png` dirender dari SVG ini (rsvg-convert); ubah SVG dulu, lalu render ulang.
+Nama di bawah ikon: **Kantong Kita**.
 
 ## 8. Layout & Navigasi
 

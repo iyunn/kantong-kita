@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show TextInput;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,10 +88,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             tooltip: _obscurePassword
                                 ? 'Tampilkan password'
                                 : 'Sembunyikan password',
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                            icon: TokenIcon(
+                              _obscurePassword ? AppIcon.show : AppIcon.hide,
                             ),
                             onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword,

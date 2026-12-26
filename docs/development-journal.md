@@ -149,3 +149,34 @@ Peran tambahan diturunkan dari palet draf; semua pasangan kontras dihitung ulang
 `#8A90A2` hanya 2,80:1 di latar input → diganti `#82889A` (≥ 3,1:1 di semua permukaan).
 `flutter analyze` + `flutter test` lolos di PC; deploy ke Vercel, di Android layar masuk tampil Midnight/Daylight
 sesuai mode HP dan ikut berganti saat mode HP diubah. **2a-1 selesai.**
+
+---
+
+## 2026-12-27 — Tahap 2a-2: font & ikon
+
+Empat set ikon ditampilkan (Lucide, Phosphor, Tabler, Material Symbols); Fillian memilih **Phosphor** dan
+menambahkan kebutuhan baru: penanda **emoji** untuk data user ("🚗 Maintenance Mobil"). Dikonfirmasi: kategori
+boleh emoji **atau** ikon; grup dompet, dompet, target & utang juga; emoji diketik dari keyboard HP (tanpa
+pemilih di app). Aturan STYLEGUIDE "hindari emoji sebagai ikon" dipersempit ke tampilan app saja. Font tambahan
+ditunda (hanya Space Grotesk + Plus Jakarta Sans). Dicek dari sumber: `phosphor_flutter` 2.1.0 (MIT, hanya
+bergantung `flutter`, kelas ikon `@staticIconProvider` → tree-shake jalan; rilis terakhir Mei 2024 — dicatat sebagai
+risiko kecil). Font google/fonts hanya tersedia variable → dibuat bobot statis dengan fontTools; OFL tanpa RFN,
+fitur `tnum` & U+2212 ada di keduanya. PlusJakartaSans Bold tidak dibundel (tidak dipakai tema) untuk menghemat ±94 KB.
+**Koreksi (01:16):** `flutter analyze` lolos, tapi `flutter test` gagal kompilasi: `phosphor_flutter` 2.1.0 meng-*extend*
+`IconData`, yang di Flutter 3.50 sudah `final class` + `@RecordUse`. Analyzer tidak memeriksa kode paket, jadi baru
+ketahuan saat kompilasi; pengecekan sumber paket sebelumnya melewatkan perubahan ini. Solusi: paket dihapus, lima font
+ikon Phosphor (MIT, dari repo yang sama) dibundel di `assets/fonts/phosphor/`, `AppIcon` memakai `IconData` `const`
+sendiri; kode glyph setiap ikon dicek ke cmap font-nya. LICENSE Phosphor ikut didaftarkan.
+Setelah perbaikan: analyze + test lolos; deploy, di Android judul tampil Space Grotesk, teks isi Plus Jakarta Sans,
+ikon mata Phosphor berganti saat ditekan. **2a-2 selesai.** Fillian minta logo app bertema "kantong" (dikerjakan sebelum 2a-3).
+
+---
+
+## 2026-12-27 — Logo app
+
+Tiga konsep (jahitan, koin, huruf K) → Fillian memilih koin dengan revisi: koin kuning + uang kertas hijau berantakan
+ikut masuk kantong ("keuangan kacau-balau lalu jadi teratur rapi masuk kantong"). Dicek terbaca sampai 32 px.
+SVG sumber di `assets/brand/`; PNG web dirender dengan rsvg-convert (maskable: isi diperkecil 80% agar aman di
+masker bulat; apple-touch-icon tanpa transparansi). Ditemukan `web/index.html` masih bawaan template: judul &
+nama ikon iPhone `kantong_kita` → "Kantong Kita".
+
