@@ -48,6 +48,8 @@ app.*.map.json
 .widget_preview/
 
 # Kantong Kita — rahasia & lokal
+env/*
+!env/example.json
 .env
 *.env
 key.properties
