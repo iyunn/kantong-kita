@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 1b-2 selesai (web tayang di Vercel, terbuka di Android & iPhone)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 1c selesai (skema inti + RLS di Supabase, uji RLS lulus)
 
 ---
 
@@ -35,10 +35,17 @@ struk, buku bersama, widget, impor, tata letak Beranda kustom).
 
 ## 4. Database Architecture
 
-Belum dibuat (Tahap 1c). Rancangan: `ARCHITECTURE.md` §4 — PostgreSQL di Supabase (satu project
-`kantong-kita`), tabel `user_settings`, `wallet_groups`, `wallets`, `categories`, `transactions`,
-`budgets`, `recurring_rules`, `debts`, `goals`, `theme_profiles`; RLS per `user_id` (D-33).
-Database lokal (drift) baru di Fase 2.
+Supabase project **`kantong-kita`** (ref `zqexkyivrtoeabivsikw`, region Singapore, PostgreSQL 17, Free).
+Migrasi yang sudah di-push (`npx supabase db push --remote`):
+
+| File | Isi |
+|---|---|
+| `20261227000100_core.sql` | Tabel `user_settings` (dibuat otomatis lewat trigger `on_auth_user_created`), `wallet_groups`, `wallets`, `categories`, `transactions`; trigger `updated_at`; validasi kategori (sub 1 tingkat, jenis sama induk) & transaksi (jenis kategori cocok, transfer mata uang sama); foreign key gabungan `(id, user_id)` agar baris hanya merujuk data milik user yang sama |
+| `20261227000200_rls.sql` | RLS semua tabel; policy select/insert/update `user_id = (select auth.uid())`; hak DELETE dicabut (soft delete); anon tanpa akses |
+
+Uji: `supabase/tests/rls_core.sql` (13 skenario) — **lulus** di Supabase (27 Des) dan di PostgreSQL uji workspace Claude.
+Belum ada: `budgets`, `recurring_rules`, `debts`, `goals`, `theme_profiles`, fungsi saldo/laporan (tahap berikutnya).
+Uang `bigint` satuan terkecil; `transactions.amount` > 0 kecuali `adjustment` (boleh negatif).
 
 ## 5. File Structure
 
@@ -64,7 +71,7 @@ Struktur kode target: `ARCHITECTURE.md` §3.
 | Android Studio | **Tidak dipakai di Fase 1**; dibutuhkan (atau CI) di Fase 2 untuk APK |
 | Android targetSdk / minSdk | Untuk Fase 2: target **37** (D-29); minSdk menunggu PRD Q5 |
 | Web | Vercel project `kantong-kita` (akun Fillian), deploy manual: `flutter build web --release` → `npx vercel deploy build/web --prod`; repo **tidak** dihubungkan ke Vercel (D-23). Terbuka dari ikon di Android & iPhone; Fillian menilai muatnya cepat (27 Des) |
-| Backend | Supabase Free, satu project (Tahap 1c) |
+| Backend | Supabase Free, project `kantong-kita`; Supabase CLI **v3** via `npx supabase` (`config.jsonc`; perintah ke project wajib `--remote`) |
 | Perangkat uji | Android (Chrome) + iPhone (Safari) milik Fillian |
 | CI | GitHub Actions: format, analyze, test, build web — **hijau** (commit `e096464`) |
 

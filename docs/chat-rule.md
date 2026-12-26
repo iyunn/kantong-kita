@@ -76,7 +76,7 @@ curl $R/docs/project_context.md      # snapshot state aplikasi saat ini
 ### Langkah tes standar per tahap (Fase 1)
 - **PC:** `flutter run -d chrome --dart-define-from-file=env/prod.json`
 - **HP:** `flutter build web --release --dart-define-from-file=env/prod.json` → `npx vercel deploy build/web --prod` → buka dari ikon di **Android (Chrome)** & **iPhone (Safari)**
-- **Database:** migrasi baru → `npx supabase db push`; tahap yang menambah tabel menjalankan skrip uji RLS
+- **Database:** migrasi baru → `npx supabase db push --remote` (CLI v3 default ke database lokal/Docker; `--remote` = project Supabase); tahap yang menambah tabel menjalankan skrip uji RLS
 
 ---
 
@@ -192,7 +192,7 @@ ringkasan perubahan dokumen setiap kali update.
 - **Tampilan:** warna, radius, garis, bayangan, font hanya dari token (D-08). Widget baru yang
   memakai nilai hardcoded = ditolak di review.
 - **Teks:** semua dari ARB **id dan en** sekaligus (D-17); sependek mungkin (STYLEGUIDE §6), label aksesibilitas tetap lengkap.
-- **Skema:** setiap tabel data punya kolom [S] (D-04, D-33); perubahan skema = file `supabase/migrations/NNNN_nama.sql` **baru** (file lama tidak diedit) + RLS + skrip uji RLS.
+- **Skema:** setiap tabel data punya kolom [S] (D-04, D-33); perubahan skema = file `supabase/migrations/YYYYMMDDHHMMSS_nama.sql` **baru** (file lama tidak diedit) + RLS + skrip uji RLS.
 - **Kunci:** hanya URL + anon/publishable key, lewat `env/*.json` yang tidak di-commit (D-37). Service role / secret key **tidak pernah** di app, repo, atau CI.
 - **Platform:** fitur khusus native/web lewat antarmuka di `core/platform/` (D-11), bukan `kIsWeb` di widget.
 - Agregasi di SQL; daftar panjang pakai builder + query berhalaman (D-27).

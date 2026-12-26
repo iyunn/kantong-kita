@@ -108,3 +108,15 @@ manifest.json, vercel.json ada; `main.dart.js` ±1,8 MB). Deploy pertama gagal "
 (server Vercel tidak punya Flutter) dan tanpa kustom setting (static). App terbuka dari ikon layar
 utama di Android & iPhone; menurut Fillian muatnya cepat.
 Aturan kerja: output terminal tidak perlu dikirim bila berhasil (chat-rule §4).
+
+---
+
+## 2026-12-27 — Tahap 1c selesai
+
+Project Supabase `kantong-kita` (Singapore, PostgreSQL 17) dibuat Fillian. Diputuskan tetap **Supabase Auth**
+(batas yang ketat hanya email bawaan: 2/jam & hanya ke anggota tim → SMTP sendiri sebelum ada pengguna lain,
+STORE-COMPLIANCE X5; auth pihak ketiga ditolak karena mengubah `user_id` jadi teks & RLS).
+Supabase CLI ternyata **v3**: `config.jsonc`, dan `db push` default ke database lokal Docker → wajib `--remote`
+(dicatat di chat-rule/ROADMAP/ARCHITECTURE). `supabase link` tanpa argumen dipakai untuk memilih project.
+Migrasi `20261227000100_core.sql` + `20261227000200_rls.sql` diuji dulu di PostgreSQL 16 di workspace Claude
+dengan tiruan `auth` (termasuk validasi kategori), lalu di-push. Skrip `rls_core.sql` (13 skenario) **lulus** di SQL Editor.

@@ -60,6 +60,7 @@ Cek ulang terakhir: **20 Desember 2026** (target OS terbaru: Android 17, iOS 27)
 | X2 | Izin diminta saat dibutuhkan, dengan konteks singkat | Notifikasi saat pengingat dinyalakan; biometrik saat kunci diaktifkan | 3b, 5 | T | ⬜ |
 | X3 | Konsisten antara app, Data safety, App Privacy, kebijakan privasi | §7 jadi sumber tunggal | 5, 8 | T | ⬜ |
 | X4 | Konten pihak ketiga berlisensi: font & ikon dibundel harus berlisensi yang mengizinkan distribusi dalam app | Cek lisensi (OFL/Apache/MIT) saat memilih font & ikon; simpan file lisensi; tampilkan di Tentang (`showLicensePage`) | 2a | T | ⬜ |
+| X5 | **Email Auth Supabase**: server email bawaan hanya mengirim ke anggota tim project dan dibatasi 2 email/jam — tidak cukup untuk pengguna lain (daftar, reset password) | Pasang SMTP sendiri (mis. Brevo/Resend paket gratis) sebelum ada pengguna selain Fillian; batas naik ke 30/jam (bisa diatur). Diputuskan 27 Des: tetap Supabase Auth, bukan auth pihak ketiga (pindah belakangan = ubah skema `user_id` & RLS) | 9 | T | ⬜ |
 
 ## 4. Hukum & Regulasi Indonesia
 
@@ -121,3 +122,4 @@ Cek ulang terakhir: **20 Desember 2026** (target OS terbaru: Android 17, iOS 27)
 - web.dev — Storage for the web: https://web.dev/articles/storage-for-the-web
 - Supabase — Pricing (Free: 500 MB, 2 project aktif, pause setelah 1 minggu tidak aktif): https://supabase.com/pricing
 - Supabase — Free project pausing: https://supabase.com/kb/faqs/platform/free-project-pausing
+- Supabase — Custom SMTP (batas email bawaan): https://supabase.com/docs/guides/auth/auth-smtp

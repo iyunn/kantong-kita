@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 1b-2 selesai; **revisi Fase 1 online** (ARCHITECTURE D-30)
+> Terakhir diupdate: 27 Desember 2026 — 1c selesai; **revisi Fase 1 online** (ARCHITECTURE D-30)
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -20,7 +20,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 1a | Repo + dokumen perancangan | ✅ 20 Des 2026 |
 | 1b-1 | Proyek Flutter + lint + CI | ✅ 26 Des 2026 |
 | 1b-2 | Deploy web ke Vercel, buka di Android & iPhone | ✅ 27 Des 2026 |
-| 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ⬜ |
+| 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ✅ 27 Des 2026 |
 | 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | ⬜ |
 | 2a | Sistem token tema + preset, l10n id/en, router, app shell | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
@@ -67,13 +67,13 @@ Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 **Selesai bila:** "Kantong Kita / Tahap 1b" terbuka dari ikon di kedua HP.
 **STOP**
 
-## Tahap 1c — Supabase ⬜
+## Tahap 1c — Supabase ✅
 - Project `kantong-kita` (region terdekat), cek kuota 2 project aktif (D-31)
 - Supabase CLI (`npx supabase`) → `supabase init`, `supabase link`
-- `0001_core.sql`: `user_settings`, `wallet_groups`, `wallets`, `categories`, `transactions` + kolom [S] + trigger `updated_at` + index + constraint (ARCHITECTURE §4)
-- `0002_rls.sql`: RLS semua tabel, policy `user_id = (select auth.uid())`, tanpa delete (D-33)
-- `supabase/tests/rls_core.sql`: user A vs B → gagal baca/ubah
-- `supabase db push`
+- `20261227000100_core.sql`: `user_settings`, `wallet_groups`, `wallets`, `categories`, `transactions` + kolom [S] + trigger `updated_at` + index + constraint (ARCHITECTURE §4)
+- `20261227000200_rls.sql`: RLS semua tabel, policy `user_id = (select auth.uid())`, tanpa delete (D-33)
+- `supabase/tests/rls_core.sql`: 13 skenario (user A vs B, anon, aturan data) — dijalankan di SQL Editor, semua dibatalkan di akhir; sudah lulus di PostgreSQL uji workspace Claude
+- `npx supabase db push --remote`
 **Selesai bila:** migrasi masuk; uji RLS lolos; query cek memastikan tidak ada tabel tanpa RLS.
 **STOP**
 
@@ -98,7 +98,7 @@ Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 ## Tahap 2b — Repository, Money & waktu ⬜
 - Antarmuka repository (domain) + implementasi Supabase (D-34)
 - `Money`, `Currency`, format/parse nominal id/en; `occurred_on` (D-05, D-16) + unit test
-- `0003_balances.sql`: view/fungsi saldo dompet, grup, total (D-35) + uji RLS
+- migrasi `…_balances.sql`: view/fungsi saldo dompet, grup, total (D-35) + uji RLS
 **Selesai bila:** test Money/waktu lolos; fungsi saldo mengembalikan angka benar untuk data uji.
 **STOP**
 
@@ -172,4 +172,4 @@ drift (D-03) sebagai sumber data UI + sinkron ke Supabase yang sama (ARCHITECTUR
 Android SDK (lokal atau CI), target API 37 (D-29), `applicationId` `id.kantongkita.app` (D-21), keystore (D-24), notifikasi & biometrik (D-11).
 
 ## Tahap 9 — Store ⏸
-Keputusan Fillian. Checklist: STORE-COMPLIANCE §1–§3, §5.
+Keputusan Fillian. Checklist: STORE-COMPLIANCE §1–§3, §5. Sebelum ada pengguna lain: **SMTP sendiri** untuk email Auth (STORE-COMPLIANCE X5).
