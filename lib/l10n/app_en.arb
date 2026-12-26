@@ -63,5 +63,21 @@
   "categoryRefund": "Refund",
   "categoryOtherIncome": "Other",
   "groupPersonal": "Personal",
-  "groupSideBusiness": "Side Business"
+  "groupSideBusiness": "Side Business",
+  "onboardingTitle": "Welcome",
+  "onboardingSubtitle": "Create your first pocket",
+  "walletNameLabel": "Pocket name",
+  "onboardingWalletNameDefault": "Main Pocket",
+  "walletKindCash": "Cash",
+  "walletKindBank": "Bank",
+  "walletKindEwallet": "E-wallet",
+  "walletKindCredit": "Credit card",
+  "walletKindOther": "Other",
+  "openingBalanceLabel": "Starting balance",
+  "onboardingStart": "Start",
+  "onboardingSkip": "Skip",
+  "walletNameRequired": "Enter a pocket name",
+  "amountInvalid": "Invalid amount",
+  "errorNetwork": "No connection. Try again.",
+  "errorSaveFailed": "Couldn't save. Try again."
 }

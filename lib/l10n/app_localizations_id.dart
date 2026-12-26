@@ -210,4 +210,52 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get groupSideBusiness => 'Usaha Sampingan';
+
+  @override
+  String get onboardingTitle => 'Selamat datang';
+
+  @override
+  String get onboardingSubtitle => 'Buat kantong pertamamu';
+
+  @override
+  String get walletNameLabel => 'Nama kantong';
+
+  @override
+  String get onboardingWalletNameDefault => 'Kantong Utama';
+
+  @override
+  String get walletKindCash => 'Tunai';
+
+  @override
+  String get walletKindBank => 'Bank';
+
+  @override
+  String get walletKindEwallet => 'E-wallet';
+
+  @override
+  String get walletKindCredit => 'Kartu kredit';
+
+  @override
+  String get walletKindOther => 'Lainnya';
+
+  @override
+  String get openingBalanceLabel => 'Saldo awal';
+
+  @override
+  String get onboardingStart => 'Mulai';
+
+  @override
+  String get onboardingSkip => 'Lewati';
+
+  @override
+  String get walletNameRequired => 'Nama kantong belum diisi';
+
+  @override
+  String get amountInvalid => 'Nominal tidak valid';
+
+  @override
+  String get errorNetwork => 'Tidak ada koneksi. Coba lagi.';
+
+  @override
+  String get errorSaveFailed => 'Gagal menyimpan. Coba lagi.';
 }

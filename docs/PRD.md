@@ -67,7 +67,7 @@ keuangan pribadi & usaha.
 | ID | Requirement |
 |---|---|
 | A0 | **Login** email + password; sesi tersimpan (tidak perlu login ulang tiap buka); keluar (D-32) |
-| A1 | **Onboarding singkat**: bahasa, mata uang, buat dompet pertama (bisa dilewati) |
+| A1 | **Onboarding singkat** (27 Des): satu layar — dompet pertama (nama, jenis Tunai/Bank/E-wallet, saldo awal) masuk grup Pribadi, bisa dilewati; grup & kategori bawaan selalu dibuat. Bahasa ikut HP (ganti di Pengaturan); mata uang v1 IDR |
 | A2 | **Grup dompet** buatan user (nama, emoji/ikon, warna, urutan); dompet boleh tanpa grup |
 | A3 | **Dompet/rekening**: cash, bank, e-wallet, kartu kredit, lainnya; saldo awal; arsip; urutan; **ikut dijumlah ke total atau tidak** (diarsipkan → default tidak) |
 | A4 | **Kategori** pemasukan/pengeluaran, 1 tingkat sub-kategori, **emoji atau ikon** & warna (mis. "🚗 Maintenance Mobil"); set bawaan id/en (Q3) |
@@ -204,6 +204,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Format uang | 27 Des: format Indonesia di kedua bahasa (`Rp25.000`); ringkas `Rp25rb` / `Rp1,5jt` di grafik & chip |
 | Total saldo | 27 Des: tiap dompet bisa diatur **ikut dijumlah ke total atau tidak**; dompet diarsipkan otomatis tidak ikut (bisa dinyalakan lagi) |
 | Onboarding & grup | 27 Des: Dompet & Kategori di Lainnya; login pertama → onboarding singkat (dompet pertama, bisa dilewati); grup bawaan Pribadi + Usaha Sampingan |
+| Istilah | 27 Des: tempat uang disebut **Kantong** (en: **Pocket**), kumpulannya **Grup** — selaras nama & logo. Kode/database tetap `wallet` (STYLEGUIDE §6.1) |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

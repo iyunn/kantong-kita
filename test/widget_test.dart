@@ -10,6 +10,8 @@ import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
+import 'package:kantong_kita/core/data/repository_exception.dart';
+import 'package:kantong_kita/core/money/money.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
@@ -17,10 +19,17 @@ import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
+import 'package:kantong_kita/features/onboarding/application/onboarding_providers.dart';
+import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/app_version.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
+import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_repositories.dart';
 
 /// Repository palsu: tidak menyentuh Supabase. Password yang benar = 'benar123'.
 class FakeAuthRepository implements AuthRepository {
@@ -78,9 +87,18 @@ Widget _app(
   FakeAuthRepository repo, {
   AppLanguage language = AppLanguage.id,
   LanguageStore? languageStore,
+  FakeOnboardingRepository? onboarding,
+  FakeWalletRepository? wallets,
 }) => ProviderScope(
   overrides: [
     authRepositoryProvider.overrideWithValue(repo),
+    // Default: sudah onboarding, agar test lain langsung ke Beranda.
+    onboardingRepositoryProvider.overrideWithValue(
+      onboarding ?? FakeOnboardingRepository(),
+    ),
+    walletRepositoryProvider.overrideWithValue(
+      wallets ?? FakeWalletRepository(),
+    ),
     initialLanguageProvider.overrideWithValue(language),
     languageStoreProvider.overrideWithValue(
       languageStore ?? FakeLanguageStore(),
@@ -345,6 +363,110 @@ void main() {
       await tester.tap(find.byKey(AboutScreen.licensesKey));
       await tester.pumpAndSettle();
       expect(find.byType(LicensePage), findsOneWidget);
+    });
+  });
+
+  group('onboarding', () {
+    late FakeOnboardingRepository onboarding;
+    late FakeWalletRepository wallets;
+
+    setUp(() {
+      repo = FakeAuthRepository(
+        signedIn: const AppUser(id: 'user-1', email: 'uji@kantongkita.test'),
+      );
+      wallets = FakeWalletRepository();
+      onboarding = FakeOnboardingRepository(onboarded: false)
+        ..onSeed = (names) {
+          for (final name in names) {
+            wallets.storedGroups.add(WalletGroup(id: 'g-$name', name: name));
+          }
+        };
+    });
+
+    Widget app() => _app(repo, onboarding: onboarding, wallets: wallets);
+
+    testWidgets('belum onboarding → layar onboarding, tanpa menu bawah', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(find.byType(AppNavBar), findsNothing);
+      expect(find.text('Kantong Utama'), findsOneWidget);
+    });
+
+    testWidgets('Mulai → data bawaan + dompet pertama di Pribadi → Beranda', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingScreen.kindKey(WalletKind.bank)));
+      await tester.enterText(find.byKey(OnboardingScreen.nameKey), 'BCA');
+      await tester.enterText(
+        find.byKey(OnboardingScreen.balanceKey),
+        '1500000',
+      );
+      expect(find.text('1.500.000'), findsOneWidget);
+      await tester.tap(find.byKey(OnboardingScreen.startKey));
+      await tester.pumpAndSettle();
+
+      expect(onboarding.seededGroups, ['Pribadi', 'Usaha Sampingan']);
+      expect(onboarding.seededCategories, hasLength(22));
+      final wallet = wallets.storedWallets.single;
+      expect(wallet.name, 'BCA');
+      expect(wallet.kind, WalletKind.bank);
+      expect(wallet.groupId, 'g-Pribadi');
+      expect(wallet.openingBalance, Money.units(1500000));
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+    });
+
+    testWidgets('Lewati → data bawaan saja, tanpa dompet', (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingScreen.skipKey));
+      await tester.pumpAndSettle();
+
+      expect(onboarding.seedCalls, 1);
+      expect(wallets.storedWallets, isEmpty);
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+    });
+
+    testWidgets('nominal diberi titik ribuan saat diketik', (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(OnboardingScreen.balanceKey),
+        '2800000',
+      );
+      await tester.pump();
+      expect(find.text('2.800.000'), findsOneWidget);
+
+      await tester.enterText(find.byKey(OnboardingScreen.balanceKey), 'abc');
+      await tester.pump();
+      expect(find.text('abc'), findsNothing);
+    });
+
+    testWidgets('tanpa koneksi → pesan, tetap di onboarding, bisa diulang', (
+      tester,
+    ) async {
+      onboarding.failWith = RepositoryFailure.network;
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingScreen.startKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+
+      onboarding.failWith = null;
+      await tester.tap(find.byKey(OnboardingScreen.startKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+      expect(wallets.storedWallets, hasLength(1));
     });
   });
 }

@@ -279,5 +279,69 @@
   "groupSideBusiness": "Usaha Sampingan",
   "@groupSideBusiness": {
     "description": "Nama grup dompet bawaan (dibuat saat onboarding)."
+  },
+  "onboardingTitle": "Selamat datang",
+  "@onboardingTitle": {
+    "description": "Judul layar onboarding."
+  },
+  "onboardingSubtitle": "Buat kantong pertamamu",
+  "@onboardingSubtitle": {
+    "description": "Subjudul onboarding (3–5 kata)."
+  },
+  "walletNameLabel": "Nama kantong",
+  "@walletNameLabel": {
+    "description": "Label kolom nama kantong (istilah UI untuk dompet/wallet — keputusan Fillian 27 Des)."
+  },
+  "onboardingWalletNameDefault": "Kantong Utama",
+  "@onboardingWalletNameDefault": {
+    "description": "Nama kantong pertama yang sudah terisi."
+  },
+  "walletKindCash": "Tunai",
+  "@walletKindCash": {
+    "description": "Jenis dompet: tunai."
+  },
+  "walletKindBank": "Bank",
+  "@walletKindBank": {
+    "description": "Jenis dompet: bank."
+  },
+  "walletKindEwallet": "E-wallet",
+  "@walletKindEwallet": {
+    "description": "Jenis dompet: dompet digital."
+  },
+  "walletKindCredit": "Kartu kredit",
+  "@walletKindCredit": {
+    "description": "Jenis dompet: kartu kredit."
+  },
+  "walletKindOther": "Lainnya",
+  "@walletKindOther": {
+    "description": "Jenis dompet: lainnya."
+  },
+  "openingBalanceLabel": "Saldo awal",
+  "@openingBalanceLabel": {
+    "description": "Label kolom saldo awal dompet."
+  },
+  "onboardingStart": "Mulai",
+  "@onboardingStart": {
+    "description": "Tombol utama onboarding."
+  },
+  "onboardingSkip": "Lewati",
+  "@onboardingSkip": {
+    "description": "Lewati pembuatan dompet pertama."
+  },
+  "walletNameRequired": "Nama kantong belum diisi",
+  "@walletNameRequired": {
+    "description": "Validasi nama kantong kosong."
+  },
+  "amountInvalid": "Nominal tidak valid",
+  "@amountInvalid": {
+    "description": "Validasi nominal yang tidak bisa dibaca."
+  },
+  "errorNetwork": "Tidak ada koneksi. Coba lagi.",
+  "@errorNetwork": {
+    "description": "Error umum: tanpa koneksi."
+  },
+  "errorSaveFailed": "Gagal menyimpan. Coba lagi.",
+  "@errorSaveFailed": {
+    "description": "Error umum: gagal menyimpan."
   }
 }

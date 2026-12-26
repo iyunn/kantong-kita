@@ -287,3 +287,15 @@ onboarding singkat, grup bawaan "Pribadi" + "Usaha Sampingan". 2c dipecah empat.
 termasuk kegagalan di tengah tidak menyisakan data) lulus; `rls_core.sql` & `balances.sql` tetap lulus.
 `flutter analyze` + `flutter test` lolos; migrasi `…000500` di-push; `onboarding.sql` **lulus di Supabase**. **2c-1 selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2c-2: onboarding
+
+Layar mengikuti keputusan 2c; tambahan Claude (disampaikan ke Fillian): pilihan jenis Tunai/Bank/E-wallet karena dompet
+wajib punya jenis. Guard router kini dua tingkat (login → onboarding). Urutan aksi: `seed_defaults` dulu, lalu dompet
+di grup bawaan pertama; status onboarding baru di-refresh setelah semuanya berhasil, sehingga kegagalan di tengah
+bisa diulang (seed tidak dobel). Test widget memakai repository palsu di memori.
+**Istilah (03:21):** Fillian mempertanyakan "dompet" — istilah itu asumsi Claude dari rancangan awal, tidak pernah ditanyakan, dan tidak selaras dengan nama/logo. Diputuskan: UI **Kantong / Pocket**, kumpulan **Grup**; kode & database tetap `wallet` (tanpa migrasi). Teks onboarding diganti ("Kantong Utama").
+**Kolom nominal (03:27):** setelah mencoba onboarding di HP, Fillian minta titik pemisah ribuan langsung saat mengetik → `RupiahInputFormatter` (hanya angka, kursor tetap di digit yang sama, backspace di titik menghapus digit di kirinya, maks. 14 digit). Dipakai di saldo awal onboarding; nanti di semua kolom nominal.
+analyze + test lolos; deploy, di Android titik ribuan muncul saat mengetik & onboarding selesai di akun asli Fillian. **2c-2 selesai.**
+

@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-1 selesai (data bawaan di database); berikutnya 2c-2 onboarding; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-2 selesai (onboarding + titik ribuan); berikutnya 2c-3 Kantong & grup; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -32,6 +32,7 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).
 - **Bahasa** (Tahap 2a-3): Indonesia + Inggris lewat ARB; bahasa awal ikut HP (HP Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP. Pemilih bahasa menyusul di Pengaturan (2a-4).
 - **Logo** kantong (uang berantakan masuk kantong rapi) — ikon web, maskable, iPhone, favicon; nama ikon "Kantong Kita".
+- **Onboarding** (Tahap 2c-2): login pertama → "Selamat datang · Buat kantong pertamamu" (nama, jenis, saldo awal dengan titik ribuan otomatis) → grup Pribadi + Usaha Sampingan, 22 kategori bawaan, kantong pertama; bisa dilewati. Data tersimpan di Supabase, layar kelolanya menyusul (2c-3, 2c-4).
 
 ## 3. Features Planned
 
@@ -78,13 +79,13 @@ assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + 
 lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
 lib/features/wallets/         # domain (WalletGroup, Wallet, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider)
 lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application
-lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application
+lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
 lib/core/marker/marker.dart              # Marker: emoji / ikon ph:<nama> (D-39)
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
-lib/core/money/                      # currency, money, money_format (formatRupiah…), money_parse (parseRupiahInput)
+lib/core/money/                      # currency, money, money_format (formatRupiah…), money_parse (parseRupiahInput), rupiah_input_formatter (titik ribuan saat mengetik)
 lib/core/time/calendar_date.dart     # CalendarDate, monthRange, occurredNow (D-16)
 lib/core/widgets/                    # pull_to_refresh, app_button, amount_text, stat_tile, empty_state
 lib/features/auth/           # domain (AppUser, AuthRepository) · data (SupabaseAuthRepository) · application (providers, AuthController) · presentation (SignInScreen)
@@ -93,7 +94,8 @@ test/features/auth/map_auth_error_code_test.dart
 test/app/theme/                # tokens_json, presets_contrast (AA), app_theme, app_icons
 test/app/licenses_test.dart
 test/app/l10n/app_language_test.dart   # aturan bahasa HP, kunci ARB id = en
-test/app/router/auth_redirect_test.dart # guard login
+test/app/router/auth_redirect_test.dart # guard login & onboarding
+test/support/fake_repositories.dart     # FakeOnboardingRepository, FakeWalletRepository (memori)
 web/                         # index.html, manifest.json (Kantong Kita), vercel.json, ikon
 analysis_options.yaml  pubspec.yaml  .gitignore  .gitattributes  README.md
 ```

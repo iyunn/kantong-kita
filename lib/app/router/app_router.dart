@@ -11,6 +11,8 @@ import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
+import 'package:kantong_kita/features/onboarding/application/onboarding_controller.dart';
+import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,18 +21,25 @@ import 'package:material_ui/material_ui.dart';
 /// ulang setiap status login berubah.
 final routerProvider = Provider<GoRouter>((ref) {
   final authChanges = ValueNotifier<int>(0);
-  ref.listen(authUserProvider, (_, _) => authChanges.value++);
+  ref
+    ..listen(authUserProvider, (_, _) => authChanges.value++)
+    ..listen(onboardingStatusProvider, (_, _) => authChanges.value++);
 
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: authChanges,
     redirect: (context, state) => authRedirect(
       auth: ref.read(authUserProvider),
+      onboarded: ref.read(onboardingStatusProvider),
       location: state.matchedLocation,
     ),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -96,10 +105,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Guard login: memuat → splash; belum masuk → layar masuk; sudah masuk tapi
-/// di splash/layar masuk → Beranda. Error status login = dianggap belum masuk.
+/// Guard login & onboarding:
+/// * status login dimuat → splash; belum masuk → layar masuk;
+/// * sudah masuk: status onboarding dimuat → splash; belum onboarding →
+///   layar onboarding; sudah → Beranda (bila sedang di splash/masuk/onboarding).
+/// Error status login = dianggap belum masuk. Error status onboarding (mis.
+/// tanpa koneksi) = tidak memaksa onboarding; diperiksa lagi saat app dibuka.
 String? authRedirect({
   required AsyncValue<Object?> auth,
+  required AsyncValue<bool> onboarded,
   required String location,
 }) {
   if (auth.isLoading && !auth.hasValue) {
@@ -110,8 +124,16 @@ String? authRedirect({
   if (!signedIn) {
     return location == AppRoutes.signIn ? null : AppRoutes.signIn;
   }
-  if (location == AppRoutes.signIn || location == AppRoutes.splash) {
-    return AppRoutes.home;
+
+  if (onboarded.isLoading && !onboarded.hasValue) {
+    return location == AppRoutes.splash ? null : AppRoutes.splash;
   }
-  return null;
+  final needsOnboarding =
+      !onboarded.hasError && onboarded.hasValue && onboarded.value == false;
+  if (needsOnboarding) {
+    return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+  }
+
+  const entryPages = {AppRoutes.signIn, AppRoutes.splash, AppRoutes.onboarding};
+  return entryPages.contains(location) ? AppRoutes.home : null;
 }

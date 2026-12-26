@@ -208,4 +208,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupSideBusiness => 'Side Business';
+
+  @override
+  String get onboardingTitle => 'Welcome';
+
+  @override
+  String get onboardingSubtitle => 'Create your first pocket';
+
+  @override
+  String get walletNameLabel => 'Pocket name';
+
+  @override
+  String get onboardingWalletNameDefault => 'Main Pocket';
+
+  @override
+  String get walletKindCash => 'Cash';
+
+  @override
+  String get walletKindBank => 'Bank';
+
+  @override
+  String get walletKindEwallet => 'E-wallet';
+
+  @override
+  String get walletKindCredit => 'Credit card';
+
+  @override
+  String get walletKindOther => 'Other';
+
+  @override
+  String get openingBalanceLabel => 'Starting balance';
+
+  @override
+  String get onboardingStart => 'Start';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get walletNameRequired => 'Enter a pocket name';
+
+  @override
+  String get amountInvalid => 'Invalid amount';
+
+  @override
+  String get errorNetwork => 'No connection. Try again.';
+
+  @override
+  String get errorSaveFailed => 'Couldn\'t save. Try again.';
 }

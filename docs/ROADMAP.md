@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅ (data bawaan); berikutnya 2c-2 (onboarding); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; berikutnya 2c-3 (Kantong & grup); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -32,8 +32,8 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + ikut dijumlah per dompet + uji RLS | ✅ 27 Des 2026 |
 | 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ✅ 27 Des 2026 |
 | 2c-1 | Data bawaan: grup Pribadi + Usaha Sampingan, 22 kategori bawaan (RPC `seed_defaults`) | ✅ 27 Des 2026 |
-| 2c-2 | Layar onboarding (dompet pertama, bisa dilewati) | ⬜ |
-| 2c-3 | Layar Dompet & grup (Lainnya) | ⬜ |
+| 2c-2 | Layar onboarding (kantong pertama, bisa dilewati) + titik ribuan saat mengetik | ✅ 27 Des 2026 |
+| 2c-3 | Layar Kantong & grup (Lainnya) | ⬜ |
 | 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
@@ -200,12 +200,15 @@ Dipecah empat, masing-masing STOP.
 **Selesai bila:** analyze + test lolos; `db push`; `onboarding.sql` lulus di Supabase.
 **STOP**
 
-### 2c-2 — Onboarding ⬜
-- Saat `onboarded_at` kosong → layar onboarding: nama dompet pertama + saldo awal (masuk grup Pribadi), tombol Lewati; selesai/lewati = `seed_defaults`
+### 2c-2 — Onboarding ✅
+- Guard router: sudah masuk tapi `onboarded_at` kosong → `/onboarding` (tanpa menu bawah); status gagal dibaca (offline) → tidak dipaksa
+- Layar: "Selamat datang · Buat kantong pertamamu" — nama (terisi "Kantong Utama"), jenis Tunai/Bank/E-wallet, saldo awal (boleh kosong, format `parseRupiahInput`); **Mulai** = data bawaan + dompet di grup Pribadi; **Lewati** = data bawaan saja
+- Gagal di tengah (mis. offline) → pesan + bisa diulang tanpa data dobel
+- Test: guard (4 kasus baru), alur Mulai/Lewati/nominal salah/offline + ulang; repository palsu `test/support/fake_repositories.dart`
 **STOP**
 
-### 2c-3 — Dompet & grup ⬜
-- Lainnya › Dompet: daftar per grup + saldo, tambah/ubah (jenis, grup, saldo awal, emoji/ikon), arsip, **ikut dijumlah** (D-40), urutan; kelola grup
+### 2c-3 — Kantong & grup ⬜
+- Istilah UI **Kantong** (STYLEGUIDE §6.1). Lainnya › Kantong: daftar per grup + saldo, tambah/ubah (jenis, grup, saldo awal, emoji/ikon), arsip, **ikut dijumlah** (D-40), urutan; kelola grup
 **STOP**
 
 ### 2c-4 — Kategori ⬜

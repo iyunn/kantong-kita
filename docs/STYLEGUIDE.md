@@ -152,6 +152,7 @@ Peran ukuran (sebelum `textScale`):
 | Label & keterangan | 13 (minimum) | Body · Medium |
 
 - Angka selalu **tabular** agar kolom nominal rata (font tanpa fitur ini tidak masuk daftar pilihan).
+- **Kolom nominal**: titik pemisah ribuan muncul langsung saat mengetik (`2800000` → `2.800.000`, permintaan Fillian 27 Des) lewat `RupiahInputFormatter`; hanya angka, keyboard angka. Singkatan `rb`/`jt` lewat tombol cepat keypad (Tahap 2d).
 - Format (keputusan Fillian 27 Des): **format Indonesia di kedua bahasa app** — `Rp25.000`, `+Rp8.500.000`, `−Rp25.000` (minus U+2212); ringkas `Rp25rb` · `Rp1,5jt` · `Rp2M` · `Rp1,2T` hanya di grafik & chip. Kode: `lib/core/money/money_format.dart` (masukan satuan terkecil, D-05).
 - Sentence case di semua label.
 
@@ -175,6 +176,13 @@ Tinggi tombol utama 52dp. Kepadatan tidak termasuk kustomisasi (tidak dipilih di
 | Label aksesibilitas lengkap di `Semantics` | Mengorbankan pembaca layar demi tampilan minim |
 
 Pesan error: apa yang salah + satu aksi ("Nominal kosong", "Gagal memulihkan · Coba lagi").
+
+### 6.1 Istilah (keputusan Fillian 27 Des)
+
+| Konsep | Tampilan app (id / en) | Di kode & database | Catatan |
+|---|---|---|---|
+| Tempat uang (tunai, rekening, e-wallet, kartu kredit) | **Kantong / Pocket** — "Kantong Utama", "Tambah kantong" | `wallet`, `wallets`, `Wallet` | Selaras nama & logo app. Dokumen lama yang menulis "dompet" = kantong. Jenis "E-wallet" tetap disebut E-wallet |
+| Kumpulan kantong | **Grup / Group** — "Pribadi", "Usaha Sampingan" | `wallet_groups`, `WalletGroup` | |
 
 ---
 
@@ -220,7 +228,7 @@ Nama di bawah ikon: **Kantong Kita**.
 | Elemen | Aturan |
 |---|---|
 | Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** — dikonfirmasi 27 Des. **Revisi 27 Des (setelah dicoba di HP, acuan gaya Bank Jago):** label **selalu tampil** di bawah ikon, 12sp (pengecualian dari minimum 13sp), mengecil bila tidak muat; menu aktif = ikon isi + warna `navActive`, **tanpa latar pil**; posisi ikon & label sama di semua menu. ＋ = lingkaran `accent` **60dp mengapung melewati garis atas** navigasi bawah (±30% menonjol di atas garis, revisi 27 Des), bukan halaman. Widget sendiri `AppNavBar` + `floatingActionButton` |
-| Lainnya | **Kotak** 2 kolom untuk fitur keuangan (Anggaran, Berulang, Utang, Target) + **daftar** untuk Pengaturan & Tentang (dikonfirmasi 27 Des) |
+| Lainnya | **Kotak** 2 kolom untuk fitur keuangan (Kantong, Kategori, Anggaran, Berulang, Utang, Target) + **daftar** untuk Pengaturan & Tentang (dikonfirmasi 27 Des) |
 | Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas. Sampai Tahap 2d: sheet "Segera hadir" |
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |

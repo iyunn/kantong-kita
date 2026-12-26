@@ -478,6 +478,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Usaha Sampingan'**
   String get groupSideBusiness;
+
+  /// Judul layar onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat datang'**
+  String get onboardingTitle;
+
+  /// Subjudul onboarding (3–5 kata).
+  ///
+  /// In id, this message translates to:
+  /// **'Buat kantong pertamamu'**
+  String get onboardingSubtitle;
+
+  /// Label kolom nama kantong (istilah UI untuk dompet/wallet — keputusan Fillian 27 Des).
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kantong'**
+  String get walletNameLabel;
+
+  /// Nama kantong pertama yang sudah terisi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong Utama'**
+  String get onboardingWalletNameDefault;
+
+  /// Jenis dompet: tunai.
+  ///
+  /// In id, this message translates to:
+  /// **'Tunai'**
+  String get walletKindCash;
+
+  /// Jenis dompet: bank.
+  ///
+  /// In id, this message translates to:
+  /// **'Bank'**
+  String get walletKindBank;
+
+  /// Jenis dompet: dompet digital.
+  ///
+  /// In id, this message translates to:
+  /// **'E-wallet'**
+  String get walletKindEwallet;
+
+  /// Jenis dompet: kartu kredit.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu kredit'**
+  String get walletKindCredit;
+
+  /// Jenis dompet: lainnya.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get walletKindOther;
+
+  /// Label kolom saldo awal dompet.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo awal'**
+  String get openingBalanceLabel;
+
+  /// Tombol utama onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai'**
+  String get onboardingStart;
+
+  /// Lewati pembuatan dompet pertama.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get onboardingSkip;
+
+  /// Validasi nama kantong kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kantong belum diisi'**
+  String get walletNameRequired;
+
+  /// Validasi nominal yang tidak bisa dibaca.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal tidak valid'**
+  String get amountInvalid;
+
+  /// Error umum: tanpa koneksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Coba lagi.'**
+  String get errorNetwork;
+
+  /// Error umum: gagal menyimpan.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan. Coba lagi.'**
+  String get errorSaveFailed;
 }
 
 class _AppLocalizationsDelegate
