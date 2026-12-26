@@ -1,3 +1,4 @@
+import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
 import 'package:kantong_kita/app/theme/contrast.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,6 +118,11 @@ ThemeData buildThemeData(AppTokens tokens) {
     iconTheme: IconThemeData(color: c.textPrimary),
     dividerColor: c.line,
     extensions: [tokens],
+    // Tombol kembali/tutup bawaan memakai ikon app (Phosphor), bukan Material.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const TokenIcon(AppIcon.back),
+      closeButtonIconBuilder: (_) => const TokenIcon(AppIcon.close),
+    ),
     appBarTheme: AppBarThemeData(
       backgroundColor: c.canvas,
       foregroundColor: c.textPrimary,

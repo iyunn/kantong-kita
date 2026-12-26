@@ -84,4 +84,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get addSheetTitle => 'Catat transaksi';
+
+  @override
+  String get moreBudget => 'Anggaran';
+
+  @override
+  String get moreRecurring => 'Berulang';
+
+  @override
+  String get moreDebts => 'Utang';
+
+  @override
+  String get moreGoals => 'Target';
+
+  @override
+  String get moreSectionApp => 'Aplikasi';
+
+  @override
+  String get settingsTitle => 'Pengaturan';
+
+  @override
+  String get aboutTitle => 'Tentang';
+
+  @override
+  String get settingsLanguage => 'Bahasa';
+
+  @override
+  String get settingsAccount => 'Akun';
+
+  @override
+  String get aboutTagline =>
+      'Catat keuangan pribadi dan usaha dalam satu aplikasi.';
+
+  @override
+  String get aboutLicenses => 'Lisensi';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versi $version';
+  }
 }

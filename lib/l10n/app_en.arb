@@ -24,5 +24,17 @@
   "navReports": "Reports",
   "navMore": "More",
   "comingSoon": "Coming soon",
-  "addSheetTitle": "Record transaction"
+  "addSheetTitle": "Record transaction",
+  "moreBudget": "Budget",
+  "moreRecurring": "Recurring",
+  "moreDebts": "Debts",
+  "moreGoals": "Goals",
+  "moreSectionApp": "App",
+  "settingsTitle": "Settings",
+  "aboutTitle": "About",
+  "settingsLanguage": "Language",
+  "settingsAccount": "Account",
+  "aboutTagline": "Track personal and business money in one app.",
+  "aboutLicenses": "Licenses",
+  "aboutVersion": "Version {version}"
 }

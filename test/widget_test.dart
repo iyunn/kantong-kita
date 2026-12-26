@@ -14,6 +14,12 @@ import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
+import 'package:kantong_kita/features/more/coming_soon_screen.dart';
+import 'package:kantong_kita/features/more/more_feature.dart';
+import 'package:kantong_kita/features/more/more_screen.dart';
+import 'package:kantong_kita/features/settings/about_screen.dart';
+import 'package:kantong_kita/features/settings/app_version.dart';
+import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Repository palsu: tidak menyentuh Supabase. Password yang benar = 'benar123'.
@@ -79,9 +85,18 @@ Widget _app(
     languageStoreProvider.overrideWithValue(
       languageStore ?? FakeLanguageStore(),
     ),
+    appVersionProvider.overrideWith((ref) async => '1.0.0 (1)'),
   ],
   child: const KantongKitaApp(),
 );
+
+/// Beranda → Lainnya → Pengaturan.
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(MoreScreen.settingsKey));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _fillAndSubmit(
   WidgetTester tester, {
@@ -144,26 +159,29 @@ void main() {
     expect(find.byType(SignInScreen), findsOneWidget);
   });
 
-  testWidgets('masuk berhasil → Beranda sementara, lalu keluar', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(repo));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'masuk berhasil → Beranda sementara, lalu keluar dari Pengaturan',
+    (tester) async {
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
 
-    await _fillAndSubmit(
-      tester,
-      email: '  uji@kantongkita.test ',
-      password: 'benar123',
-    );
+      await _fillAndSubmit(
+        tester,
+        email: '  uji@kantongkita.test ',
+        password: 'benar123',
+      );
 
-    expect(find.byType(HomePlaceholderScreen), findsOneWidget);
-    expect(find.text('uji@kantongkita.test'), findsOneWidget);
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+      expect(find.text('uji@kantongkita.test'), findsOneWidget);
 
-    await tester.tap(find.byKey(HomePlaceholderScreen.signOutKey));
-    await tester.pumpAndSettle();
+      await _openSettings(tester);
+      await tester.tap(find.byKey(SettingsScreen.signOutKey));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SignInScreen), findsOneWidget);
-  });
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.byType(AppNavBar), findsNothing);
+    },
+  );
 
   testWidgets('sesi tersimpan → langsung ke Beranda', (tester) async {
     repo = FakeAuthRepository(
@@ -268,6 +286,65 @@ void main() {
       expect(find.text('Catat transaksi'), findsOneWidget);
       expect(find.text('Segera hadir'), findsOneWidget);
       expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+    });
+  });
+
+  group('Lainnya', () {
+    setUp(
+      () => repo = FakeAuthRepository(
+        signedIn: const AppUser(id: 'user-1', email: 'uji@kantongkita.test'),
+      ),
+    );
+
+    testWidgets('kotak fitur → Segera hadir, lalu kembali', (tester) async {
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
+      await tester.pumpAndSettle();
+
+      for (final feature in MoreFeature.values) {
+        expect(find.byKey(MoreScreen.featureKey(feature)), findsOneWidget);
+      }
+
+      await tester.tap(find.byKey(MoreScreen.featureKey(MoreFeature.budget)));
+      await tester.pumpAndSettle();
+      expect(find.byType(ComingSoonScreen), findsOneWidget);
+      expect(find.byType(AppNavBar), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreScreen), findsOneWidget);
+    });
+
+    testWidgets('Pengaturan › bahasa English → langsung berlaku & tersimpan', (
+      tester,
+    ) async {
+      final store = FakeLanguageStore();
+      await tester.pumpWidget(_app(repo, languageStore: store));
+      await tester.pumpAndSettle();
+      await _openSettings(tester);
+
+      await tester.tap(find.byKey(SettingsScreen.languageKey(AppLanguage.en)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Settings'), findsOneWidget);
+      expect(store.saved, AppLanguage.en);
+    });
+
+    testWidgets('Tentang menampilkan versi & membuka daftar lisensi', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MoreScreen.aboutKey));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Versi 1.0.0 (1)'), findsOneWidget);
+      await tester.tap(find.byKey(AboutScreen.licensesKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
     });
   });
 }

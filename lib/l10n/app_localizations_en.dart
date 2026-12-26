@@ -83,4 +83,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addSheetTitle => 'Record transaction';
+
+  @override
+  String get moreBudget => 'Budget';
+
+  @override
+  String get moreRecurring => 'Recurring';
+
+  @override
+  String get moreDebts => 'Debts';
+
+  @override
+  String get moreGoals => 'Goals';
+
+  @override
+  String get moreSectionApp => 'App';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get aboutTagline => 'Track personal and business money in one app.';
+
+  @override
+  String get aboutLicenses => 'Licenses';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
 }

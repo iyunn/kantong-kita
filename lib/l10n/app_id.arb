@@ -99,5 +99,59 @@
   "addSheetTitle": "Catat transaksi",
   "@addSheetTitle": {
     "description": "Judul sheet dari tombol ＋."
+  },
+  "moreBudget": "Anggaran",
+  "@moreBudget": {
+    "description": "Fitur: anggaran bulanan."
+  },
+  "moreRecurring": "Berulang",
+  "@moreRecurring": {
+    "description": "Fitur: transaksi berulang."
+  },
+  "moreDebts": "Utang",
+  "@moreDebts": {
+    "description": "Fitur: utang-piutang."
+  },
+  "moreGoals": "Target",
+  "@moreGoals": {
+    "description": "Fitur: target tabungan."
+  },
+  "moreSectionApp": "Aplikasi",
+  "@moreSectionApp": {
+    "description": "Judul bagian Pengaturan & Tentang di layar Lainnya."
+  },
+  "settingsTitle": "Pengaturan",
+  "@settingsTitle": {
+    "description": "Judul layar Pengaturan."
+  },
+  "aboutTitle": "Tentang",
+  "@aboutTitle": {
+    "description": "Judul layar Tentang."
+  },
+  "settingsLanguage": "Bahasa",
+  "@settingsLanguage": {
+    "description": "Judul bagian bahasa di Pengaturan."
+  },
+  "settingsAccount": "Akun",
+  "@settingsAccount": {
+    "description": "Judul bagian akun di Pengaturan."
+  },
+  "aboutTagline": "Catat keuangan pribadi dan usaha dalam satu aplikasi.",
+  "@aboutTagline": {
+    "description": "Kalimat singkat di layar Tentang."
+  },
+  "aboutLicenses": "Lisensi",
+  "@aboutLicenses": {
+    "description": "Menu daftar lisensi pihak ketiga."
+  },
+  "aboutVersion": "Versi {version}",
+  "@aboutVersion": {
+    "description": "Versi app di layar Tentang.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0 (1)"
+      }
+    }
   }
 }

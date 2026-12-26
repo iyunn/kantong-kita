@@ -8,6 +8,11 @@ import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/splash_screen.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
+import 'package:kantong_kita/features/more/coming_soon_screen.dart';
+import 'package:kantong_kita/features/more/more_feature.dart';
+import 'package:kantong_kita/features/more/more_screen.dart';
+import 'package:kantong_kita/features/settings/about_screen.dart';
+import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Router dibuat sekali per ProviderScope (bukan di `build`) dan dievaluasi
@@ -60,7 +65,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.more,
-                builder: (_, _) => const PlaceholderScreen(tab: ShellTab.more),
+                builder: (_, _) => const MoreScreen(),
+                routes: [
+                  for (final feature in MoreFeature.values)
+                    GoRoute(
+                      path: feature.segment,
+                      builder: (_, _) => ComingSoonScreen(feature: feature),
+                    ),
+                  GoRoute(
+                    path: AppRoutes.settingsSegment,
+                    builder: (_, _) => const SettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.aboutSegment,
+                    builder: (_, _) => const AboutScreen(),
+                  ),
+                ],
               ),
             ],
           ),

@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2a-4a selesai: router & menu bawah gaya Bank Jago; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2a-4b selesai: Lainnya, Pengaturan, Tentang; berikutnya 2a-5; 1d tinggal uji iPhone
 
 ---
 
@@ -26,8 +26,9 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 ## 2. Features Completed
 
 - **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks dari ARB id/en (2a-3); tampilan dari token tema (2a-1).
-- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan/Lainnya masih "Segera hadir"; ＋ membuka sheet "Segera hadir".
-- Layar sementara "Beranda" (nama app + email + tombol Keluar) — Keluar pindah ke Pengaturan (2a-4b), Beranda asli di Tahap 2d.
+- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan masih "Segera hadir"; ＋ membuka sheet "Segera hadir".
+- **Lainnya** (Tahap 2a-4b): kotak Anggaran/Berulang/Utang/Target ("Segera hadir") + Pengaturan (bahasa, email, Keluar) + Tentang (versi, Lisensi).
+- Layar sementara "Beranda" (nama app + email) — Beranda asli di Tahap 2d.
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).
 - **Bahasa** (Tahap 2a-3): Indonesia + Inggris lewat ARB; bahasa awal ikut HP (HP Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP. Pemilih bahasa menyusul di Pengaturan (2a-4).
 - **Logo** kantong (uang berantakan masuk kantong rapi) — ikon web, maskable, iPhone, favicon; nama ikon "Kantong Kita".
@@ -71,6 +72,8 @@ lib/l10n/                    # app_id.arb (template), app_en.arb, app_localizati
 l10n.yaml                    # konfigurasi gen-l10n
 assets/brand/                # logo SVG sumber
 assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + OFL.txt), phosphor/ (5 font ikon + LICENSE.txt)
+lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
+lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
 lib/core/widgets/pull_to_refresh.dart
@@ -101,7 +104,7 @@ Struktur kode target: `ARCHITECTURE.md` §3.
 
 ## 7. Libraries
 
-Terpasang: `material_ui` ^1.14.0, `supabase_flutter` ^2.18.6, `flutter_riverpod` ^3.5.0, `shared_preferences` ^2.5.6, `go_router` ^18.1.1, `intl` (versi dari SDK), `flutter_localizations` (SDK), `flutter_lints`, `cupertino_icons` (bawaan template). Dart SDK constraint `^3.14.3`. Rencana (versi
+Terpasang: `material_ui` ^1.14.0, `supabase_flutter` ^2.18.6, `flutter_riverpod` ^3.5.0, `shared_preferences` ^2.5.6, `go_router` ^18.1.1, `package_info_plus` ^10.2.2, `intl` (versi dari SDK), `flutter_localizations` (SDK), `flutter_lints`, `cupertino_icons` (bawaan template). Dart SDK constraint `^3.14.3`. Rencana (versi
 dicek saat dipasang): `riverpod_generator` (opsional), `go_router`,
 `intl`, `uuid`, library grafik & PDF (Tahap 4); `drift` di Fase 2.
 

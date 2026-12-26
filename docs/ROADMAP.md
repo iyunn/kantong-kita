@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-4a ✅ (router & menu bawah); berikutnya 2a-4b; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-4a ✅, 2a-4b ✅; berikutnya 2a-5 (komponen awal); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -26,7 +26,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-2 | Font & ikon dibundel | ✅ 27 Des 2026 |
 | 2a-3 | l10n id/en + pilihan bahasa (disimpan per HP) | ✅ 27 Des 2026 |
 | 2a-4a | go_router: menu bawah + guard login + halaman sementara | ✅ 27 Des 2026 |
-| 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ⬜ |
+| 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ✅ 27 Des 2026 |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
@@ -141,10 +141,13 @@ untuk Pengaturan & Tentang; tombol ＋ membuka sheet "Segera hadir" sampai form 
 **Selesai bila:** analyze + test lolos; di HP menu bawah jalan, label selalu tampil & tidak terpotong, ikon tidak mepet atas, ＋ membuka sheet.
 **STOP**
 
-#### 2a-4b — Lainnya, Pengaturan, Tentang ⬜
-- Layar Lainnya: kotak Anggaran · Berulang · Utang · Target (sementara "Segera hadir") + daftar Pengaturan · Tentang
-- Pengaturan › Bahasa (Ikuti bahasa HP / Bahasa Indonesia / English) + Keluar (pindah dari Beranda sementara)
-- Tentang › versi app + Lisensi (`showLicensePage`, X4)
+#### 2a-4b — Lainnya, Pengaturan, Tentang ✅
+- Layar Lainnya: kotak 2 kolom Anggaran · Berulang · Utang · Target (sub-halaman "Segera hadir" dengan tombol kembali) + daftar Pengaturan · Tentang
+- Pengaturan › Bahasa (Ikuti bahasa HP / Bahasa Indonesia / English, tanda centang) + Akun (email, Keluar — pindah dari Beranda sementara)
+- Tentang › nama app, versi (`package_info_plus`, dari `version.json` di web) + Lisensi (`showLicensePage`, X4)
+- Tombol kembali/tutup bawaan memakai ikon Phosphor (`actionIconTheme`)
+- Test: kotak fitur → Segera hadir → kembali, ganti bahasa dari Pengaturan, Tentang → versi & lisensi, keluar dari Pengaturan
+**Selesai bila:** analyze + test lolos; di HP bahasa bisa diganti dari Pengaturan, Keluar jalan, daftar lisensi terbuka.
 **STOP**
 
 ### 2a-5 — Komponen awal ⬜

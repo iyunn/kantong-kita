@@ -6,4 +6,10 @@ abstract final class AppRoutes {
   static const transactions = '/transactions';
   static const reports = '/reports';
   static const more = '/more';
+
+  /// Sub-halaman Lainnya (relatif terhadap [more]).
+  static const settingsSegment = 'settings';
+  static const aboutSegment = 'about';
+  static const settings = '$more/$settingsSegment';
+  static const about = '$more/$aboutSegment';
 }

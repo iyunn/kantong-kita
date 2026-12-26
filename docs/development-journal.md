@@ -219,3 +219,15 @@ ikon tidak mepet, menu tidak menutupi halaman. Build release: font ikon Phosphor
 Chrome tidak ada → `PullToRefresh` sendiri di semua halaman menu; di web memanggil `location.reload()` lewat
 `dart:js_interop` (impor bersyarat, kosong di VM/test). Sesi Supabase & bahasa tersimpan di browser, jadi tetap.
 
+---
+
+## 2026-12-27 — Tahap 2a-4b: Lainnya, Pengaturan, Tentang
+
+Mengikuti keputusan sebelumnya (kotak + daftar). Fitur keuangan jadi sub-halaman `/more/<fitur>` di cabang
+Lainnya, jadi menu bawah tetap tampil dan tombol kembali otomatis. Pilihan bahasa memakai `ListTile` + centang
+(tidak memakai `RadioListTile` agar tidak bergantung API radio yang sedang berubah). Keluar pindah dari Beranda
+sementara ke Pengaturan › Akun. Versi lewat `package_info_plus` 10.2.2 (di web membaca `version.json` hasil build;
+versi baru berubah bila `pubspec.yaml` dinaikkan, D-22). Tombol kembali/tutup bawaan diganti ikon Phosphor lewat
+`actionIconTheme`. Lisensi dibuka dengan `showLicensePage` → STORE-COMPLIANCE X4 lengkap setelah diuji.
+`flutter analyze` + `flutter test` lolos; deploy, di Android kotak fitur, ganti bahasa dari Pengaturan, Lisensi, dan Keluar jalan. **2a-4b selesai.**
+

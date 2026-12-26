@@ -244,6 +244,78 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catat transaksi'**
   String get addSheetTitle;
+
+  /// Fitur: anggaran bulanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggaran'**
+  String get moreBudget;
+
+  /// Fitur: transaksi berulang.
+  ///
+  /// In id, this message translates to:
+  /// **'Berulang'**
+  String get moreRecurring;
+
+  /// Fitur: utang-piutang.
+  ///
+  /// In id, this message translates to:
+  /// **'Utang'**
+  String get moreDebts;
+
+  /// Fitur: target tabungan.
+  ///
+  /// In id, this message translates to:
+  /// **'Target'**
+  String get moreGoals;
+
+  /// Judul bagian Pengaturan & Tentang di layar Lainnya.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi'**
+  String get moreSectionApp;
+
+  /// Judul layar Pengaturan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan'**
+  String get settingsTitle;
+
+  /// Judul layar Tentang.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang'**
+  String get aboutTitle;
+
+  /// Judul bagian bahasa di Pengaturan.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa'**
+  String get settingsLanguage;
+
+  /// Judul bagian akun di Pengaturan.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun'**
+  String get settingsAccount;
+
+  /// Kalimat singkat di layar Tentang.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat keuangan pribadi dan usaha dalam satu aplikasi.'**
+  String get aboutTagline;
+
+  /// Menu daftar lisensi pihak ketiga.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi'**
+  String get aboutLicenses;
+
+  /// Versi app di layar Tentang.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi {version}'**
+  String aboutVersion(String version);
 }
 
 class _AppLocalizationsDelegate
