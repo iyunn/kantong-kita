@@ -1,0 +1,9 @@
+/// Alamat halaman app. Satu tempat agar tidak ada string alamat tersebar.
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const signIn = '/sign-in';
+  static const home = '/';
+  static const transactions = '/transactions';
+  static const reports = '/reports';
+  static const more = '/more';
+}

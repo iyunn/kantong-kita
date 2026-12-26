@@ -1,0 +1,97 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kantong_kita/app/home_placeholder_screen.dart';
+import 'package:kantong_kita/app/router/app_routes.dart';
+import 'package:kantong_kita/app/shell/app_shell.dart';
+import 'package:kantong_kita/app/shell/placeholder_screen.dart';
+import 'package:kantong_kita/app/shell/shell_tab.dart';
+import 'package:kantong_kita/app/splash_screen.dart';
+import 'package:kantong_kita/features/auth/application/auth_providers.dart';
+import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Router dibuat sekali per ProviderScope (bukan di `build`) dan dievaluasi
+/// ulang setiap status login berubah.
+final routerProvider = Provider<GoRouter>((ref) {
+  final authChanges = ValueNotifier<int>(0);
+  ref.listen(authUserProvider, (_, _) => authChanges.value++);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: authChanges,
+    redirect: (context, state) => authRedirect(
+      auth: ref.read(authUserProvider),
+      location: state.matchedLocation,
+    ),
+    routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (_, _) => const HomePlaceholderScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.transactions,
+                builder: (_, _) =>
+                    const PlaceholderScreen(tab: ShellTab.transactions),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.reports,
+                builder: (_, _) =>
+                    const PlaceholderScreen(tab: ShellTab.reports),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.more,
+                builder: (_, _) => const PlaceholderScreen(tab: ShellTab.more),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    authChanges.dispose();
+  });
+  return router;
+});
+
+/// Guard login: memuat → splash; belum masuk → layar masuk; sudah masuk tapi
+/// di splash/layar masuk → Beranda. Error status login = dianggap belum masuk.
+String? authRedirect({
+  required AsyncValue<Object?> auth,
+  required String location,
+}) {
+  if (auth.isLoading && !auth.hasValue) {
+    return location == AppRoutes.splash ? null : AppRoutes.splash;
+  }
+  // `.value` hanya dibaca bila ada nilai & tanpa error (aman di semua versi Riverpod).
+  final signedIn = !auth.hasError && auth.hasValue && auth.value != null;
+  if (!signedIn) {
+    return location == AppRoutes.signIn ? null : AppRoutes.signIn;
+  }
+  if (location == AppRoutes.signIn || location == AppRoutes.splash) {
+    return AppRoutes.home;
+  }
+  return null;
+}

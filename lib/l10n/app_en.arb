@@ -17,5 +17,12 @@
   "signOut": "Sign out",
   "languageSystem": "Use device language",
   "languageIndonesian": "Bahasa Indonesia",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "navHome": "Home",
+  "navTransactions": "Transactions",
+  "navAdd": "Add",
+  "navReports": "Reports",
+  "navMore": "More",
+  "comingSoon": "Coming soon",
+  "addSheetTitle": "Record transaction"
 }

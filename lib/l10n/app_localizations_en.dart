@@ -62,4 +62,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navTransactions => 'Transactions';
+
+  @override
+  String get navAdd => 'Add';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get addSheetTitle => 'Record transaction';
 }

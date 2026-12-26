@@ -219,8 +219,9 @@ Nama di bawah ikon: **Kantong Kita**.
 
 | Elemen | Aturan |
 |---|---|
-| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** (Lainnya: Anggaran, Berulang, Utang, Target, Pengaturan) — dikonfirmasi 27 Des |
-| Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas |
+| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** — dikonfirmasi 27 Des. **Revisi 27 Des (setelah dicoba di HP, acuan gaya Bank Jago):** label **selalu tampil** di bawah ikon, 12sp (pengecualian dari minimum 13sp), mengecil bila tidak muat; menu aktif = ikon isi + warna `navActive`, **tanpa latar pil**; posisi ikon & label sama di semua menu. ＋ = lingkaran `accent` 48dp di tengah, bukan halaman. Widget sendiri `AppNavBar` |
+| Lainnya | **Kotak** 2 kolom untuk fitur keuangan (Anggaran, Berulang, Utang, Target) + **daftar** untuk Pengaturan & Tentang (dikonfirmasi 27 Des) |
+| Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas. Sampai Tahap 2d: sheet "Segera hadir" |
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |
 | Area aman | Selalu hormati inset (edge-to-edge Android 16, notch iPhone, gesture bar) |

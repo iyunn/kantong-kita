@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; berikutnya 2a-4 (router & Pengaturan); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-4a ✅ (router & menu bawah); berikutnya 2a-4b; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -25,7 +25,8 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-1 | Token tema + preset Midnight/Daylight, ikut tema HP | ✅ 27 Des 2026 |
 | 2a-2 | Font & ikon dibundel | ✅ 27 Des 2026 |
 | 2a-3 | l10n id/en + pilihan bahasa (disimpan per HP) | ✅ 27 Des 2026 |
-| 2a-4 | go_router: navigasi bawah + guard login | ⬜ |
+| 2a-4a | go_router: menu bawah + guard login + halaman sementara | ✅ 27 Des 2026 |
+| 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ⬜ |
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
@@ -126,9 +127,23 @@ disimpan **per HP**; tombol ganti bahasa **hanya di Pengaturan** (2a-4), tidak d
 **Selesai bila:** analyze + test lolos; HP berbahasa Indonesia → layar masuk Indonesia; (opsional) Chrome PC berbahasa Inggris → Inggris.
 **STOP**
 
-### 2a-4 — Router & app shell ⬜
-- go_router: navigasi bawah (Beranda, Transaksi, ＋, Laporan, Lainnya) + placeholder; guard login
-- Lainnya › Pengaturan › Bahasa (Ikuti bahasa HP / Bahasa Indonesia / English) + Tentang › Lisensi (X4)
+### 2a-4 — Router & app shell
+Keputusan Fillian 27 Des: label menu bawah **selalu tampil, gaya Bank Jago** (revisi dari "hanya menu aktif" setelah dicoba di HP); Lainnya = **kotak** untuk fitur keuangan + **daftar**
+untuk Pengaturan & Tentang; tombol ＋ membuka sheet "Segera hadir" sampai form transaksi ada (2d). Dipecah dua.
+
+#### 2a-4a — Router & menu bawah ✅
+- `go_router` 18 (sudah memakai `material_ui`): `routerProvider` dibuat sekali, dievaluasi ulang saat status login berubah
+- Guard login `authRedirect`: memuat → splash; belum masuk → layar masuk; sudah masuk → Beranda
+- `StatefulShellRoute.indexedStack` 4 cabang (Beranda, Transaksi, Laporan, Lainnya) + navigasi bawah sendiri `AppNavBar` dengan tombol ＋ di tengah
+- Halaman sementara "Segera hadir"; sheet ＋; teks menu di ARB id/en
+- Test: guard login (4 kasus), pindah menu, tombol ＋ tidak berpindah halaman
+**Selesai bila:** analyze + test lolos; di HP menu bawah jalan, label selalu tampil & tidak terpotong, ikon tidak mepet atas, ＋ membuka sheet.
+**STOP**
+
+#### 2a-4b — Lainnya, Pengaturan, Tentang ⬜
+- Layar Lainnya: kotak Anggaran · Berulang · Utang · Target (sementara "Segera hadir") + daftar Pengaturan · Tentang
+- Pengaturan › Bahasa (Ikuti bahasa HP / Bahasa Indonesia / English) + Keluar (pindah dari Beranda sementara)
+- Tentang › versi app + Lisensi (`showLicensePage`, X4)
 **STOP**
 
 ### 2a-5 — Komponen awal ⬜

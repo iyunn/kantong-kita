@@ -63,4 +63,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navTransactions => 'Transaksi';
+
+  @override
+  String get navAdd => 'Catat';
+
+  @override
+  String get navReports => 'Laporan';
+
+  @override
+  String get navMore => 'Lainnya';
+
+  @override
+  String get comingSoon => 'Segera hadir';
+
+  @override
+  String get addSheetTitle => 'Catat transaksi';
 }

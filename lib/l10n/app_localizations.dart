@@ -202,6 +202,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// Menu bawah: Beranda.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get navHome;
+
+  /// Menu bawah: Transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi'**
+  String get navTransactions;
+
+  /// Menu bawah: tombol ＋ (label untuk pembaca layar & tooltip).
+  ///
+  /// In id, this message translates to:
+  /// **'Catat'**
+  String get navAdd;
+
+  /// Menu bawah: Laporan.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan'**
+  String get navReports;
+
+  /// Menu bawah: Lainnya.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get navMore;
+
+  /// Penanda fitur yang belum dibuat.
+  ///
+  /// In id, this message translates to:
+  /// **'Segera hadir'**
+  String get comingSoon;
+
+  /// Judul sheet dari tombol ＋.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat transaksi'**
+  String get addSheetTitle;
 }
 
 class _AppLocalizationsDelegate

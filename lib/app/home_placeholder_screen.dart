@@ -1,23 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
-import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Sementara sampai Beranda dibuat (Tahap 2a-4/2d).
+// Sementara sampai Beranda dibuat (Tahap 2d). Tombol Keluar pindah ke
+// Pengaturan di Tahap 2a-4b.
 
 class HomePlaceholderScreen extends ConsumerWidget {
-  const HomePlaceholderScreen({required this.user, super.key});
+  const HomePlaceholderScreen({super.key});
 
   static const signOutKey = Key('home.signOut');
-
-  final AppUser user;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final isBusy = ref.watch(authControllerProvider).isLoading;
+    final auth = ref.watch(authUserProvider);
+    final email = auth.hasValue && !auth.hasError ? auth.value?.email : null;
 
     return Scaffold(
       body: SafeArea(
@@ -27,7 +27,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
             children: [
               Text(l10n.appTitle, style: textTheme.headlineMedium),
               const SizedBox(height: 8),
-              Text(user.email ?? '', style: textTheme.bodyMedium),
+              Text(email ?? '', style: textTheme.bodyMedium),
               const SizedBox(height: 24),
               OutlinedButton(
                 key: signOutKey,

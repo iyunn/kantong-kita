@@ -71,5 +71,33 @@
   "languageEnglish": "English",
   "@languageEnglish": {
     "description": "Pilihan bahasa Inggris — ditulis dalam bahasanya sendiri."
+  },
+  "navHome": "Beranda",
+  "@navHome": {
+    "description": "Menu bawah: Beranda."
+  },
+  "navTransactions": "Transaksi",
+  "@navTransactions": {
+    "description": "Menu bawah: Transaksi."
+  },
+  "navAdd": "Catat",
+  "@navAdd": {
+    "description": "Menu bawah: tombol ＋ (label untuk pembaca layar & tooltip)."
+  },
+  "navReports": "Laporan",
+  "@navReports": {
+    "description": "Menu bawah: Laporan."
+  },
+  "navMore": "Lainnya",
+  "@navMore": {
+    "description": "Menu bawah: Lainnya."
+  },
+  "comingSoon": "Segera hadir",
+  "@comingSoon": {
+    "description": "Penanda fitur yang belum dibuat."
+  },
+  "addSheetTitle": "Catat transaksi",
+  "@addSheetTitle": {
+    "description": "Judul sheet dari tombol ＋."
   }
 }

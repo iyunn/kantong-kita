@@ -7,6 +7,9 @@ import 'package:kantong_kita/app/home_placeholder_screen.dart';
 import 'package:kantong_kita/app/l10n/app_language.dart';
 import 'package:kantong_kita/app/l10n/language_providers.dart';
 import 'package:kantong_kita/app/l10n/language_store.dart';
+import 'package:kantong_kita/app/shell/app_shell.dart';
+import 'package:kantong_kita/app/shell/placeholder_screen.dart';
+import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
@@ -220,5 +223,51 @@ void main() {
 
     expect(find.text('Sign in'), findsOneWidget);
     expect(store.saved, AppLanguage.en);
+  });
+
+  group('navigasi bawah', () {
+    setUp(
+      () => repo = FakeAuthRepository(
+        signedIn: const AppUser(id: 'user-1', email: 'uji@kantongkita.test'),
+      ),
+    );
+
+    testWidgets('pindah ke Transaksi lalu kembali ke Beranda', (tester) async {
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+      // Navigasi bawah tetap pendek (regresi: pernah membengkak setinggi layar).
+      expect(tester.getSize(find.byType(AppNavBar)).height, lessThan(100));
+
+      // Label semua menu selalu tampil (gaya Bank Jago).
+      for (final label in ['Beranda', 'Transaksi', 'Laporan', 'Lainnya']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+
+      await tester.tap(
+        find.byKey(AppShell.destinationKey(ShellTab.transactions)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaceholderScreen), findsOneWidget);
+      expect(find.text('Transaksi'), findsWidgets);
+
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.home)));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+    });
+
+    testWidgets('tombol ＋ membuka sheet, halaman tidak berpindah', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.add)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Catat transaksi'), findsOneWidget);
+      expect(find.text('Segera hadir'), findsOneWidget);
+      expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+    });
   });
 }

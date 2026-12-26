@@ -192,3 +192,25 @@ delegasi lokal Material diambil dari `material_ui` (`GlobalMaterialLocalizations
 `flutter_localizations`, agar tipe `MaterialLocalizations` cocok. `shared_preferences` 2.5.6 (`SharedPreferencesAsync`;
 di web memakai LocalStorage). Widget test kini memaksa bahasa Indonesia karena mesin uji berbahasa Inggris.
 `flutter analyze` + `flutter test` lolos; deploy, di Android (bahasa Indonesia) layar masuk tetap berbahasa Indonesia. **2a-3 selesai.**
+
+---
+
+## 2026-12-27 — Tahap 2a-4a: router & menu bawah
+
+Pratinjau tiga gaya label menu bawah + dua bentuk layar Lainnya → Fillian memilih label hanya menu aktif, Lainnya
+kotak + daftar, ＋ membuka sheet "Segera hadir". 2a-4 dipecah jadi 2a-4a (router, menu bawah) dan 2a-4b
+(Lainnya, Pengaturan, Tentang) agar tahap tetap kecil. Dicek dari sumber `flutter/packages`: go_router 18
+sudah bermigrasi ke `material_ui` (changelog 18.0.0), jadi tidak ada campuran `flutter/material`.
+Tombol ＋ dibuat sebagai destinasi `NavigationBar` yang membuka sheet tanpa berpindah halaman (tetap
+aksesibel & ikut tema). Guard login dipisah jadi fungsi murni `authRedirect` agar bisa diuji tanpa widget.
+**Revisi setelah dicoba di HP (01:53):** `NavigationBar` Material dengan label hanya di menu aktif terlihat aneh:
+label "Transactions" terpotong dua baris, ikon menu aktif terdorong ke atas, latar pil mengganggu. Fillian
+meminta gaya Bank Jago (label selalu tampil, ukuran proporsional) → navigasi bawah dibuat sendiri (`AppNavBar`):
+label 12sp selalu tampil & mengecil bila tidak muat, menu aktif hanya berubah warna + ikon isi.
+Catatan: screenshot menunjukkan app berbahasa Inggris di Chrome HP — kemungkinan bahasa utama Chrome HP Inggris
+(Flutter web membaca bahasa browser, bukan bahasa sistem); pilihan bahasa manual menyusul di 2a-4b.
+**Perbaikan (01:57):** test "masuk → keluar" gagal: tombol ＋ dibungkus `Center` tanpa `heightFactor`, sehingga
+`AppNavBar` mengambil tinggi maksimal dan menutupi halaman. Diperbaiki (`heightFactor: 1`) + test tinggi navigasi < 100.
+Setelah perbaikan: analyze + test lolos; deploy, di Android label menu bawah tampil semua, menu aktif ungu tanpa pil,
+ikon tidak mepet, menu tidak menutupi halaman. Build release: font ikon Phosphor di-tree-shake 99,5% (±2,5 MB → ±12 KB). **2a-4a selesai.**
+
