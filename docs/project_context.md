@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2b-2 selesai (view saldo + ikut dijumlah per dompet); berikutnya 2b-3; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2b selesai (Money & waktu, saldo di database, repository); berikutnya 2c; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -75,6 +75,10 @@ l10n.yaml                    # konfigurasi gen-l10n
 assets/brand/                # logo SVG sumber
 assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + OFL.txt), phosphor/ (5 font ikon + LICENSE.txt)
 lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
+lib/features/wallets/         # domain (WalletGroup, Wallet, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider)
+lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application
+lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
+lib/core/marker/marker.dart              # Marker: emoji / ikon ph:<nama> (D-39)
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
@@ -108,7 +112,7 @@ Struktur kode target: `ARCHITECTURE.md` §3.
 
 ## 7. Libraries
 
-Terpasang: `material_ui` ^1.14.0, `supabase_flutter` ^2.18.6, `flutter_riverpod` ^3.5.0, `shared_preferences` ^2.5.6, `go_router` ^18.1.1, `package_info_plus` ^10.2.2, `intl` (versi dari SDK), `flutter_localizations` (SDK), `flutter_lints`, `cupertino_icons` (bawaan template). Dart SDK constraint `^3.14.3`. Rencana (versi
+Terpasang: `material_ui` ^1.14.0, `supabase_flutter` ^2.18.6, `flutter_riverpod` ^3.5.0, `shared_preferences` ^2.5.6, `go_router` ^18.1.1, `package_info_plus` ^10.2.2, `http` ^1.6.0 (jenis error jaringan), `intl` (versi dari SDK), `flutter_localizations` (SDK), `flutter_lints`, `cupertino_icons` (bawaan template). Dart SDK constraint `^3.14.3`. Rencana (versi
 dicek saat dipasang): `riverpod_generator` (opsional), `go_router`,
 `intl`, `uuid`, library grafik & PDF (Tahap 4); `drift` di Fase 2.
 

@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b-1 ✅, 2b-2 ✅; berikutnya 2b-3 (repository); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅ (2b-1…2b-3); berikutnya 2c (grup dompet, dompet, kategori); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -30,7 +30,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) + format rupiah | ✅ 27 Des 2026 (2a utuh: tinggal review preset di iPhone) |
 | 2b-1 | `Money`, `Currency`, baca input nominal, `CalendarDate` / waktu transaksi | ✅ 27 Des 2026 |
 | 2b-2 | Migrasi fungsi/view saldo (dompet, grup, total) + ikut dijumlah per dompet + uji RLS | ✅ 27 Des 2026 |
-| 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ⬜ |
+| 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ✅ 27 Des 2026 |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
@@ -177,8 +177,12 @@ Dipecah tiga (27 Des), masing-masing STOP.
 **Selesai bila:** lulus di PostgreSQL uji Claude ✅ dan di Supabase SQL Editor ✅; `rls_core.sql` tetap lulus.
 **STOP**
 
-### 2b-3 — Repository ⬜
-- Antarmuka repository (domain) + implementasi Supabase (D-34) untuk grup dompet, dompet, kategori; pemetaan error
+### 2b-3 — Repository ✅
+- `RepositoryException` + pemetaan kode PostgreSQL/PostgREST & jaringan (`guardRepository`) — UI hanya mengenal jenis kegagalan
+- `Marker` (emoji satu grafem / ikon `ph:<nama>`, D-39)
+- Domain: `WalletGroup`, `Wallet` (+ `WalletInput`, `WalletKind`), `Category` (+ `CategoryInput`, `CategoryKind`); antarmuka `WalletRepository`, `CategoryRepository`
+- Supabase: pemetaan baris ↔ model, CRUD dengan soft delete, arsip & "ikut dijumlah" sebagai aksi terpisah (D-40), saldo dari view
+- Test: pemetaan error, `Marker`, pemetaan baris dompet/grup/kategori/saldo (query Supabase sungguhan diuji di layar 2c)
 **STOP**
 
 ## Tahap 2c — Grup dompet, dompet, kategori ⬜

@@ -1,0 +1,147 @@
+import 'package:kantong_kita/core/data/repository_exception.dart';
+import 'package:kantong_kita/core/marker/marker.dart';
+import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/features/wallets/data/wallet_rows.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// [WalletRepository] dengan Supabase. Keamanan dijaga RLS (D-33): query
+/// tidak memfilter user_id sendiri, database yang membatasi ke milik user.
+class SupabaseWalletRepository implements WalletRepository {
+  SupabaseWalletRepository(this._client);
+
+  final SupabaseClient _client;
+
+  SupabaseQueryBuilder get _groups => _client.from('wallet_groups');
+  SupabaseQueryBuilder get _wallets => _client.from('wallets');
+
+  static String _now() => DateTime.now().toUtc().toIso8601String();
+
+  @override
+  Future<List<WalletGroup>> groups() => guardRepository(() async {
+    final rows = await _groups
+        .select(walletGroupColumns)
+        .isFilter('deleted_at', null)
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: true);
+    return rows.map(walletGroupFromRow).toList();
+  });
+
+  @override
+  Future<WalletGroup> createGroup({
+    required String name,
+    Marker? marker,
+    String? colorToken,
+  }) => guardRepository(() async {
+    final row = await _groups
+        .insert(
+          walletGroupToRow(name: name, marker: marker, colorToken: colorToken),
+        )
+        .select(walletGroupColumns)
+        .single();
+    return walletGroupFromRow(row);
+  });
+
+  @override
+  Future<WalletGroup> updateGroup(WalletGroup group) =>
+      guardRepository(() async {
+        final row = await _groups
+            .update({
+              ...walletGroupToRow(
+                name: group.name,
+                marker: group.marker,
+                colorToken: group.colorToken,
+              ),
+              'sort_order': group.sortOrder,
+            })
+            .eq('id', group.id)
+            .select(walletGroupColumns)
+            .single();
+        return walletGroupFromRow(row);
+      });
+
+  @override
+  Future<void> deleteGroup(String id) => guardRepository(() async {
+    // Dua langkah (bukan satu transaksi): bila langkah 2 gagal, dompet sudah
+    // "tanpa grup" dan grup masih ada — aman diulang.
+    await _wallets.update({'group_id': null}).eq('group_id', id);
+    await _groups
+        .update({'deleted_at': _now()})
+        .eq('id', id)
+        .select('id')
+        .single();
+  });
+
+  @override
+  Future<List<Wallet>> wallets() => guardRepository(() async {
+    final rows = await _wallets
+        .select(walletColumns)
+        .isFilter('deleted_at', null)
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: true);
+    return rows.map(walletFromRow).toList();
+  });
+
+  @override
+  Future<Wallet> createWallet(WalletInput input) => guardRepository(() async {
+    final row = await _wallets
+        .insert(walletInputToRow(input))
+        .select(walletColumns)
+        .single();
+    return walletFromRow(row);
+  });
+
+  @override
+  Future<Wallet> updateWallet(String id, WalletInput input) =>
+      guardRepository(() async {
+        final row = await _wallets
+            .update(walletInputToRow(input))
+            .eq('id', id)
+            .select(walletColumns)
+            .single();
+        return walletFromRow(row);
+      });
+
+  @override
+  Future<void> setArchived(String id, {required bool archived}) =>
+      _updateWallet(id, {'archived': archived});
+
+  @override
+  Future<void> setIncludeInTotal(String id, {required bool include}) =>
+      _updateWallet(id, {'include_in_total': include});
+
+  @override
+  Future<void> deleteWallet(String id) =>
+      _updateWallet(id, {'deleted_at': _now()});
+
+  Future<void> _updateWallet(String id, Map<String, Object?> values) =>
+      guardRepository(() async {
+        await _wallets.update(values).eq('id', id).select('id').single();
+      });
+
+  @override
+  Future<WalletBalances> walletBalances() => guardRepository(() async {
+    final rows = await _client
+        .from('wallet_balances')
+        .select('wallet_id, currency, balance');
+    return walletBalancesFromRows(rows);
+  });
+
+  @override
+  Future<Map<String, Money>> groupBalances() => guardRepository(() async {
+    final rows = await _client
+        .from('wallet_group_balances')
+        .select('group_id, currency, balance');
+    return groupBalancesFromRows(rows);
+  });
+
+  @override
+  Future<Money> total() => guardRepository(() async {
+    final rows = await _client
+        .from('balance_totals')
+        .select('currency, balance');
+    return totalFromRows(rows);
+  });
+}

@@ -265,3 +265,15 @@ di database dari "tidak memilih" bila nilainya sama → disederhanakan: setiap p
 sesudahnya bebas diubah. Diuji ulang di database bersih: `rls_core.sql` & `balances.sql` lulus.
 Migrasi `…000400` di-push; `balances.sql` **lulus di Supabase SQL Editor**. **2b-2 selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2b-3: repository
+
+Versi API dicek dari sumber `supabase-flutter` pada tag `supabase_flutter-v2.18.6` (postgrest 2.9.2), bukan cabang
+`main` yang sudah berganti ke postgrest 3.0-dev dengan bentuk error berbeda. Catatan: di postgrest 2.9.2
+`order()` default **descending** → semua query memakai `ascending: true`; error jaringan tidak dibungkus
+(`ClientException`/`TimeoutException` mentah) → paket `http` jadi dependensi langsung untuk mengenalinya.
+Arsip & "ikut dijumlah" dikirim sebagai update terpisah agar cocok dengan trigger D-40. Hapus grup = dompet dipindah
+ke "tanpa grup" lalu grup di-soft delete (dua langkah, aman diulang).
+`flutter analyze` + `flutter test` lolos. **2b-3 selesai — Tahap 2b selesai.**
+
