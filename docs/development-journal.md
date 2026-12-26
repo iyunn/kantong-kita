@@ -299,3 +299,13 @@ bisa diulang (seed tidak dobel). Test widget memakai repository palsu di memori.
 **Kolom nominal (03:27):** setelah mencoba onboarding di HP, Fillian minta titik pemisah ribuan langsung saat mengetik → `RupiahInputFormatter` (hanya angka, kursor tetap di digit yang sama, backspace di titik menghapus digit di kirinya, maks. 14 digit). Dipakai di saldo awal onboarding; nanti di semua kolom nominal.
 analyze + test lolos; deploy, di Android titik ribuan muncul saat mengetik & onboarding selesai di akun asli Fillian. **2c-2 selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2c-3a: daftar Kantong
+
+Pratinjau dua bentuk daftar → Fillian memilih per grup, form halaman penuh, isian lengkap (emoji/ikon, warna, ikut
+dijumlah), arsip terlipat. 2c-3 dipecah 3a–3c. Kotak Kantong & Kategori ditambah di depan menu Lainnya. Ditemukan di
+test: baris paling bawah yang diketuk di tengah bisa tertutup tombol ＋ yang mengapung → layar berisi daftar diberi
+ruang bawah 96dp, dan test mengetuk teks baris. Ikon baru: `category` (tag), `group` (stack).
+analyze + test lolos; deploy, di Android kantong hasil onboarding tampil di grup Pribadi. **2c-3a selesai.**
+

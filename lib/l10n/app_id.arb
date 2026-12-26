@@ -343,5 +343,51 @@
   "errorSaveFailed": "Gagal menyimpan. Coba lagi.",
   "@errorSaveFailed": {
     "description": "Error umum: gagal menyimpan."
+  },
+  "pocketsTitle": "Kantong",
+  "@pocketsTitle": {
+    "description": "Judul layar & kotak Kantong (istilah UI untuk wallet — STYLEGUIDE §6.1)."
+  },
+  "categoriesTitle": "Kategori",
+  "@categoriesTitle": {
+    "description": "Judul layar & kotak Kategori."
+  },
+  "totalLabel": "Total",
+  "@totalLabel": {
+    "description": "Label total saldo semua kantong yang ikut dijumlah."
+  },
+  "ungroupedLabel": "Tanpa grup",
+  "@ungroupedLabel": {
+    "description": "Bagian kantong yang tidak masuk grup mana pun."
+  },
+  "notCountedLabel": "Tidak dijumlah",
+  "@notCountedLabel": {
+    "description": "Penanda kantong yang tidak ikut dijumlah ke total."
+  },
+  "groupEmpty": "Belum ada kantong",
+  "@groupEmpty": {
+    "description": "Grup tanpa kantong aktif."
+  },
+  "pocketsEmpty": "Belum ada kantong",
+  "@pocketsEmpty": {
+    "description": "Layar Kantong saat kosong."
+  },
+  "errorLoadFailed": "Gagal memuat",
+  "@errorLoadFailed": {
+    "description": "Error umum: data gagal dimuat."
+  },
+  "retry": "Coba lagi",
+  "@retry": {
+    "description": "Tombol ulangi."
+  },
+  "archivedSection": "Diarsipkan · {count}",
+  "@archivedSection": {
+    "description": "Judul bagian kantong yang diarsipkan (terlipat).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

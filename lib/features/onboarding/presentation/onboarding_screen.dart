@@ -9,6 +9,7 @@ import 'package:kantong_kita/core/money/rupiah_input_formatter.dart';
 import 'package:kantong_kita/core/widgets/app_button.dart';
 import 'package:kantong_kita/features/onboarding/application/onboarding_controller.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_kind_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Layar pertama setelah login bila belum onboarding (keputusan Fillian 27 Des):
@@ -184,16 +185,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 }
-
-/// Nama jenis dompet dalam bahasa aktif.
-String walletKindLabel(WalletKind kind, AppLocalizations l10n) =>
-    switch (kind) {
-      WalletKind.cash => l10n.walletKindCash,
-      WalletKind.bank => l10n.walletKindBank,
-      WalletKind.ewallet => l10n.walletKindEwallet,
-      WalletKind.credit => l10n.walletKindCredit,
-      WalletKind.other => l10n.walletKindOther,
-    };
 
 String _messageFor(Object? error, AppLocalizations l10n) =>
     error is RepositoryException && error.failure == RepositoryFailure.network

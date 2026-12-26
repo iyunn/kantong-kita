@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; berikutnya 2c-3 (Kantong & grup); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); berikutnya 2c-3b (form kantong); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -33,7 +33,9 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2b-3 | Lapisan repository (domain + Supabase) untuk grup, dompet, kategori | ✅ 27 Des 2026 |
 | 2c-1 | Data bawaan: grup Pribadi + Usaha Sampingan, 22 kategori bawaan (RPC `seed_defaults`) | ✅ 27 Des 2026 |
 | 2c-2 | Layar onboarding (kantong pertama, bisa dilewati) + titik ribuan saat mengetik | ✅ 27 Des 2026 |
-| 2c-3 | Layar Kantong & grup (Lainnya) | ⬜ |
+| 2c-3a | Layar Kantong: daftar per grup, total, arsip terlipat | ✅ 27 Des 2026 |
+| 2c-3b | Form tambah/ubah kantong (halaman penuh) + arsip/hapus | ⬜ |
+| 2c-3c | Kelola grup | ⬜ |
 | 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
@@ -207,8 +209,23 @@ Dipecah empat, masing-masing STOP.
 - Test: guard (4 kasus baru), alur Mulai/Lewati/nominal salah/offline + ulang; repository palsu `test/support/fake_repositories.dart`
 **STOP**
 
-### 2c-3 — Kantong & grup ⬜
-- Istilah UI **Kantong** (STYLEGUIDE §6.1). Lainnya › Kantong: daftar per grup + saldo, tambah/ubah (jenis, grup, saldo awal, emoji/ikon), arsip, **ikut dijumlah** (D-40), urutan; kelola grup
+### 2c-3 — Kantong & grup
+Keputusan Fillian 27 Des: daftar **per grup** (A); form **halaman penuh**; isian: nama, jenis, grup, saldo awal,
+**penanda emoji/ikon, warna, ikut dijumlah**; kantong diarsipkan di bagian **"Diarsipkan" terlipat** di bawah. Dipecah tiga.
+
+#### 2c-3a — Daftar Kantong ✅
+- Lainnya: kotak **Kantong** & **Kategori** di depan (Kategori "Segera hadir" sampai 2c-4); istilah UI Kantong (STYLEGUIDE §6.1)
+- `walletOverviewProvider` (5 permintaan bersamaan) → `WalletOverview`: total, bagian per grup (termasuk grup kosong) + total grup dari database, "Tanpa grup", arsip
+- Baris kantong: penanda (`MarkerView`, cadangan ikon jenis), nama, jenis · "Tidak dijumlah", saldo; tarik untuk muat ulang; gagal → "Gagal memuat · Coba lagi"
+- Test: susunan per grup, total & total grup, tanpa grup, arsip terlipat lalu dibuka, tampilan kosong
+**STOP**
+
+#### 2c-3b — Form kantong ⬜
+- Tambah/ubah (halaman penuh): nama, jenis, grup, saldo awal (`RupiahInputFormatter`), penanda emoji/ikon, warna (token `chart1…6`), ikut dijumlah; arsip & hapus (aksi terpisah — D-40)
+**STOP**
+
+#### 2c-3c — Kelola grup ⬜
+- Tambah/ubah nama & penanda grup, urutan, hapus (kantong pindah ke "Tanpa grup")
 **STOP**
 
 ### 2c-4 — Kategori ⬜

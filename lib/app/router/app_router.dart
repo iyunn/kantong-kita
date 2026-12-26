@@ -15,6 +15,7 @@ import 'package:kantong_kita/features/onboarding/application/onboarding_controll
 import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Router dibuat sekali per ProviderScope (bukan di `build`) dan dievaluasi
@@ -76,11 +77,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.more,
                 builder: (_, _) => const MoreScreen(),
                 routes: [
+                  GoRoute(
+                    path: MoreFeature.pockets.segment,
+                    builder: (_, _) => const WalletsScreen(),
+                  ),
                   for (final feature in MoreFeature.values)
-                    GoRoute(
-                      path: feature.segment,
-                      builder: (_, _) => ComingSoonScreen(feature: feature),
-                    ),
+                    if (feature != MoreFeature.pockets)
+                      GoRoute(
+                        path: feature.segment,
+                        builder: (_, _) => ComingSoonScreen(feature: feature),
+                      ),
                   GoRoute(
                     path: AppRoutes.settingsSegment,
                     builder: (_, _) => const SettingsScreen(),

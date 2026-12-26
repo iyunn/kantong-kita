@@ -79,5 +79,15 @@
   "walletNameRequired": "Enter a pocket name",
   "amountInvalid": "Invalid amount",
   "errorNetwork": "No connection. Try again.",
-  "errorSaveFailed": "Couldn't save. Try again."
+  "errorSaveFailed": "Couldn't save. Try again.",
+  "pocketsTitle": "Pockets",
+  "categoriesTitle": "Categories",
+  "totalLabel": "Total",
+  "ungroupedLabel": "No group",
+  "notCountedLabel": "Not counted",
+  "groupEmpty": "No pockets yet",
+  "pocketsEmpty": "No pockets yet",
+  "errorLoadFailed": "Couldn't load",
+  "retry": "Try again",
+  "archivedSection": "Archived · {count}"
 }

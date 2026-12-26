@@ -574,6 +574,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal menyimpan. Coba lagi.'**
   String get errorSaveFailed;
+
+  /// Judul layar & kotak Kantong (istilah UI untuk wallet — STYLEGUIDE §6.1).
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong'**
+  String get pocketsTitle;
+
+  /// Judul layar & kotak Kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get categoriesTitle;
+
+  /// Label total saldo semua kantong yang ikut dijumlah.
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// Bagian kantong yang tidak masuk grup mana pun.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa grup'**
+  String get ungroupedLabel;
+
+  /// Penanda kantong yang tidak ikut dijumlah ke total.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dijumlah'**
+  String get notCountedLabel;
+
+  /// Grup tanpa kantong aktif.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kantong'**
+  String get groupEmpty;
+
+  /// Layar Kantong saat kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kantong'**
+  String get pocketsEmpty;
+
+  /// Error umum: data gagal dimuat.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat'**
+  String get errorLoadFailed;
+
+  /// Tombol ulangi.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get retry;
+
+  /// Judul bagian kantong yang diarsipkan (terlipat).
+  ///
+  /// In id, this message translates to:
+  /// **'Diarsipkan · {count}'**
+  String archivedSection(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-2 selesai (onboarding + titik ribuan); berikutnya 2c-3 Kantong & grup; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3a selesai (daftar Kantong); berikutnya 2c-3b form; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -32,7 +32,8 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).
 - **Bahasa** (Tahap 2a-3): Indonesia + Inggris lewat ARB; bahasa awal ikut HP (HP Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP. Pemilih bahasa menyusul di Pengaturan (2a-4).
 - **Logo** kantong (uang berantakan masuk kantong rapi) — ikon web, maskable, iPhone, favicon; nama ikon "Kantong Kita".
-- **Onboarding** (Tahap 2c-2): login pertama → "Selamat datang · Buat kantong pertamamu" (nama, jenis, saldo awal dengan titik ribuan otomatis) → grup Pribadi + Usaha Sampingan, 22 kategori bawaan, kantong pertama; bisa dilewati. Data tersimpan di Supabase, layar kelolanya menyusul (2c-3, 2c-4).
+- **Onboarding** (Tahap 2c-2): login pertama → "Selamat datang · Buat kantong pertamamu" (nama, jenis, saldo awal dengan titik ribuan otomatis) → grup Pribadi + Usaha Sampingan, 22 kategori bawaan, kantong pertama; bisa dilewati. Data tersimpan di Supabase.
+- **Lainnya › Kantong** (Tahap 2c-3a): total, kantong per grup + total grup, Tanpa grup, Diarsipkan (terlipat). Tambah/ubah kantong & kelola grup menyusul (2c-3b, 2c-3c).
 
 ## 3. Features Planned
 
@@ -77,11 +78,11 @@ l10n.yaml                    # konfigurasi gen-l10n
 assets/brand/                # logo SVG sumber
 assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + OFL.txt), phosphor/ (5 font ikon + LICENSE.txt)
 lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
-lib/features/wallets/         # domain (WalletGroup, Wallet, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider)
+lib/features/wallets/         # domain (WalletGroup, Wallet, WalletOverview, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider, walletOverviewProvider) · presentation (WalletsScreen, wallet_kind_view)
 lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application
 lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
-lib/core/marker/marker.dart              # Marker: emoji / ikon ph:<nama> (D-39)
+lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view (tampilan penanda)
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)

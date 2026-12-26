@@ -27,6 +27,7 @@ import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_repositories.dart';
@@ -356,7 +357,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(MoreScreen.aboutKey));
+      // Ketuk teksnya (kiri), bukan tengah baris yang tertutup tombol ＋.
+      await tester.tap(find.text('Tentang'));
       await tester.pumpAndSettle();
 
       expect(find.text('Versi 1.0.0 (1)'), findsOneWidget);
@@ -467,6 +469,99 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(HomePlaceholderScreen), findsOneWidget);
       expect(wallets.storedWallets, hasLength(1));
+    });
+  });
+
+  group('Kantong', () {
+    late FakeWalletRepository wallets;
+
+    setUp(() {
+      repo = FakeAuthRepository(
+        signedIn: const AppUser(id: 'user-1', email: 'uji@kantongkita.test'),
+      );
+      wallets = FakeWalletRepository()
+        ..storedGroups.addAll(const [
+          WalletGroup(id: 'g1', name: 'Pribadi'),
+          WalletGroup(id: 'g2', name: 'Usaha Sampingan', sortOrder: 1),
+        ])
+        ..storedWallets.addAll([
+          Wallet(
+            id: 'w1',
+            groupId: 'g1',
+            name: 'BCA',
+            kind: WalletKind.bank,
+            openingBalance: Money.units(2800000),
+          ),
+          Wallet(
+            id: 'w2',
+            groupId: 'g1',
+            name: 'Dompet Saku',
+            kind: WalletKind.cash,
+            openingBalance: Money.units(320000),
+          ),
+          Wallet(
+            id: 'w3',
+            groupId: 'g2',
+            name: 'GoPay Toko',
+            kind: WalletKind.ewallet,
+            openingBalance: Money.units(1200000),
+          ),
+          Wallet(
+            id: 'w4',
+            name: 'Kartu Kredit',
+            kind: WalletKind.credit,
+            openingBalance: Money.units(-450000),
+            includeInTotal: false,
+          ),
+          Wallet(
+            id: 'w5',
+            groupId: 'g1',
+            name: 'Rekening Lama',
+            kind: WalletKind.bank,
+            openingBalance: Money.units(100000),
+            archived: true,
+            includeInTotal: false,
+          ),
+        ]);
+    });
+
+    Future<void> openPockets(WidgetTester tester) async {
+      await tester.pumpWidget(_app(repo, wallets: wallets));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MoreScreen.featureKey(MoreFeature.pockets)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('per grup dengan total; tanpa grup; arsip terlipat', (
+      tester,
+    ) async {
+      await openPockets(tester);
+
+      expect(find.byType(WalletsScreen), findsOneWidget);
+      expect(find.text('Rp4.320.000'), findsOneWidget); // total
+      expect(find.text('Rp3.120.000'), findsOneWidget); // grup Pribadi
+      expect(find.text('Usaha Sampingan'), findsOneWidget);
+      expect(find.text('Tanpa grup'), findsOneWidget);
+      expect(find.text('Kartu kredit · Tidak dijumlah'), findsOneWidget);
+      expect(find.text('\u2212Rp450.000'), findsOneWidget);
+
+      expect(find.text('Diarsipkan · 1'), findsOneWidget);
+      expect(find.text('Rekening Lama'), findsNothing);
+      await tester.ensureVisible(find.byKey(WalletsScreen.archivedKey));
+      await tester.tap(find.text('Diarsipkan · 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rekening Lama'), findsOneWidget);
+    });
+
+    testWidgets('belum ada kantong → tampilan kosong', (tester) async {
+      wallets
+        ..storedGroups.clear()
+        ..storedWallets.clear();
+      await openPockets(tester);
+
+      expect(find.text('Belum ada kantong'), findsOneWidget);
     });
   });
 }

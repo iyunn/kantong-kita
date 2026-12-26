@@ -258,4 +258,36 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get errorSaveFailed => 'Gagal menyimpan. Coba lagi.';
+
+  @override
+  String get pocketsTitle => 'Kantong';
+
+  @override
+  String get categoriesTitle => 'Kategori';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get ungroupedLabel => 'Tanpa grup';
+
+  @override
+  String get notCountedLabel => 'Tidak dijumlah';
+
+  @override
+  String get groupEmpty => 'Belum ada kantong';
+
+  @override
+  String get pocketsEmpty => 'Belum ada kantong';
+
+  @override
+  String get errorLoadFailed => 'Gagal memuat';
+
+  @override
+  String get retry => 'Coba lagi';
+
+  @override
+  String archivedSection(int count) {
+    return 'Diarsipkan · $count';
+  }
 }

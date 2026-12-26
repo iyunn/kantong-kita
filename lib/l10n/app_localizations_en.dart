@@ -256,4 +256,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSaveFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get pocketsTitle => 'Pockets';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get ungroupedLabel => 'No group';
+
+  @override
+  String get notCountedLabel => 'Not counted';
+
+  @override
+  String get groupEmpty => 'No pockets yet';
+
+  @override
+  String get pocketsEmpty => 'No pockets yet';
+
+  @override
+  String get errorLoadFailed => 'Couldn\'t load';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String archivedSection(int count) {
+    return 'Archived · $count';
+  }
 }

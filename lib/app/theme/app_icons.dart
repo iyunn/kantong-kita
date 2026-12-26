@@ -368,6 +368,24 @@ enum AppIcon {
     IconData(0xe136, fontFamily: _regular),
     IconData(0xe136, fontFamily: _bold),
     IconData(0xe136, fontFamily: _fill),
+  ),
+
+  /// Phosphor `tag`.
+  category(
+    IconData(0xe478, fontFamily: _thin),
+    IconData(0xe478, fontFamily: _light),
+    IconData(0xe478, fontFamily: _regular),
+    IconData(0xe478, fontFamily: _bold),
+    IconData(0xe478, fontFamily: _fill),
+  ),
+
+  /// Phosphor `stack`.
+  group(
+    IconData(0xe466, fontFamily: _thin),
+    IconData(0xe466, fontFamily: _light),
+    IconData(0xe466, fontFamily: _regular),
+    IconData(0xe466, fontFamily: _bold),
+    IconData(0xe466, fontFamily: _fill),
   );
 
   const AppIcon(this.thin, this.light, this.regular, this.bold, this.fill);
