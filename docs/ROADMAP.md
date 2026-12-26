@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 1c selesai; **revisi Fase 1 online** (ARCHITECTURE D-30)
+> Terakhir diupdate: 27 Desember 2026 — 1d hampir selesai (tinggal uji iPhone); **revisi Fase 1 online** (ARCHITECTURE D-30)
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -21,7 +21,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 1b-1 | Proyek Flutter + lint + CI | ✅ 26 Des 2026 |
 | 1b-2 | Deploy web ke Vercel, buka di Android & iPhone | ✅ 27 Des 2026 |
 | 1c | Supabase: project, CLI, skema inti + RLS + uji RLS | ✅ 27 Des 2026 |
-| 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | ⬜ |
+| 1d | Login email, konfigurasi kunci, tutup pendaftaran publik | 🚧 tinggal uji iPhone |
 | 2a | Sistem token tema + preset, l10n id/en, router, app shell | ⬜ |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
@@ -77,18 +77,20 @@ Repo publik `kantong-kita` + seluruh dokumen `docs/`.
 **Selesai bila:** migrasi masuk; uji RLS lolos; query cek memastikan tidak ada tabel tanpa RLS.
 **STOP**
 
-## Tahap 1d — Login ⬜
-- `supabase_flutter`; konfigurasi via `--dart-define-from-file=env/prod.json` + `env/example.json` (D-37)
-- Layar masuk (email + password), sesi tersimpan, keluar; pesan error singkat id/en
-- Buat akun Fillian → **matikan "Allow new users to sign up"** di dashboard (D-32)
-- Deploy ulang ke Vercel
+## Tahap 1d — Login 🚧 (Android & Chrome PC ✅ 27 Des; iPhone menyusul)
+- `flutter pub add supabase_flutter flutter_riverpod` (saat ditulis: supabase_flutter 2.18.6, flutter_riverpod 3.5.0)
+- Konfigurasi `env/prod.json` (URL + publishable key) via `--dart-define-from-file` (D-37); tanpa file → layar "Konfigurasi belum diatur"
+- `features/auth`: `AppUser` + `AuthRepository` (domain) ← `SupabaseAuthRepository` (data); `authUserProvider`, `AuthController` (Riverpod); layar masuk + Beranda sementara dengan tombol Keluar
+- Test: alur masuk/keluar dengan repository palsu + pemetaan kode error
+- Akun Fillian dibuat di dashboard (auto confirm) → **matikan "Allow new users to sign up"** (D-32)
+- Deploy ulang ke Vercel dengan env
 **Selesai bila:** login di Android & iPhone; buka ulang app tetap masuk; pendaftaran baru ditolak.
 **STOP**
 
 ## Tahap 2a — Sistem token tema & app shell ⬜
 - Registri token (STYLEGUIDE §2–§4) → `ThemeData` + `ThemeExtension` (dari `material_ui`); preset Midnight & Daylight; ikut tema sistem
 - Pilih font (3–4) & set ikon; cek lisensi + angka tabular (D-10, X4); bundel sebagai aset
-- l10n id/en + pemilih bahasa (D-17)
+- l10n id/en + pemilih bahasa (D-17); pindahkan teks bertanda `L10N(2a)` (layar masuk & Beranda sementara) ke ARB, dan tampilan bertanda `TEMA(2a)` ke token
 - go_router: navigasi bawah (Beranda, Transaksi, ＋, Laporan, Lainnya) + placeholder; guard login
 - Komponen awal: `AppButton`, `AmountText`, `StatTile`, `EmptyState`
 - Unit test: token ↔ JSON, preset lolos kontras AA

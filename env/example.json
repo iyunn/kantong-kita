@@ -1,4 +1,4 @@
 {
   "SUPABASE_URL": "https://<project-ref>.supabase.co",
-  "SUPABASE_ANON_KEY": "<anon/publishable key — aman di app hanya karena RLS>"
+  "SUPABASE_PUBLISHABLE_KEY": "<publishable key (sb_publishable_...) — aman di app hanya karena RLS>"
 }

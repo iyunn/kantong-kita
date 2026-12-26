@@ -120,3 +120,16 @@ Supabase CLI ternyata **v3**: `config.jsonc`, dan `db push` default ke database 
 (dicatat di chat-rule/ROADMAP/ARCHITECTURE). `supabase link` tanpa argumen dipakai untuk memilih project.
 Migrasi `20261227000100_core.sql` + `20261227000200_rls.sql` diuji dulu di PostgreSQL 16 di workspace Claude
 dengan tiruan `auth` (termasuk validasi kategori), lalu di-push. Skrip `rls_core.sql` (13 skenario) **lulus** di SQL Editor.
+
+---
+
+## 2026-12-27 — Tahap 1d: login (Android ✅, iPhone menyusul)
+
+Versi dicek dari repo sumber: `supabase_flutter` 2.18.6 (`Supabase.initialize` memakai **`publishableKey`**;
+`anonKey` deprecated), `flutter_riverpod` 3.5.0. Paket Supabase mengekspor kelas `AuthUser` → model domain
+dinamai **`AppUser`** agar tidak bentrok. Struktur `features/auth` mengikuti D-34 (UI → provider → repository).
+Akun dibuat lewat dashboard (auto confirm) — app tanpa layar daftar (D-32 diperbarui). Pendaftaran publik
+dimatikan; dibuktikan dengan `curl` ke `/auth/v1/signup` → ditolak. `env/prod.json` dibuat Claude (URL),
+key ditempel Fillian; format dicek tanpa menampilkan key. `flutter analyze` & `flutter test` lolos di PC
+(Flutter tidak tersedia di workspace Claude). Login diuji di Chrome PC (salah password, masuk, tetap masuk
+setelah reload) dan di Android lewat Vercel. **iPhone belum diuji** (Fillian: besok).
