@@ -31,7 +31,13 @@ enum ColorRole {
   chart3(ColorGroup.chart),
   chart4(ColorGroup.chart),
   chart5(ColorGroup.chart),
-  chart6(ColorGroup.chart);
+  chart6(ColorGroup.chart),
+  chart7(ColorGroup.chart),
+  chart8(ColorGroup.chart),
+  chart9(ColorGroup.chart),
+  chart10(ColorGroup.chart),
+  chart11(ColorGroup.chart),
+  chart12(ColorGroup.chart);
 
   const ColorRole(this.group);
 

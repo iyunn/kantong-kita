@@ -634,6 +634,558 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Diarsipkan · {count}'**
   String archivedSection(int count);
+
+  /// Judul pemilih penanda (emoji/ikon) kantong, grup, kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Penanda'**
+  String get markerTitle;
+
+  /// Kolom emoji di pemilih penanda.
+  ///
+  /// In id, this message translates to:
+  /// **'Emoji'**
+  String get markerEmojiLabel;
+
+  /// Petunjuk kolom emoji.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik 1 emoji dari keyboard'**
+  String get markerEmojiHint;
+
+  /// Error kolom emoji: kosong / lebih dari satu / bukan satu grafem.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi tepat 1 emoji'**
+  String get markerEmojiInvalid;
+
+  /// Tombol memakai emoji yang diketik.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai'**
+  String get markerUseEmoji;
+
+  /// Judul bagian katalog ikon di pemilih penanda.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikon'**
+  String get markerIconsLabel;
+
+  /// Tombol mengosongkan penanda (kembali ke ikon bawaan).
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus penanda'**
+  String get markerRemove;
+
+  /// Label pilihan warna kantong/grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Warna'**
+  String get markerColorLabel;
+
+  /// Bagian katalog ikon.
+  ///
+  /// In id, this message translates to:
+  /// **'Keuangan'**
+  String get catalogFinance;
+
+  /// No description provided for @catalogFoodShopping.
+  ///
+  /// In id, this message translates to:
+  /// **'Makan & belanja'**
+  String get catalogFoodShopping;
+
+  /// No description provided for @catalogTransport.
+  ///
+  /// In id, this message translates to:
+  /// **'Transportasi'**
+  String get catalogTransport;
+
+  /// No description provided for @catalogHome.
+  ///
+  /// In id, this message translates to:
+  /// **'Rumah & tagihan'**
+  String get catalogHome;
+
+  /// No description provided for @catalogFamilyHealth.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarga & kesehatan'**
+  String get catalogFamilyHealth;
+
+  /// No description provided for @catalogLifestyle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hiburan & gaya hidup'**
+  String get catalogLifestyle;
+
+  /// No description provided for @catalogBusiness.
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha'**
+  String get catalogBusiness;
+
+  /// No description provided for @catalogOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get catalogOther;
+
+  /// Nama ikon katalog untuk pembaca layar (mis. Mobil).
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet'**
+  String get iconWallet;
+
+  /// No description provided for @iconBank.
+  ///
+  /// In id, this message translates to:
+  /// **'Bank'**
+  String get iconBank;
+
+  /// No description provided for @iconMoney.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang tunai'**
+  String get iconMoney;
+
+  /// No description provided for @iconCoins.
+  ///
+  /// In id, this message translates to:
+  /// **'Koin'**
+  String get iconCoins;
+
+  /// No description provided for @iconCreditCard.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu'**
+  String get iconCreditCard;
+
+  /// No description provided for @iconPiggyBank.
+  ///
+  /// In id, this message translates to:
+  /// **'Celengan'**
+  String get iconPiggyBank;
+
+  /// No description provided for @iconVault.
+  ///
+  /// In id, this message translates to:
+  /// **'Brankas'**
+  String get iconVault;
+
+  /// No description provided for @iconHandCoins.
+  ///
+  /// In id, this message translates to:
+  /// **'Pinjaman'**
+  String get iconHandCoins;
+
+  /// No description provided for @iconReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Struk'**
+  String get iconReceipt;
+
+  /// No description provided for @iconChartLineUp.
+  ///
+  /// In id, this message translates to:
+  /// **'Investasi'**
+  String get iconChartLineUp;
+
+  /// No description provided for @iconForkKnife.
+  ///
+  /// In id, this message translates to:
+  /// **'Makan'**
+  String get iconForkKnife;
+
+  /// No description provided for @iconCoffee.
+  ///
+  /// In id, this message translates to:
+  /// **'Kopi'**
+  String get iconCoffee;
+
+  /// No description provided for @iconHamburger.
+  ///
+  /// In id, this message translates to:
+  /// **'Jajan'**
+  String get iconHamburger;
+
+  /// No description provided for @iconBowlFood.
+  ///
+  /// In id, this message translates to:
+  /// **'Mangkuk'**
+  String get iconBowlFood;
+
+  /// No description provided for @iconCookingPot.
+  ///
+  /// In id, this message translates to:
+  /// **'Masak'**
+  String get iconCookingPot;
+
+  /// No description provided for @iconShoppingCart.
+  ///
+  /// In id, this message translates to:
+  /// **'Belanja harian'**
+  String get iconShoppingCart;
+
+  /// No description provided for @iconShoppingBag.
+  ///
+  /// In id, this message translates to:
+  /// **'Belanja'**
+  String get iconShoppingBag;
+
+  /// No description provided for @iconBasket.
+  ///
+  /// In id, this message translates to:
+  /// **'Keranjang'**
+  String get iconBasket;
+
+  /// No description provided for @iconTShirt.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakaian'**
+  String get iconTShirt;
+
+  /// No description provided for @iconGift.
+  ///
+  /// In id, this message translates to:
+  /// **'Hadiah'**
+  String get iconGift;
+
+  /// No description provided for @iconCar.
+  ///
+  /// In id, this message translates to:
+  /// **'Mobil'**
+  String get iconCar;
+
+  /// No description provided for @iconMotorcycle.
+  ///
+  /// In id, this message translates to:
+  /// **'Motor'**
+  String get iconMotorcycle;
+
+  /// No description provided for @iconGasPump.
+  ///
+  /// In id, this message translates to:
+  /// **'Bensin'**
+  String get iconGasPump;
+
+  /// No description provided for @iconBus.
+  ///
+  /// In id, this message translates to:
+  /// **'Bus'**
+  String get iconBus;
+
+  /// No description provided for @iconTrain.
+  ///
+  /// In id, this message translates to:
+  /// **'Kereta'**
+  String get iconTrain;
+
+  /// No description provided for @iconAirplane.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesawat'**
+  String get iconAirplane;
+
+  /// No description provided for @iconBicycle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sepeda'**
+  String get iconBicycle;
+
+  /// No description provided for @iconHouse.
+  ///
+  /// In id, this message translates to:
+  /// **'Rumah'**
+  String get iconHouse;
+
+  /// No description provided for @iconLightning.
+  ///
+  /// In id, this message translates to:
+  /// **'Listrik'**
+  String get iconLightning;
+
+  /// No description provided for @iconDrop.
+  ///
+  /// In id, this message translates to:
+  /// **'Air'**
+  String get iconDrop;
+
+  /// No description provided for @iconWifiHigh.
+  ///
+  /// In id, this message translates to:
+  /// **'Internet'**
+  String get iconWifiHigh;
+
+  /// No description provided for @iconDeviceMobile.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulsa & HP'**
+  String get iconDeviceMobile;
+
+  /// No description provided for @iconTelevision.
+  ///
+  /// In id, this message translates to:
+  /// **'TV'**
+  String get iconTelevision;
+
+  /// No description provided for @iconWrench.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbaikan'**
+  String get iconWrench;
+
+  /// No description provided for @iconFirstAid.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan'**
+  String get iconFirstAid;
+
+  /// No description provided for @iconHeartbeat.
+  ///
+  /// In id, this message translates to:
+  /// **'Jantung'**
+  String get iconHeartbeat;
+
+  /// No description provided for @iconPill.
+  ///
+  /// In id, this message translates to:
+  /// **'Obat'**
+  String get iconPill;
+
+  /// No description provided for @iconBaby.
+  ///
+  /// In id, this message translates to:
+  /// **'Anak'**
+  String get iconBaby;
+
+  /// No description provided for @iconPawPrint.
+  ///
+  /// In id, this message translates to:
+  /// **'Hewan peliharaan'**
+  String get iconPawPrint;
+
+  /// No description provided for @iconUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarga'**
+  String get iconUsers;
+
+  /// No description provided for @iconGraduationCap.
+  ///
+  /// In id, this message translates to:
+  /// **'Pendidikan'**
+  String get iconGraduationCap;
+
+  /// No description provided for @iconBookOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buku'**
+  String get iconBookOpen;
+
+  /// No description provided for @iconGameController.
+  ///
+  /// In id, this message translates to:
+  /// **'Game'**
+  String get iconGameController;
+
+  /// No description provided for @iconFilmSlate.
+  ///
+  /// In id, this message translates to:
+  /// **'Film'**
+  String get iconFilmSlate;
+
+  /// No description provided for @iconMusicNotes.
+  ///
+  /// In id, this message translates to:
+  /// **'Musik'**
+  String get iconMusicNotes;
+
+  /// No description provided for @iconTicket.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket'**
+  String get iconTicket;
+
+  /// No description provided for @iconUmbrella.
+  ///
+  /// In id, this message translates to:
+  /// **'Liburan'**
+  String get iconUmbrella;
+
+  /// No description provided for @iconBarbell.
+  ///
+  /// In id, this message translates to:
+  /// **'Olahraga'**
+  String get iconBarbell;
+
+  /// No description provided for @iconScissors.
+  ///
+  /// In id, this message translates to:
+  /// **'Perawatan diri'**
+  String get iconScissors;
+
+  /// No description provided for @iconCake.
+  ///
+  /// In id, this message translates to:
+  /// **'Perayaan'**
+  String get iconCake;
+
+  /// No description provided for @iconPottedPlant.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanaman'**
+  String get iconPottedPlant;
+
+  /// No description provided for @iconStorefront.
+  ///
+  /// In id, this message translates to:
+  /// **'Toko'**
+  String get iconStorefront;
+
+  /// No description provided for @iconBriefcase.
+  ///
+  /// In id, this message translates to:
+  /// **'Kerja'**
+  String get iconBriefcase;
+
+  /// No description provided for @iconPackage.
+  ///
+  /// In id, this message translates to:
+  /// **'Paket'**
+  String get iconPackage;
+
+  /// No description provided for @iconTruck.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengiriman'**
+  String get iconTruck;
+
+  /// No description provided for @iconHandshake.
+  ///
+  /// In id, this message translates to:
+  /// **'Kerja sama'**
+  String get iconHandshake;
+
+  /// No description provided for @iconLaptop.
+  ///
+  /// In id, this message translates to:
+  /// **'Laptop'**
+  String get iconLaptop;
+
+  /// No description provided for @iconHandHeart.
+  ///
+  /// In id, this message translates to:
+  /// **'Donasi'**
+  String get iconHandHeart;
+
+  /// No description provided for @iconStar.
+  ///
+  /// In id, this message translates to:
+  /// **'Bintang'**
+  String get iconStar;
+
+  /// No description provided for @iconHeart.
+  ///
+  /// In id, this message translates to:
+  /// **'Hati'**
+  String get iconHeart;
+
+  /// No description provided for @iconSparkle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kilau'**
+  String get iconSparkle;
+
+  /// No description provided for @iconTag.
+  ///
+  /// In id, this message translates to:
+  /// **'Label'**
+  String get iconTag;
+
+  /// No description provided for @iconBookmarkSimple.
+  ///
+  /// In id, this message translates to:
+  /// **'Penanda buku'**
+  String get iconBookmarkSimple;
+
+  /// Nama warna kantong untuk pembaca layar.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa warna'**
+  String get colorNone;
+
+  /// No description provided for @colorViolet.
+  ///
+  /// In id, this message translates to:
+  /// **'Ungu'**
+  String get colorViolet;
+
+  /// No description provided for @colorIndigo.
+  ///
+  /// In id, this message translates to:
+  /// **'Indigo'**
+  String get colorIndigo;
+
+  /// No description provided for @colorSky.
+  ///
+  /// In id, this message translates to:
+  /// **'Biru langit'**
+  String get colorSky;
+
+  /// No description provided for @colorTeal.
+  ///
+  /// In id, this message translates to:
+  /// **'Toska'**
+  String get colorTeal;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In id, this message translates to:
+  /// **'Hijau'**
+  String get colorGreen;
+
+  /// No description provided for @colorLime.
+  ///
+  /// In id, this message translates to:
+  /// **'Hijau muda'**
+  String get colorLime;
+
+  /// No description provided for @colorYellow.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuning'**
+  String get colorYellow;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In id, this message translates to:
+  /// **'Oranye'**
+  String get colorOrange;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In id, this message translates to:
+  /// **'Merah'**
+  String get colorRed;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In id, this message translates to:
+  /// **'Merah muda'**
+  String get colorPink;
+
+  /// No description provided for @colorOrchid.
+  ///
+  /// In id, this message translates to:
+  /// **'Lembayung'**
+  String get colorOrchid;
+
+  /// No description provided for @colorBrown.
+  ///
+  /// In id, this message translates to:
+  /// **'Cokelat'**
+  String get colorBrown;
 }
 
 class _AppLocalizationsDelegate

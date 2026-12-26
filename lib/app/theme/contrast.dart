@@ -92,4 +92,10 @@ const List<ContrastCheck> contrastChecks = [
   ContrastCheck(ColorRole.chart4, ColorRole.surface, minNonTextContrast),
   ContrastCheck(ColorRole.chart5, ColorRole.surface, minNonTextContrast),
   ContrastCheck(ColorRole.chart6, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart7, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart8, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart9, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart10, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart11, ColorRole.surface, minNonTextContrast),
+  ContrastCheck(ColorRole.chart12, ColorRole.surface, minNonTextContrast),
 ];

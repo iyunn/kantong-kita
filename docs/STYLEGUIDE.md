@@ -48,7 +48,7 @@ Kode: `ColorRole` di `lib/app/theme/color_role.dart`; nama enum = kunci JSON pro
 | Uang | `income`, `expense`, `transfer`, `adjustment` | Tanda & ikon tipe transaksi, grafik |
 | Status | `warning`, `danger`, `success` | Anggaran hampir habis, hapus/error, berhasil |
 | Navigasi | `navBar`, `navActive`, `navInactive` | Navigasi bawah |
-| Grafik | `chart1` … `chart6` | Seri/irisan grafik |
+| Grafik | `chart1` … `chart12` | Seri/irisan grafik (1–6 utama); 12 warna = pilihan warna kantong/grup (D-42) |
 
 Turunan dihitung otomatis (tidak perlu diatur user): versi *soft* (12% di atas `surface`) untuk
 `income`/`expense`/`transfer`/`warning`/`danger`; `pressed` & `disabled` dari peran dasarnya.
@@ -74,6 +74,7 @@ Tema awal **mengikuti tema HP** (keputusan Fillian 27 Des): HP gelap → Midnigh
 | `danger` / `success` | = `expense` / `income` | — |
 | `navBar` / `navActive` / `navInactive` | = `surface` / `accent` / `textSecondary` | — |
 | `chart1`…`chart6` | `accent`, `transfer`, `income`, `warning`, `expense`, `#F0A6FF` | semua ≥ 6,5:1 di `surface` |
+| `chart7`…`chart12` | `#7AA2FF` indigo, `#3DD6D0` toska, `#B5E05A` hijau muda, `#FF9F5A` oranye, `#FF8FC7` merah muda, `#D2A679` cokelat | semua ≥ 7:1 di `surface` |
 
 **Daylight** (terang, default saat sistem terang):
 
@@ -92,10 +93,22 @@ Tema awal **mengikuti tema HP** (keputusan Fillian 27 Des): HP gelap → Midnigh
 | `danger` / `success` | = `expense` / `income` | — |
 | `navBar` / `navActive` / `navInactive` | = `surface` / `accent` / `textSecondary` | — |
 | `chart1`…`chart6` | `accent`, `transfer`, `income`, `warning`, `expense`, `#A23BB5` | semua ≥ 5,3:1 di `surface` |
+| `chart7`…`chart12` | `#2F5BD3` indigo, `#0B7A78` toska, `#557A0B` hijau muda, `#B34A00` oranye, `#B8296E` merah muda, `#8A5A3A` cokelat | semua ≥ 5:1 di `surface` |
 
 Catatan 27 Des: `lineStrong` Daylight digelapkan sedikit dari draf `#8A90A2` → `#82889A` karena draf hanya
 2,80:1 di `surfaceAlt` (latar kolom input). Peran tambahan (`surfaceRaised`, `accentSoft`, `adjustment`,
 status, navigasi, grafik) diturunkan dari palet draf; semuanya diuji otomatis.
+
+**Warna kantong/grup** (keputusan Fillian 27 Des, D-42): "Tanpa warna" (bawaan) + 12 warna, urutan tampil
+Ungu `chart1` · Indigo `chart7` · Biru langit `chart2` · Toska `chart8` · Hijau `chart3` · Hijau muda `chart9` ·
+Kuning `chart4` · Oranye `chart10` · Merah `chart5` · Merah muda `chart11` · Lembayung `chart6` · Cokelat `chart12`.
+Kotak penanda = warna 16% di atas `surfaceAlt`, ikon berwarna penuh (emoji tidak diwarnai). Diuji otomatis:
+ikon ≥ 3:1 terhadap latar kotaknya di kedua preset.
+
+**Katalog ikon penanda** (disetujui 27 Des, D-39): 63 ikon Phosphor dalam 8 bagian — Keuangan, Makan & belanja,
+Transportasi, Rumah & tagihan, Keluarga & kesehatan, Hiburan & gaya hidup, Usaha, Lainnya (`CatalogIcon`). Pemilih
+penanda = lembar bawah: kotak emoji (diketik dari keyboard HP, tepat 1 emoji) di atas, grid ikon 6 kolom per bagian
+di bawah, "Hapus penanda" bila sudah terisi. Setiap ikon punya nama untuk pembaca layar.
 
 ### 2.3 Aturan
 

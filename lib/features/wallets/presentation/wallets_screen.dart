@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
+import 'package:kantong_kita/core/marker/marker_color.dart';
 import 'package:kantong_kita/core/marker/marker_view.dart';
 import 'package:kantong_kita/core/widgets/amount_text.dart';
 import 'package:kantong_kita/core/widgets/empty_state.dart';
@@ -145,6 +146,7 @@ class _SectionHeader extends StatelessWidget {
               marker: group!.marker,
               fallback: AppIcon.group,
               size: 24,
+              color: markerColorFromToken(group.colorToken),
             ),
             const SizedBox(width: 8),
           ],
@@ -222,6 +224,7 @@ class _WalletTile extends StatelessWidget {
       leading: MarkerView(
         marker: wallet.marker,
         fallback: walletKindIcon(wallet.kind),
+        color: markerColorFromToken(wallet.colorToken),
       ),
       title: Text(wallet.name, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle),

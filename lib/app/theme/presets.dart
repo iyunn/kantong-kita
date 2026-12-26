@@ -53,6 +53,12 @@ final _midnight = AppTokens(
     ColorRole.chart4: Color(0xFFFFC857),
     ColorRole.chart5: Color(0xFFFF7A8C),
     ColorRole.chart6: Color(0xFFF0A6FF),
+    ColorRole.chart7: Color(0xFF7AA2FF),
+    ColorRole.chart8: Color(0xFF3DD6D0),
+    ColorRole.chart9: Color(0xFFB5E05A),
+    ColorRole.chart10: Color(0xFFFF9F5A),
+    ColorRole.chart11: Color(0xFFFF8FC7),
+    ColorRole.chart12: Color(0xFFD2A679),
   }),
 );
 
@@ -86,5 +92,11 @@ final _daylight = AppTokens(
     ColorRole.chart4: Color(0xFF8A5A00),
     ColorRole.chart5: Color(0xFFC62E47),
     ColorRole.chart6: Color(0xFFA23BB5),
+    ColorRole.chart7: Color(0xFF2F5BD3),
+    ColorRole.chart8: Color(0xFF0B7A78),
+    ColorRole.chart9: Color(0xFF557A0B),
+    ColorRole.chart10: Color(0xFFB34A00),
+    ColorRole.chart11: Color(0xFFB8296E),
+    ColorRole.chart12: Color(0xFF8A5A3A),
   }),
 );

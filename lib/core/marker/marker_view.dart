@@ -1,11 +1,15 @@
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
+import 'package:kantong_kita/app/theme/catalog_icons.dart';
+import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
+import 'package:kantong_kita/core/marker/marker_color.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Menampilkan penanda data user (D-39) di kotak kecil berlatar `surfaceAlt`:
-/// emoji apa adanya, ikon katalog lewat [AppIcon], atau [fallback] bila kosong /
-/// nama ikon tidak dikenal. Katalog ikon pilihan user diperluas di Tahap 2c-4.
+/// Menampilkan penanda data user (D-39) di kotak kecil: emoji apa adanya, ikon
+/// dari [CatalogIcon], atau [fallback] bila kosong / nama ikon tidak dikenal.
+/// [color] (warna kantong/grup, D-42) mewarnai ikon dan latar tipis kotak;
+/// emoji tidak diwarnai, hanya latarnya.
 class MarkerView extends StatelessWidget {
   const MarkerView({
     required this.marker,
@@ -18,43 +22,37 @@ class MarkerView extends StatelessWidget {
   final Marker? marker;
   final AppIcon fallback;
   final double size;
-
-  /// Warna ikon (mis. warna kantong). Emoji tidak diwarnai.
-  final Color? color;
+  final ColorRole? color;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final iconColor = color ?? tokens.colors.textSecondary;
+    final iconColor = markerForeground(tokens.colors, color);
+    final iconSize = size * 0.55;
     final content = switch (marker) {
       EmojiMarker(:final emoji) => Text(
         emoji,
         style: TextStyle(fontSize: size * 0.5, height: 1),
       ),
-      IconMarker(:final name) => TokenIcon(
-        iconFromName(name) ?? fallback,
-        size: size * 0.55,
-        color: iconColor,
-      ),
-      null => TokenIcon(fallback, size: size * 0.55, color: iconColor),
+      IconMarker(:final name) => switch (CatalogIcon.byName(name)) {
+        final CatalogIcon icon => CatalogIconView(
+          icon,
+          size: iconSize,
+          color: iconColor,
+        ),
+        null => TokenIcon(fallback, size: iconSize, color: iconColor),
+      },
+      null => TokenIcon(fallback, size: iconSize, color: iconColor),
     };
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: tokens.colors.surfaceAlt,
+        color: markerBackground(tokens.colors, color),
         borderRadius: BorderRadius.circular(tokens.shape.radiusSm),
       ),
       child: ExcludeSemantics(child: content),
     );
   }
-}
-
-/// Nama ikon tersimpan (`ph:<nama>`) → [AppIcon]; `null` bila tidak dikenal.
-AppIcon? iconFromName(String name) {
-  for (final icon in AppIcon.values) {
-    if (icon.name == name) return icon;
-  }
-  return null;
 }

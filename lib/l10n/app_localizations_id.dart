@@ -290,4 +290,280 @@ class AppLocalizationsId extends AppLocalizations {
   String archivedSection(int count) {
     return 'Diarsipkan · $count';
   }
+
+  @override
+  String get markerTitle => 'Penanda';
+
+  @override
+  String get markerEmojiLabel => 'Emoji';
+
+  @override
+  String get markerEmojiHint => 'Ketik 1 emoji dari keyboard';
+
+  @override
+  String get markerEmojiInvalid => 'Isi tepat 1 emoji';
+
+  @override
+  String get markerUseEmoji => 'Pakai';
+
+  @override
+  String get markerIconsLabel => 'Ikon';
+
+  @override
+  String get markerRemove => 'Hapus penanda';
+
+  @override
+  String get markerColorLabel => 'Warna';
+
+  @override
+  String get catalogFinance => 'Keuangan';
+
+  @override
+  String get catalogFoodShopping => 'Makan & belanja';
+
+  @override
+  String get catalogTransport => 'Transportasi';
+
+  @override
+  String get catalogHome => 'Rumah & tagihan';
+
+  @override
+  String get catalogFamilyHealth => 'Keluarga & kesehatan';
+
+  @override
+  String get catalogLifestyle => 'Hiburan & gaya hidup';
+
+  @override
+  String get catalogBusiness => 'Usaha';
+
+  @override
+  String get catalogOther => 'Lainnya';
+
+  @override
+  String get iconWallet => 'Dompet';
+
+  @override
+  String get iconBank => 'Bank';
+
+  @override
+  String get iconMoney => 'Uang tunai';
+
+  @override
+  String get iconCoins => 'Koin';
+
+  @override
+  String get iconCreditCard => 'Kartu';
+
+  @override
+  String get iconPiggyBank => 'Celengan';
+
+  @override
+  String get iconVault => 'Brankas';
+
+  @override
+  String get iconHandCoins => 'Pinjaman';
+
+  @override
+  String get iconReceipt => 'Struk';
+
+  @override
+  String get iconChartLineUp => 'Investasi';
+
+  @override
+  String get iconForkKnife => 'Makan';
+
+  @override
+  String get iconCoffee => 'Kopi';
+
+  @override
+  String get iconHamburger => 'Jajan';
+
+  @override
+  String get iconBowlFood => 'Mangkuk';
+
+  @override
+  String get iconCookingPot => 'Masak';
+
+  @override
+  String get iconShoppingCart => 'Belanja harian';
+
+  @override
+  String get iconShoppingBag => 'Belanja';
+
+  @override
+  String get iconBasket => 'Keranjang';
+
+  @override
+  String get iconTShirt => 'Pakaian';
+
+  @override
+  String get iconGift => 'Hadiah';
+
+  @override
+  String get iconCar => 'Mobil';
+
+  @override
+  String get iconMotorcycle => 'Motor';
+
+  @override
+  String get iconGasPump => 'Bensin';
+
+  @override
+  String get iconBus => 'Bus';
+
+  @override
+  String get iconTrain => 'Kereta';
+
+  @override
+  String get iconAirplane => 'Pesawat';
+
+  @override
+  String get iconBicycle => 'Sepeda';
+
+  @override
+  String get iconHouse => 'Rumah';
+
+  @override
+  String get iconLightning => 'Listrik';
+
+  @override
+  String get iconDrop => 'Air';
+
+  @override
+  String get iconWifiHigh => 'Internet';
+
+  @override
+  String get iconDeviceMobile => 'Pulsa & HP';
+
+  @override
+  String get iconTelevision => 'TV';
+
+  @override
+  String get iconWrench => 'Perbaikan';
+
+  @override
+  String get iconFirstAid => 'Kesehatan';
+
+  @override
+  String get iconHeartbeat => 'Jantung';
+
+  @override
+  String get iconPill => 'Obat';
+
+  @override
+  String get iconBaby => 'Anak';
+
+  @override
+  String get iconPawPrint => 'Hewan peliharaan';
+
+  @override
+  String get iconUsers => 'Keluarga';
+
+  @override
+  String get iconGraduationCap => 'Pendidikan';
+
+  @override
+  String get iconBookOpen => 'Buku';
+
+  @override
+  String get iconGameController => 'Game';
+
+  @override
+  String get iconFilmSlate => 'Film';
+
+  @override
+  String get iconMusicNotes => 'Musik';
+
+  @override
+  String get iconTicket => 'Tiket';
+
+  @override
+  String get iconUmbrella => 'Liburan';
+
+  @override
+  String get iconBarbell => 'Olahraga';
+
+  @override
+  String get iconScissors => 'Perawatan diri';
+
+  @override
+  String get iconCake => 'Perayaan';
+
+  @override
+  String get iconPottedPlant => 'Tanaman';
+
+  @override
+  String get iconStorefront => 'Toko';
+
+  @override
+  String get iconBriefcase => 'Kerja';
+
+  @override
+  String get iconPackage => 'Paket';
+
+  @override
+  String get iconTruck => 'Pengiriman';
+
+  @override
+  String get iconHandshake => 'Kerja sama';
+
+  @override
+  String get iconLaptop => 'Laptop';
+
+  @override
+  String get iconHandHeart => 'Donasi';
+
+  @override
+  String get iconStar => 'Bintang';
+
+  @override
+  String get iconHeart => 'Hati';
+
+  @override
+  String get iconSparkle => 'Kilau';
+
+  @override
+  String get iconTag => 'Label';
+
+  @override
+  String get iconBookmarkSimple => 'Penanda buku';
+
+  @override
+  String get colorNone => 'Tanpa warna';
+
+  @override
+  String get colorViolet => 'Ungu';
+
+  @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorSky => 'Biru langit';
+
+  @override
+  String get colorTeal => 'Toska';
+
+  @override
+  String get colorGreen => 'Hijau';
+
+  @override
+  String get colorLime => 'Hijau muda';
+
+  @override
+  String get colorYellow => 'Kuning';
+
+  @override
+  String get colorOrange => 'Oranye';
+
+  @override
+  String get colorRed => 'Merah';
+
+  @override
+  String get colorPink => 'Merah muda';
+
+  @override
+  String get colorOrchid => 'Lembayung';
+
+  @override
+  String get colorBrown => 'Cokelat';
 }

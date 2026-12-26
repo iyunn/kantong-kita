@@ -52,14 +52,11 @@ class AppColors {
   Color get navActive => this[ColorRole.navActive];
   Color get navInactive => this[ColorRole.navInactive];
 
-  /// Warna seri grafik, urut `chart1` … `chart6`.
+  /// Warna seri grafik, urut `chart1` … `chart12` (1–6 = seri utama grafik,
+  /// 7–12 tambahan untuk warna kantong — D-42).
   List<Color> get chart => [
-    this[ColorRole.chart1],
-    this[ColorRole.chart2],
-    this[ColorRole.chart3],
-    this[ColorRole.chart4],
-    this[ColorRole.chart5],
-    this[ColorRole.chart6],
+    for (final role in ColorRole.values)
+      if (role.group == ColorGroup.chart) this[role],
   ];
 
   AppColors copyWith(Map<ColorRole, Color> changes) =>

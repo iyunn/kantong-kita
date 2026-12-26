@@ -288,4 +288,280 @@ class AppLocalizationsEn extends AppLocalizations {
   String archivedSection(int count) {
     return 'Archived · $count';
   }
+
+  @override
+  String get markerTitle => 'Marker';
+
+  @override
+  String get markerEmojiLabel => 'Emoji';
+
+  @override
+  String get markerEmojiHint => 'Type 1 emoji from your keyboard';
+
+  @override
+  String get markerEmojiInvalid => 'Enter exactly 1 emoji';
+
+  @override
+  String get markerUseEmoji => 'Use';
+
+  @override
+  String get markerIconsLabel => 'Icons';
+
+  @override
+  String get markerRemove => 'Remove marker';
+
+  @override
+  String get markerColorLabel => 'Color';
+
+  @override
+  String get catalogFinance => 'Finance';
+
+  @override
+  String get catalogFoodShopping => 'Food & shopping';
+
+  @override
+  String get catalogTransport => 'Transport';
+
+  @override
+  String get catalogHome => 'Home & bills';
+
+  @override
+  String get catalogFamilyHealth => 'Family & health';
+
+  @override
+  String get catalogLifestyle => 'Fun & lifestyle';
+
+  @override
+  String get catalogBusiness => 'Business';
+
+  @override
+  String get catalogOther => 'Other';
+
+  @override
+  String get iconWallet => 'Wallet';
+
+  @override
+  String get iconBank => 'Bank';
+
+  @override
+  String get iconMoney => 'Cash';
+
+  @override
+  String get iconCoins => 'Coins';
+
+  @override
+  String get iconCreditCard => 'Card';
+
+  @override
+  String get iconPiggyBank => 'Piggy bank';
+
+  @override
+  String get iconVault => 'Safe';
+
+  @override
+  String get iconHandCoins => 'Loan';
+
+  @override
+  String get iconReceipt => 'Receipt';
+
+  @override
+  String get iconChartLineUp => 'Investment';
+
+  @override
+  String get iconForkKnife => 'Meals';
+
+  @override
+  String get iconCoffee => 'Coffee';
+
+  @override
+  String get iconHamburger => 'Snacks';
+
+  @override
+  String get iconBowlFood => 'Bowl';
+
+  @override
+  String get iconCookingPot => 'Cooking';
+
+  @override
+  String get iconShoppingCart => 'Groceries';
+
+  @override
+  String get iconShoppingBag => 'Shopping';
+
+  @override
+  String get iconBasket => 'Basket';
+
+  @override
+  String get iconTShirt => 'Clothes';
+
+  @override
+  String get iconGift => 'Gift';
+
+  @override
+  String get iconCar => 'Car';
+
+  @override
+  String get iconMotorcycle => 'Motorbike';
+
+  @override
+  String get iconGasPump => 'Fuel';
+
+  @override
+  String get iconBus => 'Bus';
+
+  @override
+  String get iconTrain => 'Train';
+
+  @override
+  String get iconAirplane => 'Plane';
+
+  @override
+  String get iconBicycle => 'Bicycle';
+
+  @override
+  String get iconHouse => 'Home';
+
+  @override
+  String get iconLightning => 'Electricity';
+
+  @override
+  String get iconDrop => 'Water';
+
+  @override
+  String get iconWifiHigh => 'Internet';
+
+  @override
+  String get iconDeviceMobile => 'Phone';
+
+  @override
+  String get iconTelevision => 'TV';
+
+  @override
+  String get iconWrench => 'Repairs';
+
+  @override
+  String get iconFirstAid => 'Health';
+
+  @override
+  String get iconHeartbeat => 'Heartbeat';
+
+  @override
+  String get iconPill => 'Medicine';
+
+  @override
+  String get iconBaby => 'Kids';
+
+  @override
+  String get iconPawPrint => 'Pets';
+
+  @override
+  String get iconUsers => 'Family';
+
+  @override
+  String get iconGraduationCap => 'Education';
+
+  @override
+  String get iconBookOpen => 'Books';
+
+  @override
+  String get iconGameController => 'Games';
+
+  @override
+  String get iconFilmSlate => 'Movies';
+
+  @override
+  String get iconMusicNotes => 'Music';
+
+  @override
+  String get iconTicket => 'Tickets';
+
+  @override
+  String get iconUmbrella => 'Holiday';
+
+  @override
+  String get iconBarbell => 'Fitness';
+
+  @override
+  String get iconScissors => 'Personal care';
+
+  @override
+  String get iconCake => 'Celebration';
+
+  @override
+  String get iconPottedPlant => 'Plants';
+
+  @override
+  String get iconStorefront => 'Shop';
+
+  @override
+  String get iconBriefcase => 'Work';
+
+  @override
+  String get iconPackage => 'Parcel';
+
+  @override
+  String get iconTruck => 'Delivery';
+
+  @override
+  String get iconHandshake => 'Partnership';
+
+  @override
+  String get iconLaptop => 'Laptop';
+
+  @override
+  String get iconHandHeart => 'Donation';
+
+  @override
+  String get iconStar => 'Star';
+
+  @override
+  String get iconHeart => 'Heart';
+
+  @override
+  String get iconSparkle => 'Sparkle';
+
+  @override
+  String get iconTag => 'Tag';
+
+  @override
+  String get iconBookmarkSimple => 'Bookmark';
+
+  @override
+  String get colorNone => 'No color';
+
+  @override
+  String get colorViolet => 'Violet';
+
+  @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorSky => 'Sky blue';
+
+  @override
+  String get colorTeal => 'Teal';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorLime => 'Lime';
+
+  @override
+  String get colorYellow => 'Yellow';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorOrchid => 'Orchid';
+
+  @override
+  String get colorBrown => 'Brown';
 }

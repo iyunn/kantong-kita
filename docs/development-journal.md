@@ -309,3 +309,18 @@ test: baris paling bawah yang diketuk di tengah bisa tertutup tombol ＋ yang me
 ruang bawah 96dp, dan test mengetuk teks baris. Ikon baru: `category` (tag), `group` (stack).
 analyze + test lolos; deploy, di Android kantong hasil onboarding tampil di grup Pribadi. **2c-3a selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2c-3b-1: palet, katalog, pemilih + bug kilasan onboarding
+
+**Bug dari Fillian:** saat app dibuka ulang, layar onboarding muncul sekilas. Sebab: `onboardingStatusProvider`
+bergantung pada status login; selama login belum terbaca nilainya `false`, lalu saat login terbaca provider dimuat
+ulang dan Riverpod menyimpan nilai lama (`isLoading` + `hasValue` + `false`). Guard hanya menganggap "dimuat" bila
+belum ada nilai, jadi nilai lama dipakai → pindah ke onboarding, lalu ke Beranda begitu server menjawab. Hal yang
+sama bisa terjadi saat token login diperbarui. Perbaikan: selama dimuat ulang, router tetap di tempat; test
+regresi memakai `ProviderContainer` sungguhan untuk membentuk keadaan "dimuat ulang".
+
+**Keputusan:** katalog 63 ikon disetujui; warna 12 + tanpa warna (pratinjau di dua tema, kontras ≥ 4,2:1 di latar
+kotak); ＋ di pojok kanan atas; hapus hanya bila belum ada transaksi. 2c-3b dipecah 3b-1 (fondasi) & 3b-2 (form).
+analyze + test lolos, deploy; kilasan onboarding hilang. **2c-3b-1 selesai.** Catatan PWA: app web sudah bisa dipasang ke layar utama (manifest, `standalone`, ikon), tapi tanpa service worker — loader service worker Flutter sudah dihapus — jadi tidak bisa dibuka tanpa internet; offline direncanakan di Fase 2 (drift + APK).
+

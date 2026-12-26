@@ -389,5 +389,130 @@
         "example": "2"
       }
     }
-  }
+  },
+  "markerTitle": "Penanda",
+  "@markerTitle": {
+    "description": "Judul pemilih penanda (emoji/ikon) kantong, grup, kategori."
+  },
+  "markerEmojiLabel": "Emoji",
+  "@markerEmojiLabel": {
+    "description": "Kolom emoji di pemilih penanda."
+  },
+  "markerEmojiHint": "Ketik 1 emoji dari keyboard",
+  "@markerEmojiHint": {
+    "description": "Petunjuk kolom emoji."
+  },
+  "markerEmojiInvalid": "Isi tepat 1 emoji",
+  "@markerEmojiInvalid": {
+    "description": "Error kolom emoji: kosong / lebih dari satu / bukan satu grafem."
+  },
+  "markerUseEmoji": "Pakai",
+  "@markerUseEmoji": {
+    "description": "Tombol memakai emoji yang diketik."
+  },
+  "markerIconsLabel": "Ikon",
+  "@markerIconsLabel": {
+    "description": "Judul bagian katalog ikon di pemilih penanda."
+  },
+  "markerRemove": "Hapus penanda",
+  "@markerRemove": {
+    "description": "Tombol mengosongkan penanda (kembali ke ikon bawaan)."
+  },
+  "markerColorLabel": "Warna",
+  "@markerColorLabel": {
+    "description": "Label pilihan warna kantong/grup."
+  },
+  "catalogFinance": "Keuangan",
+  "@catalogFinance": {
+    "description": "Bagian katalog ikon."
+  },
+  "catalogFoodShopping": "Makan & belanja",
+  "catalogTransport": "Transportasi",
+  "catalogHome": "Rumah & tagihan",
+  "catalogFamilyHealth": "Keluarga & kesehatan",
+  "catalogLifestyle": "Hiburan & gaya hidup",
+  "catalogBusiness": "Usaha",
+  "catalogOther": "Lainnya",
+  "iconWallet": "Dompet",
+  "@iconWallet": {
+    "description": "Nama ikon katalog untuk pembaca layar (mis. Mobil)."
+  },
+  "iconBank": "Bank",
+  "iconMoney": "Uang tunai",
+  "iconCoins": "Koin",
+  "iconCreditCard": "Kartu",
+  "iconPiggyBank": "Celengan",
+  "iconVault": "Brankas",
+  "iconHandCoins": "Pinjaman",
+  "iconReceipt": "Struk",
+  "iconChartLineUp": "Investasi",
+  "iconForkKnife": "Makan",
+  "iconCoffee": "Kopi",
+  "iconHamburger": "Jajan",
+  "iconBowlFood": "Mangkuk",
+  "iconCookingPot": "Masak",
+  "iconShoppingCart": "Belanja harian",
+  "iconShoppingBag": "Belanja",
+  "iconBasket": "Keranjang",
+  "iconTShirt": "Pakaian",
+  "iconGift": "Hadiah",
+  "iconCar": "Mobil",
+  "iconMotorcycle": "Motor",
+  "iconGasPump": "Bensin",
+  "iconBus": "Bus",
+  "iconTrain": "Kereta",
+  "iconAirplane": "Pesawat",
+  "iconBicycle": "Sepeda",
+  "iconHouse": "Rumah",
+  "iconLightning": "Listrik",
+  "iconDrop": "Air",
+  "iconWifiHigh": "Internet",
+  "iconDeviceMobile": "Pulsa & HP",
+  "iconTelevision": "TV",
+  "iconWrench": "Perbaikan",
+  "iconFirstAid": "Kesehatan",
+  "iconHeartbeat": "Jantung",
+  "iconPill": "Obat",
+  "iconBaby": "Anak",
+  "iconPawPrint": "Hewan peliharaan",
+  "iconUsers": "Keluarga",
+  "iconGraduationCap": "Pendidikan",
+  "iconBookOpen": "Buku",
+  "iconGameController": "Game",
+  "iconFilmSlate": "Film",
+  "iconMusicNotes": "Musik",
+  "iconTicket": "Tiket",
+  "iconUmbrella": "Liburan",
+  "iconBarbell": "Olahraga",
+  "iconScissors": "Perawatan diri",
+  "iconCake": "Perayaan",
+  "iconPottedPlant": "Tanaman",
+  "iconStorefront": "Toko",
+  "iconBriefcase": "Kerja",
+  "iconPackage": "Paket",
+  "iconTruck": "Pengiriman",
+  "iconHandshake": "Kerja sama",
+  "iconLaptop": "Laptop",
+  "iconHandHeart": "Donasi",
+  "iconStar": "Bintang",
+  "iconHeart": "Hati",
+  "iconSparkle": "Kilau",
+  "iconTag": "Label",
+  "iconBookmarkSimple": "Penanda buku",
+  "colorNone": "Tanpa warna",
+  "@colorNone": {
+    "description": "Nama warna kantong untuk pembaca layar."
+  },
+  "colorViolet": "Ungu",
+  "colorIndigo": "Indigo",
+  "colorSky": "Biru langit",
+  "colorTeal": "Toska",
+  "colorGreen": "Hijau",
+  "colorLime": "Hijau muda",
+  "colorYellow": "Kuning",
+  "colorOrange": "Oranye",
+  "colorRed": "Merah",
+  "colorPink": "Merah muda",
+  "colorOrchid": "Lembayung",
+  "colorBrown": "Cokelat"
 }

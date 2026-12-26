@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); berikutnya 2c-3b (form kantong); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); berikutnya 2c-3b-2 (form kantong); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -34,7 +34,8 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2c-1 | Data bawaan: grup Pribadi + Usaha Sampingan, 22 kategori bawaan (RPC `seed_defaults`) | ✅ 27 Des 2026 |
 | 2c-2 | Layar onboarding (kantong pertama, bisa dilewati) + titik ribuan saat mengetik | ✅ 27 Des 2026 |
 | 2c-3a | Layar Kantong: daftar per grup, total, arsip terlipat | ✅ 27 Des 2026 |
-| 2c-3b | Form tambah/ubah kantong (halaman penuh) + arsip/hapus | ⬜ |
+| 2c-3b-1 | Palet 12 warna, katalog 63 ikon, pemilih penanda & warna; perbaikan kilasan onboarding | ✅ 27 Des 2026 |
+| 2c-3b-2 | Form tambah/ubah kantong (halaman penuh) + tombol ＋, arsip/hapus | ⬜ |
 | 2c-3c | Kelola grup | ⬜ |
 | 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
@@ -220,8 +221,22 @@ Keputusan Fillian 27 Des: daftar **per grup** (A); form **halaman penuh**; isian
 - Test: susunan per grup, total & total grup, tanpa grup, arsip terlipat lalu dibuka, tampilan kosong
 **STOP**
 
-#### 2c-3b — Form kantong ⬜
-- Tambah/ubah (halaman penuh): nama, jenis, grup, saldo awal (`RupiahInputFormatter`), penanda emoji/ikon, warna (token `chart1…6`), ikut dijumlah; arsip & hapus (aksi terpisah — D-40)
+#### 2c-3b — Form kantong
+Keputusan Fillian 27 Des: katalog 63 ikon oke; warna **12 + "Tanpa warna"** (bawaan tanpa warna); tombol tambah
+**＋ di pojok kanan atas**; hapus **hanya bila belum ada transaksi** (kalau ada → disarankan Arsipkan). Dipecah dua.
+
+##### 2c-3b-1 — Palet, katalog, pemilih ✅
+- Tema: `chart7`…`chart12` di kedua preset + cek kontras; `markerColors` & `color_token` (D-42)
+- `CatalogIcon` 63 ikon + label id/en; `MarkerView` berwarna (latar tipis + ikon berwarna)
+- Pemilih penanda (lembar bawah: emoji + grid ikon, hapus penanda) & pilihan warna (13 bulatan)
+- Daftar Kantong memakai warna kantong/grup
+- **Bug:** layar onboarding muncul sekilas saat app dibuka ulang (status onboarding dimuat ulang dengan nilai lama `false`) → router tetap di tempat selama dimuat ulang; test regresi
+**STOP**
+
+##### 2c-3b-2 — Form kantong ⬜
+- ＋ di pojok kanan atas layar Kantong → form halaman penuh; ketuk kantong → ubah
+- Isian: penanda, nama, jenis, grup, saldo awal (`RupiahInputFormatter`), warna, ikut dijumlah
+- Arsipkan / keluarkan dari arsip (aksi terpisah — D-40); hapus hanya bila belum ada transaksi
 **STOP**
 
 #### 2c-3c — Kelola grup ⬜

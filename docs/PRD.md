@@ -206,6 +206,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Onboarding & grup | 27 Des: Dompet & Kategori di Lainnya; login pertama → onboarding singkat (dompet pertama, bisa dilewati); grup bawaan Pribadi + Usaha Sampingan |
 | Istilah | 27 Des: tempat uang disebut **Kantong** (en: **Pocket**), kumpulannya **Grup** — selaras nama & logo. Kode/database tetap `wallet` (STYLEGUIDE §6.1) |
 | Layar Kantong | 27 Des: daftar per grup + total grup; form halaman penuh (nama, jenis, grup, saldo awal, emoji/ikon, warna, ikut dijumlah); arsip di bagian "Diarsipkan" terlipat |
+| Form Kantong | 27 Des: katalog 63 ikon (8 bagian) disetujui; pemilih penanda = lembar bawah (emoji di atas, ikon di bawah); warna 12 + "Tanpa warna" (bawaan); tombol tambah ＋ di pojok kanan atas; hapus hanya bila belum ada transaksi, selain itu Arsipkan |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

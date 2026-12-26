@@ -113,8 +113,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Guard login & onboarding:
 /// * status login dimuat → splash; belum masuk → layar masuk;
-/// * sudah masuk: status onboarding dimuat → splash; belum onboarding →
-///   layar onboarding; sudah → Beranda (bila sedang di splash/masuk/onboarding).
+/// * sudah masuk: status onboarding dimuat pertama kali → splash; dimuat
+///   ulang → tetap di tempat; belum onboarding → layar onboarding; sudah →
+///   Beranda (bila sedang di splash/masuk/onboarding).
 /// Error status login = dianggap belum masuk. Error status onboarding (mis.
 /// tanpa koneksi) = tidak memaksa onboarding; diperiksa lagi saat app dibuka.
 String? authRedirect({
@@ -131,8 +132,14 @@ String? authRedirect({
     return location == AppRoutes.signIn ? null : AppRoutes.signIn;
   }
 
-  if (onboarded.isLoading && !onboarded.hasValue) {
-    return location == AppRoutes.splash ? null : AppRoutes.splash;
+  if (onboarded.isLoading) {
+    if (!onboarded.hasValue) {
+      return location == AppRoutes.splash ? null : AppRoutes.splash;
+    }
+    // Dimuat ulang (sesudah login, buka ulang app, token diperbarui): nilai
+    // lama bisa basi — mis. `false` dari saat status login belum terbaca —
+    // jadi jangan dipakai untuk pindah halaman. Tunggu hasil barunya.
+    return null;
   }
   final needsOnboarding =
       !onboarded.hasError && onboarded.hasValue && onboarded.value == false;

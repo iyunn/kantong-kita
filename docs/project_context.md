@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3a selesai (daftar Kantong); berikutnya 2c-3b form; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3b-1 selesai (palet, katalog ikon, pemilih penanda); berikutnya 2c-3b-2 form kantong; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -82,7 +82,7 @@ lib/features/wallets/         # domain (WalletGroup, Wallet, WalletOverview, Wal
 lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application
 lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
-lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view (tampilan penanda)
+lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view, marker_color (D-42), marker_picker, marker_color_picker, marker_labels
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
