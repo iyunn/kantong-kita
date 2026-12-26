@@ -121,4 +121,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String aboutVersion(String version) {
     return 'Version $version';
   }
+
+  @override
+  String amountIncomeSemantics(String amount) {
+    return 'Income $amount';
+  }
+
+  @override
+  String amountExpenseSemantics(String amount) {
+    return 'Expense $amount';
+  }
+
+  @override
+  String amountNegativeSemantics(String amount) {
+    return 'Minus $amount';
+  }
 }

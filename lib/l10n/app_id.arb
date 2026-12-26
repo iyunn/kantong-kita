@@ -153,5 +153,35 @@
         "example": "1.0.0 (1)"
       }
     }
+  },
+  "amountIncomeSemantics": "Pemasukan {amount}",
+  "@amountIncomeSemantics": {
+    "description": "Label pembaca layar untuk nominal pemasukan.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "Rp25.000"
+      }
+    }
+  },
+  "amountExpenseSemantics": "Pengeluaran {amount}",
+  "@amountExpenseSemantics": {
+    "description": "Label pembaca layar untuk nominal pengeluaran.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "Rp25.000"
+      }
+    }
+  },
+  "amountNegativeSemantics": "Minus {amount}",
+  "@amountNegativeSemantics": {
+    "description": "Label pembaca layar untuk nominal negatif.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "Rp25.000"
+      }
+    }
   }
 }

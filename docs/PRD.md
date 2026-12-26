@@ -201,6 +201,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Ikon & penanda | 27 Des: ikon app **Phosphor**; kategori, grup dompet, dompet, target & utang boleh **emoji (dari keyboard HP) atau ikon**; font hanya Space Grotesk + Plus Jakarta Sans dulu |
 | Bahasa | 27 Des: bahasa awal ikut HP (Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP; pemilih bahasa hanya di Pengaturan |
 | Navigasi | 27 Des: label menu bawah awalnya hanya menu aktif → **direvisi setelah dicoba di HP: label selalu tampil, gaya Bank Jago, tanpa latar pil**; Lainnya = kotak (fitur keuangan) + daftar (Pengaturan, Tentang); ＋ membuka sheet "Segera hadir" sampai Tahap 2d |
+| Format uang | 27 Des: format Indonesia di kedua bahasa (`Rp25.000`); ringkas `Rp25rb` / `Rp1,5jt` di grafik & chip |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

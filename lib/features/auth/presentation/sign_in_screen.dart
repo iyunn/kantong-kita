@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show TextInput;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
+import 'package:kantong_kita/core/widgets/app_button.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,17 +114,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ),
                       ],
                       const SizedBox(height: 24),
-                      FilledButton(
+                      AppButton(
                         key: SignInScreen.submitKey,
-                        onPressed: isLoading ? null : _submit,
-                        child: isLoading
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(l10n.signInSubmit),
+                        label: l10n.signInSubmit,
+                        loading: isLoading,
+                        onPressed: _submit,
                       ),
                     ],
                   ),

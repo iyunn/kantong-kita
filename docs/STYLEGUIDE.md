@@ -152,7 +152,7 @@ Peran ukuran (sebelum `textScale`):
 | Label & keterangan | 13 (minimum) | Body · Medium |
 
 - Angka selalu **tabular** agar kolom nominal rata (font tanpa fitur ini tidak masuk daftar pilihan).
-- Format: `Rp25.000` (id) / `IDR 25,000` atau `Rp25,000` sesuai locale (en) — ditetapkan di Tahap 2a; versi ringkas `25rb` / `1,5jt` (id) dan `25K` / `1.5M` (en) hanya di grafik & chip.
+- Format (keputusan Fillian 27 Des): **format Indonesia di kedua bahasa app** — `Rp25.000`, `+Rp8.500.000`, `−Rp25.000` (minus U+2212); ringkas `Rp25rb` · `Rp1,5jt` · `Rp2M` · `Rp1,2T` hanya di grafik & chip. Kode: `lib/core/money/money_format.dart` (masukan satuan terkecil, D-05).
 - Sentence case di semua label.
 
 ---
@@ -184,18 +184,18 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 
 | Komponen | Catatan |
 |---|---|
-| `AppButton` | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional |
-| `AmountText` | Format `Money` + tanda + versi ringkas; label aksesibilitas berbunyi nominal penuh |
+| `AppButton` ✅ 2a-5 | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional; `loading` |
+| `AmountText` ✅ 2a-5 | Format rupiah + tanda + versi ringkas; `colored` hanya untuk ringkasan; `.highlight` 40sp; label aksesibilitas berbunyi nominal penuh ("Pengeluaran Rp25.000") |
 | `AmountPad` | Keypad nominal + tombol cepat `000`, `rb`, `jt` (id) / `K`, `M` (en) |
 | `TxTile` | Ikon kategori (latar *soft*), judul (catatan/kategori), dompet · jam, nominal |
 | `WalletChip` / `GroupChip` | Pemilih dompet & grup, warna dari token grup |
 | `BudgetRing` / `BudgetBar` | Sisa anggaran; ≥ 80% `warning`, ≥ 100% `danger` + "Lewat Rp50rb" |
-| `StatTile` | Angka + label 1 kata (pemasukan, pengeluaran, selisih) |
+| `StatTile` ✅ 2a-5 | Angka berwarna + label 1 kata (pemasukan, pengeluaran, selisih), latar `surfaceAlt` |
 | `SegmentedTabs` | Pilih tipe / periode |
 | `AppSheet` | Bottom sheet untuk form & detail |
 | `UndoSnack` | Hapus + Urungkan (pengganti dialog konfirmasi untuk aksi yang bisa dibatalkan) |
 | `ConfirmDialog` | Hanya untuk aksi permanen (hapus dompet beserta transaksinya, restore yang menimpa data) |
-| `EmptyState` | Ikon + 3–5 kata + satu tombol |
+| `EmptyState` ✅ 2a-5 | Ikon + 3–5 kata + satu tombol opsional |
 | Ikon | **Phosphor** (MIT, dipilih Fillian 27 Des) lewat `AppIcon` + `TokenIcon` (`lib/app/theme/app_icons.dart`): nama = makna di app, ketebalan dari token `iconWeight`. Font ikon Phosphor dibundel sendiri di `assets/fonts/phosphor/` (tanpa paket pub). Widget tidak memakai `Icons…` langsung |
 
 ### 7.1 Penanda data milik user (keputusan Fillian 27 Des)

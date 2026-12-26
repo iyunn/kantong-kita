@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2a-4b selesai: Lainnya, Pengaturan, Tentang; berikutnya 2a-5; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2a-5 selesai (komponen dasar + format rupiah); tinggal uji iPhone (login 1d + review preset 2a), lalu 2b
 
 ---
 
@@ -76,7 +76,8 @@ lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
-lib/core/widgets/pull_to_refresh.dart
+lib/core/money/money_format.dart     # formatRupiah, formatRupiahCompact (masukan satuan terkecil, D-05)
+lib/core/widgets/                    # pull_to_refresh, app_button, amount_text, stat_tile, empty_state
 lib/features/auth/           # domain (AppUser, AuthRepository) · data (SupabaseAuthRepository) · application (providers, AuthController) · presentation (SignInScreen)
 test/widget_test.dart        # alur masuk/keluar dengan repository palsu
 test/features/auth/map_auth_error_code_test.dart

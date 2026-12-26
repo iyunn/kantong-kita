@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-4a ✅, 2a-4b ✅; berikutnya 2a-5 (komponen awal); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅; tinggal review preset di iPhone (bareng uji login 1d), lalu 2b; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -27,7 +27,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2a-3 | l10n id/en + pilihan bahasa (disimpan per HP) | ✅ 27 Des 2026 |
 | 2a-4a | go_router: menu bawah + guard login + halaman sementara | ✅ 27 Des 2026 |
 | 2a-4b | Lainnya (kotak + daftar), Pengaturan › Bahasa & Keluar, Tentang › Lisensi | ✅ 27 Des 2026 |
-| 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) | ⬜ |
+| 2a-5 | Komponen awal (`AppButton`, `AmountText`, `StatTile`, `EmptyState`) + format rupiah | ✅ 27 Des 2026 (2a utuh: tinggal review preset di iPhone) |
 | 2b | Lapisan repository, Money & waktu, fungsi SQL saldo | ⬜ |
 | 2c | Grup dompet, dompet, kategori | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
@@ -150,8 +150,11 @@ untuk Pengaturan & Tentang; tombol ＋ membuka sheet "Segera hadir" sampai form 
 **Selesai bila:** analyze + test lolos; di HP bahasa bisa diganti dari Pengaturan, Keluar jalan, daftar lisensi terbuka.
 **STOP**
 
-### 2a-5 — Komponen awal ⬜
-- `AppButton`, `AmountText`, `StatTile`, `EmptyState` dari token
+### 2a-5 — Komponen awal ✅
+- Format rupiah (keputusan Fillian 27 Des: format Indonesia di kedua bahasa; ringkas `Rp25rb`/`Rp1,5jt`), masukan satuan terkecil (D-05)
+- `AppButton` (primary/secondary/danger/ghost, ikon, loading), `AmountText` (tanda, ringkas, warna, label pembaca layar), `StatTile`, `EmptyState` — semua dari token
+- Dipakai: tombol Masuk = `AppButton`; halaman "Segera hadir" = `EmptyState`
+- Test: format rupiah (pemisah, tanda, ringkas, pembulatan, naik satuan), semua komponen
 **Selesai bila (2a utuh):** Fillian mereview preset di kedua HP (PRD Q2); ganti bahasa & tema langsung berlaku.
 **STOP**
 

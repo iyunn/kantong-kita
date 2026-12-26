@@ -231,3 +231,14 @@ versi baru berubah bila `pubspec.yaml` dinaikkan, D-22). Tombol kembali/tutup ba
 `actionIconTheme`. Lisensi dibuka dengan `showLicensePage` → STORE-COMPLIANCE X4 lengkap setelah diuji.
 `flutter analyze` + `flutter test` lolos; deploy, di Android kotak fitur, ganti bahasa dari Pengaturan, Lisensi, dan Keluar jalan. **2a-4b selesai.**
 
+---
+
+## 2026-12-27 — Tahap 2a-5: komponen dasar & format rupiah
+
+Format uang ditanyakan dulu (masih terbuka di STYLEGUIDE §4) → Fillian: format Indonesia di kedua bahasa (`Rp25.000`),
+ringkas selalu `Rp25rb`/`Rp1,5jt`. Formatter ditulis sendiri tanpa `intl` (aturan tetap, tidak ikut locale).
+Saat mengecek dokumen ditemukan formatter versi pertama menganggap 1 = Rp1, padahal **D-05** menyimpan IDR dalam
+satuan terkecil berekspoen 2 (Rp25.000 = 2500000) → diperbaiki sebelum diserahkan (`minorToRupiah`, test ×100).
+Komponen: `AppButton`, `AmountText`, `StatTile`, `EmptyState`; langsung dipakai di tombol Masuk dan halaman "Segera hadir".
+`flutter analyze` + `flutter test` lolos. **2a-5 selesai.** Tahap 2a tinggal review preset di iPhone (bersama uji login 1d).
+

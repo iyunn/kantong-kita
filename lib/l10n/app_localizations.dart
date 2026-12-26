@@ -316,6 +316,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Versi {version}'**
   String aboutVersion(String version);
+
+  /// Label pembaca layar untuk nominal pemasukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan {amount}'**
+  String amountIncomeSemantics(String amount);
+
+  /// Label pembaca layar untuk nominal pengeluaran.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran {amount}'**
+  String amountExpenseSemantics(String amount);
+
+  /// Label pembaca layar untuk nominal negatif.
+  ///
+  /// In id, this message translates to:
+  /// **'Minus {amount}'**
+  String amountNegativeSemantics(String amount);
 }
 
 class _AppLocalizationsDelegate

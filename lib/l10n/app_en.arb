@@ -36,5 +36,8 @@
   "settingsAccount": "Account",
   "aboutTagline": "Track personal and business money in one app.",
   "aboutLicenses": "Licenses",
-  "aboutVersion": "Version {version}"
+  "aboutVersion": "Version {version}",
+  "amountIncomeSemantics": "Income {amount}",
+  "amountExpenseSemantics": "Expense {amount}",
+  "amountNegativeSemantics": "Minus {amount}"
 }

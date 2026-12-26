@@ -123,4 +123,19 @@ class AppLocalizationsId extends AppLocalizations {
   String aboutVersion(String version) {
     return 'Versi $version';
   }
+
+  @override
+  String amountIncomeSemantics(String amount) {
+    return 'Pemasukan $amount';
+  }
+
+  @override
+  String amountExpenseSemantics(String amount) {
+    return 'Pengeluaran $amount';
+  }
+
+  @override
+  String amountNegativeSemantics(String amount) {
+    return 'Minus $amount';
+  }
 }
