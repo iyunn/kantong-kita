@@ -34,6 +34,12 @@ class AppShell extends StatelessWidget {
     final current = ShellTab.fromBranch(navigationShell.currentIndex);
     return Scaffold(
       body: navigationShell,
+      // Tombol ＋ mengapung melewati garis atas navigasi bawah (revisi 27 Des).
+      floatingActionButton: _AddButton(
+        key: AppShell.destinationKey(ShellTab.add),
+        onTap: () => _onSelected(context, ShellTab.add),
+      ),
+      floatingActionButtonLocation: const _AddButtonLocation(),
       bottomNavigationBar: AppNavBar(
         current: current,
         onSelected: (tab) => _onSelected(context, tab),
@@ -43,9 +49,10 @@ class AppShell extends StatelessWidget {
 }
 
 /// Navigasi bawah (STYLEGUIDE §8, revisi 27 Des): label selalu tampil di bawah
-/// ikon; menu aktif = ikon isi + warna `navActive`, tanpa latar pil; ＋ =
-/// lingkaran `accent` di tengah. Dibuat sendiri (bukan `NavigationBar`) agar
-/// posisi ikon & label tetap dan label panjang tidak terpotong.
+/// ikon; menu aktif = ikon isi + warna `navActive`, tanpa latar pil. Slot
+/// tengah dikosongkan untuk tombol ＋ yang mengapung di atasnya (lihat
+/// [AppShell]). Dibuat sendiri (bukan `NavigationBar`) agar posisi ikon &
+/// label tetap dan label panjang tidak terpotong.
 class AppNavBar extends StatelessWidget {
   const AppNavBar({required this.current, required this.onSelected, super.key});
 
@@ -69,10 +76,7 @@ class AppNavBar extends StatelessWidget {
               for (final tab in ShellTab.values)
                 Expanded(
                   child: tab == ShellTab.add
-                      ? _AddButton(
-                          key: AppShell.destinationKey(tab),
-                          onTap: () => onSelected(tab),
-                        )
+                      ? const SizedBox.shrink()
                       : _NavItem(
                           key: AppShell.destinationKey(tab),
                           tab: tab,
@@ -138,6 +142,30 @@ class _NavItem extends StatelessWidget {
   }
 }
 
+/// Ukuran tombol ＋ (lebih besar dari ikon menu agar menonjol).
+const double _addButtonSize = 60;
+
+/// Bagian tombol ＋ yang turun ke dalam navigasi bawah, dari tengahnya:
+/// 0 = tepat di tengah garis (50% menonjol), 0,2 ≈ 30% menonjol di atas garis.
+const double _addButtonSink = 0.2;
+
+/// Posisi tombol ＋: tengah, menempel di garis atas navigasi bawah, sedikit
+/// turun ([_addButtonSink]).
+class _AddButtonLocation extends FloatingActionButtonLocation {
+  const _AddButtonLocation();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
+    final docked = FloatingActionButtonLocation.centerDocked.getOffset(
+      scaffoldGeometry,
+    );
+    return docked.translate(
+      0,
+      scaffoldGeometry.floatingActionButtonSize.height * _addButtonSink,
+    );
+  }
+}
+
 class _AddButton extends StatelessWidget {
   const _AddButton({required this.onTap, super.key});
 
@@ -146,24 +174,23 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.tokens.colors;
-    // heightFactor 1: setinggi tombolnya saja. Tanpa ini Center mengambil
-    // tinggi maksimal dan navigasi bawah menutupi seluruh layar.
-    return Center(
-      heightFactor: 1,
-      child: Semantics(
-        button: true,
-        label: context.l10n.navAdd,
-        excludeSemantics: true,
-        child: Material(
-          color: colors.accent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox.square(
-              dimension: 48,
-              child: Center(
-                child: TokenIcon(AppIcon.add, color: colors.textOnAccent),
+    return Semantics(
+      button: true,
+      label: context.l10n.navAdd,
+      excludeSemantics: true,
+      child: Material(
+        color: colors.accent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: _addButtonSize,
+            child: Center(
+              child: TokenIcon(
+                AppIcon.add,
+                size: 28,
+                color: colors.textOnAccent,
               ),
             ),
           ),

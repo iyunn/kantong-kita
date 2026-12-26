@@ -26,7 +26,7 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 ## 2. Features Completed
 
 - **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks dari ARB id/en (2a-3); tampilan dari token tema (2a-1).
-- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil. Transaksi/Laporan/Lainnya masih "Segera hadir"; ＋ membuka sheet "Segera hadir".
+- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan/Lainnya masih "Segera hadir"; ＋ membuka sheet "Segera hadir".
 - Layar sementara "Beranda" (nama app + email + tombol Keluar) — Keluar pindah ke Pengaturan (2a-4b), Beranda asli di Tahap 2d.
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).
 - **Bahasa** (Tahap 2a-3): Indonesia + Inggris lewat ARB; bahasa awal ikut HP (HP Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP. Pemilih bahasa menyusul di Pengaturan (2a-4).
@@ -72,6 +72,8 @@ l10n.yaml                    # konfigurasi gen-l10n
 assets/brand/                # logo SVG sumber
 assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + OFL.txt), phosphor/ (5 font ikon + LICENSE.txt)
 lib/core/config/app_config.dart
+lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
+lib/core/widgets/pull_to_refresh.dart
 lib/features/auth/           # domain (AppUser, AuthRepository) · data (SupabaseAuthRepository) · application (providers, AuthController) · presentation (SignInScreen)
 test/widget_test.dart        # alur masuk/keluar dengan repository palsu
 test/features/auth/map_auth_error_code_test.dart

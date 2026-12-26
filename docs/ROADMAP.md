@@ -136,6 +136,7 @@ untuk Pengaturan & Tentang; tombol ＋ membuka sheet "Segera hadir" sampai form 
 - Guard login `authRedirect`: memuat → splash; belum masuk → layar masuk; sudah masuk → Beranda
 - `StatefulShellRoute.indexedStack` 4 cabang (Beranda, Transaksi, Laporan, Lainnya) + navigasi bawah sendiri `AppNavBar` dengan tombol ＋ di tengah
 - Halaman sementara "Segera hadir"; sheet ＋; teks menu di ARB id/en
+- Sisipan 27 Des: ＋ 60dp mengapung melewati garis menu; **tarik untuk muat ulang** (`PullToRefresh`, web = `location.reload()`)
 - Test: guard login (4 kasus), pindah menu, tombol ＋ tidak berpindah halaman
 **Selesai bila:** analyze + test lolos; di HP menu bawah jalan, label selalu tampil & tidak terpotong, ikon tidak mepet atas, ＋ membuka sheet.
 **STOP**

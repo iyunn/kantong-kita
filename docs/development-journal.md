@@ -213,4 +213,9 @@ Catatan: screenshot menunjukkan app berbahasa Inggris di Chrome HP — kemungkin
 `AppNavBar` mengambil tinggi maksimal dan menutupi halaman. Diperbaiki (`heightFactor: 1`) + test tinggi navigasi < 100.
 Setelah perbaikan: analyze + test lolos; deploy, di Android label menu bawah tampil semua, menu aktif ungu tanpa pil,
 ikon tidak mepet, menu tidak menutupi halaman. Build release: font ikon Phosphor di-tree-shake 99,5% (±2,5 MB → ±12 KB). **2a-4a selesai.**
+**Revisi tombol ＋ (02:06):** Fillian minta ＋ lebih besar dan menonjol melewati garis (contoh gambar) → 60dp sebagai
+`floatingActionButton` dengan posisi `centerDocked` diturunkan 20% ukurannya (±30% menonjol). Slot tengah `AppNavBar` dikosongkan.
+**Tarik untuk muat ulang (02:09):** app dari ikon layar utama berjalan tanpa bilah browser, jadi gestur muat ulang
+Chrome tidak ada → `PullToRefresh` sendiri di semua halaman menu; di web memanggil `location.reload()` lewat
+`dart:js_interop` (impor bersyarat, kosong di VM/test). Sesi Supabase & bahasa tersimpan di browser, jadi tetap.
 

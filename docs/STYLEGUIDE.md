@@ -219,11 +219,12 @@ Nama di bawah ikon: **Kantong Kita**.
 
 | Elemen | Aturan |
 |---|---|
-| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** — dikonfirmasi 27 Des. **Revisi 27 Des (setelah dicoba di HP, acuan gaya Bank Jago):** label **selalu tampil** di bawah ikon, 12sp (pengecualian dari minimum 13sp), mengecil bila tidak muat; menu aktif = ikon isi + warna `navActive`, **tanpa latar pil**; posisi ikon & label sama di semua menu. ＋ = lingkaran `accent` 48dp di tengah, bukan halaman. Widget sendiri `AppNavBar` |
+| Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** — dikonfirmasi 27 Des. **Revisi 27 Des (setelah dicoba di HP, acuan gaya Bank Jago):** label **selalu tampil** di bawah ikon, 12sp (pengecualian dari minimum 13sp), mengecil bila tidak muat; menu aktif = ikon isi + warna `navActive`, **tanpa latar pil**; posisi ikon & label sama di semua menu. ＋ = lingkaran `accent` **60dp mengapung melewati garis atas** navigasi bawah (±30% menonjol di atas garis, revisi 27 Des), bukan halaman. Widget sendiri `AppNavBar` + `floatingActionButton` |
 | Lainnya | **Kotak** 2 kolom untuk fitur keuangan (Anggaran, Berulang, Utang, Target) + **daftar** untuk Pengaturan & Tentang (dikonfirmasi 27 Des) |
 | Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas. Sampai Tahap 2d: sheet "Segera hadir" |
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |
+| Tarik untuk muat ulang | Di semua halaman menu (permintaan Fillian 27 Des) — `PullToRefresh` (`lib/core/widgets/`): indikator warna `accent`. Sekarang = muat ulang app (versi web terbaru terambil); halaman berdata nanti = ambil ulang data |
 | Area aman | Selalu hormati inset (edge-to-edge Android 16, notch iPhone, gesture bar) |
 | Layar besar & landscape | Target API 37 membuat tablet/foldable bebas memutar & mengubah ukuran jendela (D-29) → konten maks. 600dp di tengah, tidak ada layar yang rusak di landscape |
 | Web/iPhone | Tata letak sama; banner pasang-ke-Home-Screen bila dibuka di tab Safari |
