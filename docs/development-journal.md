@@ -392,3 +392,20 @@ Fillian memilih 5 terlihat + geser ke samping tanpa scroll bar; tanggal diusulka
 Keypad: ＋ = selesai input, rb/jt dibuang. Foto nota: Fillian menyebutnya fitur unggulan tetapi menundanya (perlu
 kajian arsitektur & mesin) — dicatat di PRD D5 bersama pertimbangannya.
 
+Lanjutan: test 2d-1b gagal 9 — satu sebab (✏️ mendorong `/more/categories`, rute di dalam shell, dari halaman tingkat
+atas → shell dibangun dua kali, assertion kunci halaman ganda; 8 lainnya gagal berantai). Perbaikan: rute tingkat
+atas `/categories`. Lolos, deploy & push (`2077288`). Untuk output test yang panjang, Fillian menyimpannya ke
+`build/test-output.txt` dan Claude membacanya langsung lewat folder tersambung.
+
+## 2026-12-27 — Tahap 2d-1c: kolom isian atas + area input bawah
+
+Fillian: tampilan 2d-1b terlalu sempit; mengirim 3 mockup — kolom isian (KELUAR/MASUK/TRANSFER, tanggal + ikon,
+Nominal, Kategori | Tag, Kantong, Catatan) dan area input bawah yang berganti (panel kategori; grid kantong 4 kolom),
+tombol ">" = Tab, jadi Simpan/OK bila selesai; keypad kalkulator hanya saat mengisi nominal. Jawaban: penyesuaian
+saldo nanti di halaman per kantong (statistik + edit saldo, kategori otomatis "Penyesuaian saldo"); Tag tampil
+nonaktif; otomatis pindah kolom sesudah memilih; transfer Dari | Ke berdampingan. Pilihan Claude (Fillian:
+"terserah bagusnya"): tombol akhir = ikon ✓ dengan label aksesibilitas "Simpan" (sama dengan istilah di seluruh
+app); ">" melompat ke kolom wajib berikutnya yang belum diisi, bila habis kembali ke yang pertama + pesannya.
+Biaya admin memakai keypad yang sama (bukan keyboard HP). Jenis transaksi `adjustment` tetap ada di domain &
+database (D-46) — hanya pintu masuknya yang pindah.
+

@@ -10,24 +10,30 @@ import 'package:material_ui/material_ui.dart';
 /// ```
 /// [1] [2] [3] [⌫]
 /// [4] [5] [6] [🧮]
-/// [7] [8] [9] [＋]   ＋ = selesai / Simpan (tinggi 2 baris)
-/// [ 000 ] [0] [＋]
+/// [7] [8] [9] [ > ]   > = kolom berikutnya; ✓ = Simpan (tinggi 2 baris)
+/// [ 000 ] [0] [ > ]
 /// ```
 ///
 /// 🧮 membuka baris operator `+ − × ÷ =` di atas keypad. Tahan ⌫ =
-/// kosongkan. Nilai dikelola pemanggil lewat [value] & [onChanged].
+/// kosongkan. Nilai dikelola pemanggil lewat [value] & [onChanged]. Tombol
+/// besar memanggil [onSubmit]; ikonnya ✓ bila [submitIsFinal].
 class AmountPad extends StatefulWidget {
   const AmountPad({
     required this.value,
     required this.onChanged,
-    required this.onSave,
+    required this.onSubmit,
+    this.submitIsFinal = false,
     this.saving = false,
     super.key,
   });
 
   final CalcExpression value;
   final ValueChanged<CalcExpression> onChanged;
-  final VoidCallback? onSave;
+
+  /// Tombol besar: pindah ke kolom berikutnya, atau simpan bila
+  /// [submitIsFinal].
+  final VoidCallback? onSubmit;
+  final bool submitIsFinal;
   final bool saving;
 
   static Key digitKey(String digits) => Key('amountPad.$digits');
@@ -35,14 +41,14 @@ class AmountPad extends StatefulWidget {
   static const backspaceKey = Key('amountPad.backspace');
   static const calculatorKey = Key('amountPad.calculator');
   static const equalsKey = Key('amountPad.equals');
-  static const saveKey = Key('amountPad.save');
+  static const submitKey = Key('amountPad.submit');
 
   @override
   State<AmountPad> createState() => _AmountPadState();
 }
 
 class _AmountPadState extends State<AmountPad> {
-  static const double _keyHeight = 52;
+  static const double _keyHeight = 48;
   static const double _gap = 8;
 
   bool _calculator = false;
@@ -149,12 +155,14 @@ class _AmountPadState extends State<AmountPad> {
                       width: double.infinity,
                       child: Semantics(
                         button: true,
-                        label: l10n.save,
-                        onTap: widget.saving ? null : widget.onSave,
+                        label: widget.submitIsFinal
+                            ? l10n.save
+                            : l10n.transactionNext,
+                        onTap: widget.saving ? null : widget.onSubmit,
                         excludeSemantics: true,
                         child: FilledButton(
-                          key: AmountPad.saveKey,
-                          onPressed: widget.saving ? null : widget.onSave,
+                          key: AmountPad.submitKey,
+                          onPressed: widget.saving ? null : widget.onSubmit,
                           style: FilledButton.styleFrom(
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
@@ -171,7 +179,9 @@ class _AmountPadState extends State<AmountPad> {
                                   ),
                                 )
                               : TokenIcon(
-                                  AppIcon.add,
+                                  widget.submitIsFinal
+                                      ? AppIcon.check
+                                      : AppIcon.chevronRight,
                                   size: 28,
                                   color: tokens.colors.textOnAccent,
                                 ),
@@ -235,7 +245,8 @@ class _PadKey extends StatelessWidget {
         onTap: onTap,
         excludeSemantics: true,
         child: Material(
-          color: tokens.colors.surfaceAlt,
+          // Keypad duduk di area input abu-abu (surfaceAlt).
+          color: tokens.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: selected

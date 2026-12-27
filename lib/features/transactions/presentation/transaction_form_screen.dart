@@ -10,9 +10,6 @@ import 'package:kantong_kita/core/marker/marker_color.dart';
 import 'package:kantong_kita/core/marker/marker_view.dart';
 import 'package:kantong_kita/core/money/amount_entry.dart';
 import 'package:kantong_kita/core/money/money.dart';
-import 'package:kantong_kita/core/money/money_format.dart';
-import 'package:kantong_kita/core/money/money_parse.dart';
-import 'package:kantong_kita/core/money/rupiah_input_formatter.dart';
 import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/core/widgets/amount_pad.dart';
 import 'package:kantong_kita/core/widgets/amount_text.dart';
@@ -29,13 +26,25 @@ import 'package:kantong_kita/features/wallets/domain/wallet_overview.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_kind_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Catat transaksi (Tahap 2d-1, revisi mockup Fillian 27 Des) — dibuka dari ＋.
-/// Halaman **tidak bergulir**; dari atas: tipe & nominal, baris Kantong
-/// (5 terlihat, geser ke samping), panel Kategori | Sub Kategori (mengisi sisa
-/// ruang, bergulir sendiri, ✏️ = kelola kategori), Catatan + tanggal, keypad.
-/// Transfer: panel kategori diganti "Ke kantong" + biaya admin; Penyesuaian:
-/// diganti saklar "Hitung ke saldo". Alur tercepat: nominal → kantong →
-/// kategori → ＋.
+/// Tipe yang bisa dicatat di form ini. Penyesuaian saldo pindah ke halaman
+/// per kantong (keputusan Fillian 27 Des — dibuat bersama statistik kantong).
+const formTransactionTypes = [
+  TransactionType.expense,
+  TransactionType.income,
+  TransactionType.transfer,
+];
+
+/// Kolom isian form. Urutan tampil = urutan tombol ">" (seperti Tab).
+enum TransactionField { amount, category, wallet, toWallet, fee, note }
+
+/// Catat transaksi (Tahap 2d-1c, mockup Fillian 27 Des) — dibuka dari ＋.
+///
+/// Atas: tipe (Keluar | Masuk | Transfer), tanggal, lalu kolom isian.
+/// Bawah: **area input** yang isinya mengikuti kolom aktif — keypad
+/// kalkulator (Nominal / Biaya admin), panel Kategori | Sub Kategori, grid
+/// kantong, atau keyboard HP (Catatan). Tombol ">" pindah ke kolom yang
+/// belum diisi; bila semua kolom wajib sudah terisi tombolnya jadi ✓ Simpan.
+/// Memilih kategori (tanpa sub / sub-nya) dan kantong langsung pindah kolom.
 class TransactionFormScreen extends ConsumerWidget {
   const TransactionFormScreen({super.key});
 
@@ -83,7 +92,9 @@ class _TransactionForm extends ConsumerStatefulWidget {
 
 class _TransactionFormState extends ConsumerState<_TransactionForm> {
   TransactionType _type = TransactionType.expense;
+  TransactionField _field = TransactionField.amount;
   CalcExpression _amount = const CalcExpression.empty();
+  CalcExpression _fee = const CalcExpression.empty();
   String? _walletId;
   String? _toWalletId;
 
@@ -93,12 +104,29 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// Sub yang dipilih di panel Sub Kategori (`null` = induknya saja).
   String? _subId;
   CalendarDate _date = CalendarDate.today();
-  bool _affectsBalance = true;
   final _note = TextEditingController();
-  final _fee = TextEditingController();
+  final _noteFocus = FocusNode();
 
   bool _busy = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ketuk langsung kolom Catatan → jadi kolom aktif.
+    _noteFocus.addListener(() {
+      if (_noteFocus.hasFocus && _field != TransactionField.note) {
+        setState(() => _field = TransactionField.note);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    _noteFocus.dispose();
+    super.dispose();
+  }
 
   /// Kantong aktif, urut tampil layar Kantong.
   List<Wallet> get _wallets => [
@@ -108,91 +136,138 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   Wallet? _walletById(String? id) =>
       _wallets.where((w) => w.id == id).firstOrNull;
 
+  Category? _categoryById(String? id) =>
+      widget.categories.where((c) => c.id == id).firstOrNull;
+
   String? get _categoryId => _subId ?? _parentId;
 
-  /// Nominal hasil ketikan/hitungan, rupiah utuh; `null` = tidak bisa dihitung.
-  int? get _units => _amount.evaluate();
+  bool get _isTransfer => _type == TransactionType.transfer;
 
-  @override
-  void dispose() {
-    _note.dispose();
-    _fee.dispose();
-    super.dispose();
-  }
+  /// Urutan kolom = urutan tombol ">".
+  List<TransactionField> get _order => _isTransfer
+      ? const [
+          TransactionField.amount,
+          TransactionField.wallet,
+          TransactionField.toWallet,
+          TransactionField.fee,
+          TransactionField.note,
+        ]
+      : const [
+          TransactionField.amount,
+          TransactionField.category,
+          TransactionField.wallet,
+          TransactionField.note,
+        ];
 
-  void _setType(TransactionType type) => setState(() {
-    if (_type.categoryKind != type.categoryKind) {
-      _parentId = null;
-      _subId = null;
-    }
-    _type = type;
-    _error = null;
-  });
-
-  /// Untuk penyesuaian: saldo sebenarnya dari ketikan (kartu kredit = tagihan,
-  /// minus — sama dengan saldo awal kantong).
-  Money _actualBalance(Wallet wallet, int units) =>
-      openingBalanceFromInput(wallet.kind, units * idrMinorPerUnit);
-
-  String? _validate(AppLocalizations l10n) {
-    final units = _units;
-    if (units == null || units < 0) return l10n.transactionAmountInvalid;
-    if (_type != TransactionType.adjustment && units == 0) {
-      return l10n.transactionAmountRequired;
-    }
-    final wallet = _walletById(_walletId);
-    if (wallet == null) return l10n.transactionWalletRequired;
-    switch (_type) {
-      case TransactionType.expense || TransactionType.income:
+  /// Pesan bila kolom belum benar; `null` = beres (kolom opsional selalu
+  /// beres kecuali isinya tidak valid).
+  String? _problemFor(TransactionField field, AppLocalizations l10n) {
+    switch (field) {
+      case TransactionField.amount:
+        final units = _amount.evaluate();
+        if (units == null || units < 0) return l10n.transactionAmountInvalid;
+        if (units == 0) return l10n.transactionAmountRequired;
+      case TransactionField.category:
         if (_categoryId == null) return l10n.transactionCategoryRequired;
-      case TransactionType.transfer:
+      case TransactionField.wallet:
+        if (_walletById(_walletId) == null) {
+          return l10n.transactionWalletRequired;
+        }
+      case TransactionField.toWallet:
         if (_toWalletId == null) return l10n.transactionToWalletRequired;
         if (_toWalletId == _walletId) return l10n.transactionSameWallet;
-        if (_fee.text.trim().isNotEmpty &&
-            parseRupiahInput(_fee.text) == null) {
-          return l10n.amountInvalid;
-        }
-      case TransactionType.adjustment:
-        final difference = adjustmentDifference(
-          actual: _actualBalance(wallet, units),
-          current: widget.overview.balanceOf(wallet),
-        );
-        if (difference.isZero) return l10n.transactionAdjustmentSame;
+      case TransactionField.fee:
+        final units = _fee.evaluate();
+        if (units == null || units < 0) return l10n.amountInvalid;
+      case TransactionField.note:
+        break;
     }
     return null;
   }
 
+  bool _complete(AppLocalizations l10n) =>
+      _order.every((field) => _problemFor(field, l10n) == null);
+
+  void _go(TransactionField field) {
+    if (_busy) return;
+    setState(() {
+      _field = field;
+      _error = null;
+    });
+    if (field == TransactionField.note) {
+      _noteFocus.requestFocus();
+    } else if (_noteFocus.hasFocus) {
+      _noteFocus.unfocus();
+    }
+  }
+
+  /// Sesudah memilih (kategori/kantong): langsung ke kolom berikutnya.
+  void _advanceFrom(TransactionField field) {
+    final order = _order;
+    final index = order.indexOf(field);
+    if (index >= 0 && index + 1 < order.length) _go(order[index + 1]);
+  }
+
+  /// Tombol ">" / ✓: semua kolom beres → simpan. Belum → kolom bermasalah
+  /// berikutnya; bila tidak ada lagi di depan, kembali ke yang pertama dan
+  /// tampilkan pesannya.
+  void _next() {
+    final l10n = context.l10n;
+    if (_complete(l10n)) {
+      _save().ignore();
+      return;
+    }
+    final order = _order;
+    final current = order.indexOf(_field);
+    final ahead = order
+        .skip(current + 1)
+        .where((field) => _problemFor(field, l10n) != null)
+        .firstOrNull;
+    if (ahead != null) {
+      _go(ahead);
+      return;
+    }
+    final first = order.firstWhere((f) => _problemFor(f, l10n) != null);
+    _go(first);
+    setState(() => _error = _problemFor(first, l10n));
+  }
+
+  void _setType(TransactionType type) {
+    if (_busy || type == _type) return;
+    setState(() {
+      if (_type.categoryKind != type.categoryKind) {
+        _parentId = null;
+        _subId = null;
+      }
+      _type = type;
+      _error = null;
+    });
+    if (!_order.contains(_field)) _go(TransactionField.amount);
+  }
+
   Future<void> _save() async {
     final l10n = context.l10n;
-    final problem = _validate(l10n);
+    final problem = _order
+        .map((field) => _problemFor(field, l10n))
+        .nonNulls
+        .firstOrNull;
     if (problem != null) {
       setState(() => _error = problem);
       return;
     }
-    final units = _units!;
-    final wallet = _walletById(_walletId)!;
-    final amount = switch (_type) {
-      TransactionType.adjustment => adjustmentDifference(
-        actual: _actualBalance(wallet, units),
-        current: widget.overview.balanceOf(wallet),
-      ),
-      _ => Money(units * idrMinorPerUnit),
-    };
     final input = TransactionInput(
       type: _type,
-      amount: amount,
-      walletId: wallet.id,
-      toWalletId: _type == TransactionType.transfer ? _toWalletId : null,
-      fee: _type == TransactionType.transfer
-          ? Money(parseRupiahInput(_fee.text) ?? 0)
-          : Money.zero,
-      categoryId: _type.categoryKind == null ? null : _categoryId,
+      amount: Money.units(_amount.evaluate()!),
+      walletId: _walletId!,
+      toWalletId: _isTransfer ? _toWalletId : null,
+      fee: _isTransfer ? Money.units(_fee.evaluate()!) : Money.zero,
+      categoryId: _isTransfer ? null : _categoryId,
       occurredOn: _date,
       occurredAt: occurredAtFor(_date),
       note: _note.text,
-      affectsBalance: _type != TransactionType.adjustment || _affectsBalance,
     );
 
+    _noteFocus.unfocus();
     setState(() {
       _busy = true;
       _error = null;
@@ -223,6 +298,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   }
 
   Future<void> _pickDate() async {
+    if (_busy) return;
     final today = CalendarDate.today();
     final picked = await showDatePicker(
       context: context,
@@ -237,202 +313,386 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   void _manageCategories() => context.push(AppRoutes.categoriesManage).ignore();
 
+  void _selectParent(Category parent, bool hasChildren) {
+    setState(() {
+      _parentId = parent.id;
+      _subId = null;
+      _error = null;
+    });
+    if (!hasChildren) _advanceFrom(TransactionField.category);
+  }
+
+  void _selectSub(String id) {
+    final deselect = _subId == id;
+    setState(() {
+      _subId = deselect ? null : id;
+      _error = null;
+    });
+    if (!deselect) _advanceFrom(TransactionField.category);
+  }
+
+  void _selectWallet(String id) {
+    setState(() {
+      _walletId = id;
+      if (_toWalletId == id) _toWalletId = null;
+      _error = null;
+    });
+    _advanceFrom(TransactionField.wallet);
+  }
+
+  void _selectToWallet(String id) {
+    setState(() {
+      _toWalletId = id;
+      _error = null;
+    });
+    _advanceFrom(TransactionField.toWallet);
+  }
+
+  void _showTagSoon() {
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
     final wallets = _wallets;
 
-    return DefaultTabController(
-      length: TransactionType.values.length,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.addSheetTitle),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            onTap: (index) => _setType(TransactionType.values[index]),
-            tabs: [
-              for (final type in TransactionType.values)
-                Tab(
-                  key: TransactionFormKeys.typeKey(type),
-                  text: transactionTypeLabel(type, l10n),
-                ),
-            ],
-          ),
-        ),
-        body: wallets.isEmpty
-            ? Center(
-                child: EmptyState(
-                  icon: AppIcon.wallet,
-                  message: l10n.transactionNoWallets,
-                  actionLabel: l10n.pocketAdd,
-                  onAction: () => context.push(AppRoutes.pocketNew),
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _AmountHeader(
-                    type: _type,
-                    expression: _amount,
-                    units: _units,
-                    wallet: _walletById(_walletId),
-                    overview: widget.overview,
-                  ),
-                  _BoxedSection(
-                    label: _type == TransactionType.transfer
-                        ? l10n.transactionFromLabel
-                        : l10n.transactionWalletLabel,
-                    child: _WalletStrip(
-                      keyPrefix: 'from',
-                      wallets: wallets,
-                      selectedId: _walletId,
-                      onSelected: _busy
-                          ? null
-                          : (id) => setState(() {
-                              _walletId = id;
-                              _error = null;
-                            }),
-                    ),
-                  ),
-                  Expanded(child: _middle(l10n)),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            key: TransactionFormKeys.note,
-                            controller: _note,
-                            enabled: !_busy,
-                            textCapitalization: TextCapitalization.sentences,
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(500),
-                            ],
-                            decoration: InputDecoration(
-                              hintText: l10n.transactionNoteHint,
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _DateButton(
-                          date: _date,
-                          onChanged: _busy
-                              ? null
-                              : (date) => setState(() => _date = date),
-                          onPick: _busy ? null : _pickDate,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_error case final error?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Text(
-                        error,
-                        key: TransactionFormKeys.error,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: tokens.colors.danger,
-                        ),
-                      ),
-                    ),
-                  SafeArea(
-                    top: false,
-                    child: AmountPad(
-                      value: _amount,
-                      onChanged: (expression) {
-                        if (_busy) return;
-                        setState(() {
-                          _amount = expression;
-                          _error = null;
-                        });
-                      },
-                      onSave: _save,
-                      saving: _busy,
-                    ),
-                  ),
-                ],
+    return Scaffold(
+      // Keyboard HP hanya untuk Catatan; area input tidak ikut menyusut,
+      // tombol ">" yang naik di atas keyboard.
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(title: Text(l10n.addSheetTitle)),
+      body: wallets.isEmpty
+          ? Center(
+              child: EmptyState(
+                icon: AppIcon.wallet,
+                message: l10n.transactionNoWallets,
+                actionLabel: l10n.pocketAdd,
+                onAction: () => context.push(AppRoutes.pocketNew),
               ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _fields(l10n),
+                Expanded(
+                  child: ColoredBox(
+                    color: tokens.colors.surfaceAlt,
+                    child: _inputArea(l10n),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// Bagian atas: tipe, tanggal, kolom isian, pesan.
+  Widget _fields(AppLocalizations l10n) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    const gap = SizedBox(height: 10);
+    const hGap = SizedBox(width: 8);
+    final units = _amount.evaluate();
+    final validAmount = units != null && units >= 0;
+    final value = units != null && units >= 0 ? units : 0;
+    final feeUnits = _fee.evaluate() ?? 0;
+    final category = _categoryById(_categoryId);
+    final parent = _categoryById(_parentId);
+
+    Widget walletContent(String? id) {
+      final wallet = _walletById(id);
+      return wallet == null
+          ? const SizedBox.shrink()
+          : _MarkerLabel(
+              marker: MarkerView(
+                marker: wallet.marker,
+                fallback: walletKindIcon(wallet.kind),
+                size: 22,
+                color: markerColorFromToken(wallet.colorToken),
+              ),
+              label: wallet.name,
+            );
+    }
+
+    final amountField = _FieldBox(
+      key: TransactionFormKeys.amountField,
+      label: l10n.transactionAmountLabel,
+      active: _field == TransactionField.amount,
+      empty: false,
+      onTap: () => _go(TransactionField.amount),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AmountText(
+              Money.units(value).minor,
+              key: TransactionFormKeys.amount,
+              kind: value == 0 || !validAmount
+                  ? AmountKind.neutral
+                  : switch (_type) {
+                      TransactionType.income => AmountKind.income,
+                      TransactionType.transfer => AmountKind.transfer,
+                      _ => AmountKind.expense,
+                    },
+              colored: value != 0 && validAmount,
+              style: textTheme.headlineSmall,
+            ),
+          ),
+          if (_amount.hasOperators)
+            Text(
+              _amount.display(),
+              key: TransactionFormKeys.expression,
+              style: textTheme.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+
+    final walletField = _FieldBox(
+      key: TransactionFormKeys.walletField,
+      label: _isTransfer
+          ? l10n.transactionFromLabel
+          : l10n.transactionWalletLabel,
+      hint: l10n.transactionPickWalletHint,
+      active: _field == TransactionField.wallet,
+      empty: _walletById(_walletId) == null,
+      onTap: () => _go(TransactionField.wallet),
+      child: walletContent(_walletId),
+    );
+
+    final categoryLabel = category == null
+        ? ''
+        : _subId != null && parent != null
+        ? '${categoryDisplayName(parent, l10n)} › '
+              '${categoryDisplayName(category, l10n)}'
+        : categoryDisplayName(category, l10n);
+
+    final noteField = TextField(
+      key: TransactionFormKeys.note,
+      controller: _note,
+      focusNode: _noteFocus,
+      enabled: !_busy,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _next(),
+      inputFormatters: [LengthLimitingTextInputFormatter(500)],
+      decoration: InputDecoration(
+        labelText: l10n.transactionNoteLabel,
+        hintText: l10n.transactionNoteHint,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: const OutlineInputBorder(),
+        isDense: true,
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _TypeSelector(selected: _type, onSelected: _busy ? null : _setType),
+          _DateRow(date: _date, onPick: _busy ? null : _pickDate),
+          amountField,
+          gap,
+          if (_isTransfer) ...[
+            Row(
+              children: [
+                Expanded(child: walletField),
+                hGap,
+                Expanded(
+                  child: _FieldBox(
+                    key: TransactionFormKeys.toWalletField,
+                    label: l10n.transactionToLabel,
+                    hint: l10n.transactionPickWalletHint,
+                    active: _field == TransactionField.toWallet,
+                    empty: _walletById(_toWalletId) == null,
+                    onTap: () => _go(TransactionField.toWallet),
+                    child: walletContent(_toWalletId),
+                  ),
+                ),
+              ],
+            ),
+            gap,
+            _FieldBox(
+              key: TransactionFormKeys.feeField,
+              label: l10n.transactionFeeLabel,
+              active: _field == TransactionField.fee,
+              empty: false,
+              onTap: () => _go(TransactionField.fee),
+              child: AmountText(
+                Money.units(feeUnits < 0 ? 0 : feeUnits).minor,
+                key: TransactionFormKeys.fee,
+                style: textTheme.bodyLarge,
+              ),
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _FieldBox(
+                    key: TransactionFormKeys.categoryField,
+                    label: l10n.transactionCategoryLabel,
+                    hint: l10n.transactionPickCategoryHint,
+                    active: _field == TransactionField.category,
+                    empty: category == null,
+                    onTap: () => _go(TransactionField.category),
+                    child: category == null
+                        ? const SizedBox.shrink()
+                        : _MarkerLabel(
+                            marker: MarkerView(
+                              marker: category.marker,
+                              fallback: AppIcon.category,
+                              size: 22,
+                              color: markerColorFromToken(category.colorToken),
+                            ),
+                            label: categoryLabel,
+                          ),
+                  ),
+                ),
+                hGap,
+                Expanded(
+                  child: _FieldBox(
+                    key: TransactionFormKeys.tagField,
+                    label: l10n.transactionTagLabel,
+                    active: false,
+                    empty: true,
+                    enabled: false,
+                    onTap: _showTagSoon,
+                    child: const SizedBox.shrink(),
+                  ),
+                ),
+              ],
+            ),
+            gap,
+            walletField,
+          ],
+          gap,
+          noteField,
+          if (_error case final error?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                error,
+                key: TransactionFormKeys.error,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.colors.danger,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
 
-  /// Area tengah sesuai tipe.
-  Widget _middle(AppLocalizations l10n) => switch (_type) {
-    TransactionType.expense || TransactionType.income => _CategoryPanes(
-      all: widget.categories,
-      kind: _type.categoryKind!,
-      parentId: _parentId,
-      subId: _subId,
-      onParent: _busy
-          ? null
-          : (id) => setState(() {
-              _parentId = id;
-              _subId = null;
-              _error = null;
-            }),
-      onSub: _busy
-          ? null
-          : (id) => setState(() {
-              _subId = _subId == id ? null : id;
-              _error = null;
-            }),
-      onManage: _manageCategories,
-    ),
-    TransactionType.transfer => ListView(
-      padding: EdgeInsets.zero,
+  /// Area input bawah, sesuai kolom aktif.
+  Widget _inputArea(AppLocalizations l10n) {
+    final complete = _complete(l10n);
+    final nextButton = _NextButton(
+      isFinal: complete,
+      busy: _busy,
+      onPressed: _next,
+    );
+
+    Widget withNext(Widget child, {double bottomInset = 0}) => Stack(
+      clipBehavior: Clip.none,
       children: [
-        _BoxedSection(
+        Positioned.fill(child: child),
+        Positioned(right: 20, bottom: 20 + bottomInset, child: nextButton),
+      ],
+    );
+
+    Widget pad(
+      Key key,
+      CalcExpression value,
+      void Function(CalcExpression) assign,
+    ) => Align(
+      key: key,
+      alignment: Alignment.bottomCenter,
+      // Layar pendek: yang tergulir keluar baris operator di atas, tombol
+      // angka & ">" tetap terlihat.
+      child: SingleChildScrollView(
+        reverse: true,
+        child: SafeArea(
+          top: false,
+          child: AmountPad(
+            value: value,
+            onChanged: (expression) {
+              if (_busy) return;
+              setState(() {
+                assign(expression);
+                _error = null;
+              });
+            },
+            onSubmit: _next,
+            submitIsFinal: complete,
+            saving: _busy,
+          ),
+        ),
+      ),
+    );
+
+    return switch (_field) {
+      TransactionField.amount => pad(
+        const ValueKey('area.amount'),
+        _amount,
+        (value) => _amount = value,
+      ),
+      TransactionField.fee => pad(
+        const ValueKey('area.fee'),
+        _fee,
+        (value) => _fee = value,
+      ),
+      TransactionField.category => withNext(
+        _CategoryPanes(
+          all: widget.categories,
+          kind: _type.categoryKind ?? CategoryKind.expense,
+          parentId: _parentId,
+          subId: _subId,
+          onParent: _busy ? null : _selectParent,
+          onSub: _busy ? null : _selectSub,
+          onManage: _manageCategories,
+        ),
+      ),
+      TransactionField.wallet => withNext(
+        _WalletGrid(
+          key: const ValueKey('area.from'),
+          label: _isTransfer
+              ? l10n.transactionFromLabel
+              : l10n.transactionWalletLabel,
+          keyPrefix: 'from',
+          wallets: _wallets,
+          selectedId: _walletId,
+          onSelected: _busy ? null : _selectWallet,
+        ),
+      ),
+      TransactionField.toWallet => withNext(
+        _WalletGrid(
+          key: const ValueKey('area.to'),
           label: l10n.transactionToLabel,
-          child: _WalletStrip(
-            keyPrefix: 'to',
-            wallets: _wallets,
-            selectedId: _toWalletId,
-            disabledId: _walletId,
-            onSelected: _busy
-                ? null
-                : (id) => setState(() {
-                    _toWalletId = id;
-                    _error = null;
-                  }),
-          ),
+          keyPrefix: 'to',
+          wallets: _wallets,
+          selectedId: _toWalletId,
+          disabledId: _walletId,
+          onSelected: _busy ? null : _selectToWallet,
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: TextField(
-            key: TransactionFormKeys.fee,
-            controller: _fee,
-            enabled: !_busy,
-            keyboardType: TextInputType.number,
-            inputFormatters: const [RupiahInputFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.transactionFeeLabel,
-              prefixText: 'Rp ',
-              isDense: true,
-            ),
-          ),
-        ),
-      ],
-    ),
-    TransactionType.adjustment => ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      children: [
-        SwitchListTile(
-          key: TransactionFormKeys.affectsBalance,
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.transactionAffectsBalanceLabel),
-          subtitle: Text(l10n.transactionAffectsBalanceHelper),
-          value: _affectsBalance,
-          onChanged: _busy
-              ? null
-              : (value) => setState(() => _affectsBalance = value),
-        ),
-      ],
-    ),
-  };
+      ),
+      TransactionField.note => withNext(
+        const SizedBox.expand(),
+        bottomInset: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+    };
+  }
 }
 
 /// Key untuk test.
@@ -443,16 +703,18 @@ abstract final class TransactionFormKeys {
   static Key subKey(String id) => Key('txForm.sub.$id');
   static const manageCategories = Key('txForm.manageCategories');
   static const manageSubs = Key('txForm.manageSubs');
+  static const amountField = Key('txForm.field.amount');
+  static const categoryField = Key('txForm.field.category');
+  static const tagField = Key('txForm.field.tag');
+  static const walletField = Key('txForm.field.wallet');
+  static const toWalletField = Key('txForm.field.toWallet');
+  static const feeField = Key('txForm.field.fee');
   static const amount = Key('txForm.amount');
   static const expression = Key('txForm.expression');
-  static const adjustmentInfo = Key('txForm.adjustmentInfo');
   static const fee = Key('txForm.fee');
   static const note = Key('txForm.note');
-  static const affectsBalance = Key('txForm.affectsBalance');
   static const date = Key('txForm.date');
-  static const today = Key('txForm.date.today');
-  static const yesterday = Key('txForm.date.yesterday');
-  static const pickDate = Key('txForm.date.pick');
+  static const next = Key('txForm.next');
   static const error = Key('txForm.error');
 }
 
@@ -465,88 +727,262 @@ String transactionTypeLabel(TransactionType type, AppLocalizations l10n) =>
       TransactionType.adjustment => l10n.transactionTypeAdjustment,
     };
 
-class _AmountHeader extends StatelessWidget {
-  const _AmountHeader({
+/// KELUAR | MASUK | TRANSFER (mockup Fillian).
+class _TypeSelector extends StatelessWidget {
+  const _TypeSelector({required this.selected, required this.onSelected});
+
+  final TransactionType selected;
+  final ValueChanged<TransactionType>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        border: Border.all(color: tokens.colors.line),
+        borderRadius: BorderRadius.circular(tokens.shape.radiusMd),
+      ),
+      child: Row(
+        children: [
+          for (final type in formTransactionTypes) ...[
+            if (type != formTransactionTypes.first) const SizedBox(width: 6),
+            Expanded(
+              child: _TypeButton(
+                type: type,
+                selected: type == selected,
+                onTap: onSelected == null ? null : () => onSelected!(type),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TypeButton extends StatelessWidget {
+  const _TypeButton({
     required this.type,
-    required this.expression,
-    required this.units,
-    required this.wallet,
-    required this.overview,
+    required this.selected,
+    required this.onTap,
   });
 
   final TransactionType type;
-  final CalcExpression expression;
-
-  /// Hasil hitungan; `null` = tidak bisa dihitung.
-  final int? units;
-  final Wallet? wallet;
-  final WalletOverview overview;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final isAdjustment = type == TransactionType.adjustment;
-    final wallet = this.wallet;
-    final value = units ?? 0;
-    final valid = units != null && value >= 0;
-    final kind = switch (type) {
-      TransactionType.expense => AmountKind.expense,
-      TransactionType.income => AmountKind.income,
-      TransactionType.transfer => AmountKind.transfer,
-      TransactionType.adjustment => AmountKind.neutral,
+    final tokens = context.tokens;
+    final color = switch (type) {
+      TransactionType.income => tokens.colors.income,
+      TransactionType.expense => tokens.colors.expense,
+      _ => tokens.colors.textPrimary,
     };
-    final minor = isAdjustment && wallet != null
-        ? openingBalanceFromInput(wallet.kind, value * idrMinorPerUnit).minor
-        : value * idrMinorPerUnit;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (isAdjustment)
-            Text(
-              wallet?.kind == WalletKind.credit
-                  ? l10n.transactionActualBillLabel
-                  : l10n.transactionActualBalanceLabel,
-              style: textTheme.bodySmall,
-            ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: AmountText(
-              minor,
-              key: TransactionFormKeys.amount,
-              kind: value == 0 || !valid ? AmountKind.neutral : kind,
-              colored: value != 0 && valid,
-              style: textTheme.displaySmall,
-            ),
+    final label = switch (type) {
+      TransactionType.expense => l10n.transactionTypeShortExpense,
+      TransactionType.income => l10n.transactionTypeShortIncome,
+      _ => transactionTypeLabel(type, l10n),
+    };
+    final radius = BorderRadius.circular(tokens.shape.radiusSm);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: transactionTypeLabel(type, l10n),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: selected
+            ? color.withValues(alpha: markerTintOpacity)
+            : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? color : tokens.colors.line,
+            width: selected ? 1.5 : 1,
           ),
-          if (expression.hasOperators)
-            Text(
-              expression.display(),
-              key: TransactionFormKeys.expression,
-              style: textTheme.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          if (isAdjustment && wallet != null && valid)
-            Text(
-              l10n.transactionAdjustmentInfo(
-                formatRupiah(overview.balanceOf(wallet).minor),
-                formatRupiah(
-                  adjustmentDifference(
-                    actual: Money(minor),
-                    current: overview.balanceOf(wallet),
-                  ).minor,
-                  withPlus: true,
+        ),
+        child: InkWell(
+          key: TransactionFormKeys.typeKey(type),
+          borderRadius: radius,
+          onTap: onTap,
+          child: SizedBox(
+            height: 40,
+            child: Center(
+              child: Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: selected ? color : tokens.colors.textSecondary,
+                  fontWeight: selected ? FontWeight.w700 : null,
                 ),
               ),
-              key: TransactionFormKeys.adjustmentInfo,
-              style: textTheme.bodySmall,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Senin, 15 Des 2026" + tombol kalender.
+class _DateRow extends StatelessWidget {
+  const _DateRow({required this.date, required this.onPick});
+
+  final CalendarDate date;
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onPick,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  l10n.transactionDateFull(
+                    DateTime(date.year, date.month, date.day),
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+          ),
+          IconButton.outlined(
+            key: TransactionFormKeys.date,
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.transactionDatePick,
+            onPressed: onPick,
+            icon: const TokenIcon(AppIcon.calendar, size: 20),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kolom isian yang diketuk (bukan diketik): garis + label di garis, garis
+/// aksen saat aktif. Isinya diatur area input di bawah.
+class _FieldBox extends StatelessWidget {
+  const _FieldBox({
+    required this.label,
+    required this.active,
+    required this.empty,
+    required this.onTap,
+    required this.child,
+    this.hint,
+    this.enabled = true,
+    super.key,
+  });
+
+  final String label;
+  final String? hint;
+  final bool active;
+  final bool empty;
+  final bool enabled;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: active,
+    enabled: enabled,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: InputDecorator(
+        isFocused: active,
+        isEmpty: empty,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          enabled: enabled,
+          isDense: true,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          border: const OutlineInputBorder(),
+        ),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// Penanda kecil + nama dalam satu baris.
+class _MarkerLabel extends StatelessWidget {
+  const _MarkerLabel({required this.marker, required this.label});
+
+  final Widget marker;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      marker,
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+    ],
+  );
+}
+
+/// Tombol ">" melayang di area input; ✓ = Simpan.
+class _NextButton extends StatelessWidget {
+  const _NextButton({
+    required this.isFinal,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  final bool isFinal;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = context.tokens;
+    return Semantics(
+      button: true,
+      label: isFinal ? l10n.save : l10n.transactionNext,
+      onTap: busy ? null : onPressed,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 64,
+        child: FilledButton(
+          key: TransactionFormKeys.next,
+          onPressed: busy ? null : onPressed,
+          style: FilledButton.styleFrom(
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(tokens.shape.radiusMd),
+            ),
+          ),
+          child: busy
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : TokenIcon(
+                  isFinal ? AppIcon.check : AppIcon.chevronRight,
+                  size: 28,
+                  color: tokens.colors.textOnAccent,
+                ),
+        ),
       ),
     );
   }
@@ -559,8 +995,7 @@ class _BoxedSection extends StatelessWidget {
     required this.child,
     this.onEdit,
     this.editKey,
-    this.expand = false,
-    this.margin = const EdgeInsets.fromLTRB(12, 6, 12, 0),
+    this.margin = const EdgeInsets.all(12),
   });
 
   final String label;
@@ -569,114 +1004,102 @@ class _BoxedSection extends StatelessWidget {
   final Key? editKey;
   final EdgeInsets margin;
 
-  /// Isi mengisi tinggi yang tersedia (panel kategori).
-  final bool expand;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
-      child: SizedBox(
-        height: 40,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (onEdit != null)
-              IconButton(
-                key: editKey,
-                visualDensity: VisualDensity.compact,
-                tooltip: context.l10n.transactionManageCategories,
-                onPressed: onEdit,
-                icon: const TokenIcon(AppIcon.edit, size: 18),
-              ),
-          ],
-        ),
-      ),
-    );
     return Container(
       margin: margin,
       decoration: BoxDecoration(
+        color: tokens.colors.surface,
         border: Border.all(color: tokens.colors.line),
         borderRadius: BorderRadius.circular(tokens.shape.radiusMd),
       ),
       child: Column(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          header,
-          if (expand) Expanded(child: child) else child,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
+            child: SizedBox(
+              height: 40,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (onEdit != null)
+                    IconButton(
+                      key: editKey,
+                      visualDensity: VisualDensity.compact,
+                      tooltip: context.l10n.transactionManageCategories,
+                      onPressed: onEdit,
+                      icon: const TokenIcon(AppIcon.edit, size: 18),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(child: child),
         ],
       ),
     );
   }
 }
 
-/// Baris kantong: 5 terlihat, geser ke samping, tanpa scroll bar (keputusan
-/// Fillian 27 Des).
-class _WalletStrip extends StatelessWidget {
-  const _WalletStrip({
+/// Grid kantong 4 kolom, bergulir ke bawah tanpa scroll bar (mockup Fillian).
+class _WalletGrid extends StatelessWidget {
+  const _WalletGrid({
+    required this.label,
     required this.keyPrefix,
     required this.wallets,
     required this.selectedId,
     required this.onSelected,
     this.disabledId,
+    super.key,
   });
 
+  final String label;
   final String keyPrefix;
   final List<Wallet> wallets;
   final String? selectedId;
 
-  /// Kantong asal di baris "Ke kantong" (tidak bisa transfer ke diri sendiri).
+  /// Kantong asal di grid "Ke kantong" (tidak bisa transfer ke diri sendiri).
   final String? disabledId;
   final ValueChanged<String>? onSelected;
 
-  static const double _height = 76;
-  static const int _visible = 5;
-  static const double _gap = 6;
-  static const double _padding = 8;
-
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final width =
-          (constraints.maxWidth - _padding * 2 - _gap * (_visible - 1)) /
-          _visible;
-      return SizedBox(
-        height: _height,
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(_padding, 0, _padding, 8),
-            itemCount: wallets.length,
-            separatorBuilder: (_, _) => const SizedBox(width: _gap),
-            itemBuilder: (context, index) {
-              final wallet = wallets[index];
-              final disabled = wallet.id == disabledId;
-              return SizedBox(
-                width: width,
-                child: _WalletTile(
-                  key: TransactionFormKeys.walletKey(keyPrefix, wallet.id),
-                  wallet: wallet,
-                  selected: wallet.id == selectedId,
-                  enabled: !disabled,
-                  onTap: onSelected == null || disabled
-                      ? null
-                      : () => onSelected!(wallet.id),
-                ),
-              );
-            },
-          ),
+  Widget build(BuildContext context) => _BoxedSection(
+    label: label,
+    child: ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: GridView.builder(
+        // Ruang bawah agar baris terakhir bisa digulir di atas tombol ">".
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 88),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 0.9,
         ),
-      );
-    },
+        itemCount: wallets.length,
+        itemBuilder: (context, index) {
+          final wallet = wallets[index];
+          final disabled = wallet.id == disabledId;
+          return _WalletTile(
+            key: TransactionFormKeys.walletKey(keyPrefix, wallet.id),
+            wallet: wallet,
+            selected: wallet.id == selectedId,
+            enabled: !disabled,
+            onTap: onSelected == null || disabled
+                ? null
+                : () => onSelected!(wallet.id),
+          );
+        },
+      ),
+    ),
   );
 }
 
@@ -708,7 +1131,7 @@ class _WalletTile extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.38,
         child: Material(
-          color: selected ? tokens.colors.surfaceAlt : Colors.transparent,
+          color: selected ? tokens.colors.accentSoft : tokens.colors.surfaceAlt,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
@@ -720,17 +1143,17 @@ class _WalletTile extends StatelessWidget {
             borderRadius: radius,
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: const EdgeInsets.all(4),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   MarkerView(
                     marker: wallet.marker,
                     fallback: walletKindIcon(wallet.kind),
-                    size: 30,
+                    size: 32,
                     color: markerColorFromToken(wallet.colorToken),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     wallet.name,
                     maxLines: 1,
@@ -764,7 +1187,9 @@ class _CategoryPanes extends StatelessWidget {
   final CategoryKind kind;
   final String? parentId;
   final String? subId;
-  final ValueChanged<String>? onParent;
+
+  /// Induk diketuk; argumen kedua = punya sub-kategori.
+  final void Function(Category parent, bool hasChildren)? onParent;
   final ValueChanged<String>? onSub;
   final VoidCallback onManage;
 
@@ -795,7 +1220,10 @@ class _CategoryPanes extends StatelessWidget {
                   selected: branch.category.id == parentId,
                   onTap: onParent == null
                       ? null
-                      : () => onParent!(branch.category.id),
+                      : () => onParent!(
+                          branch.category,
+                          branch.children.isNotEmpty,
+                        ),
                 ),
             ],
           );
@@ -811,7 +1239,8 @@ class _CategoryPanes extends StatelessWidget {
             ),
           )
         : ListView(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            // Ruang bawah agar sub terakhir tidak tertutup tombol ">".
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 88),
             children: [
               for (final child in children)
                 _CategoryRow(
@@ -832,8 +1261,7 @@ class _CategoryPanes extends StatelessWidget {
             label: l10n.transactionCategoryLabel,
             onEdit: onManage,
             editKey: TransactionFormKeys.manageCategories,
-            expand: true,
-            margin: const EdgeInsets.fromLTRB(12, 6, 3, 0),
+            margin: const EdgeInsets.fromLTRB(12, 12, 4, 12),
             child: parents,
           ),
         ),
@@ -842,8 +1270,7 @@ class _CategoryPanes extends StatelessWidget {
             label: l10n.transactionSubCategoryLabel,
             onEdit: onManage,
             editKey: TransactionFormKeys.manageSubs,
-            expand: true,
-            margin: const EdgeInsets.fromLTRB(3, 6, 12, 0),
+            margin: const EdgeInsets.fromLTRB(4, 12, 12, 12),
             child: subs,
           ),
         ),
@@ -880,7 +1307,7 @@ class _CategoryRow extends StatelessWidget {
         onTap: onTap,
         excludeSemantics: true,
         child: Material(
-          color: selected ? tokens.colors.surfaceAlt : Colors.transparent,
+          color: selected ? tokens.colors.accentSoft : tokens.colors.surfaceAlt,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
@@ -921,69 +1348,6 @@ class _CategoryRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Chip tanggal di samping Catatan: "Hari ini ▾" → Hari ini / Kemarin /
-/// Pilih tanggal.
-class _DateButton extends StatelessWidget {
-  const _DateButton({
-    required this.date,
-    required this.onChanged,
-    required this.onPick,
-  });
-
-  final CalendarDate date;
-  final ValueChanged<CalendarDate>? onChanged;
-  final VoidCallback? onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final today = CalendarDate.today();
-    final yesterday = today.addDays(-1);
-    final label = date == today
-        ? l10n.transactionDateToday
-        : date == yesterday
-        ? l10n.transactionDateYesterday
-        : MaterialLocalizations.of(context)
-              .formatShortDate(DateTime(date.year, date.month, date.day));
-    return PopupMenuButton<String>(
-      key: TransactionFormKeys.date,
-      enabled: onChanged != null,
-      tooltip: l10n.transactionDateLabel,
-      onSelected: (value) {
-        switch (value) {
-          case 'today':
-            onChanged?.call(today);
-          case 'yesterday':
-            onChanged?.call(yesterday);
-          default:
-            onPick?.call();
-        }
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          key: TransactionFormKeys.today,
-          value: 'today',
-          child: Text(l10n.transactionDateToday),
-        ),
-        PopupMenuItem(
-          key: TransactionFormKeys.yesterday,
-          value: 'yesterday',
-          child: Text(l10n.transactionDateYesterday),
-        ),
-        PopupMenuItem(
-          key: TransactionFormKeys.pickDate,
-          value: 'pick',
-          child: Text(l10n.transactionDatePick),
-        ),
-      ],
-      child: Chip(
-        avatar: const TokenIcon(AppIcon.calendar, size: 18),
-        label: Text('$label ▾'),
       ),
     );
   }

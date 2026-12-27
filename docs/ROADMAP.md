@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b (revisi form & kalkulator) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c (form: kolom atas + area input bawah) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -290,7 +290,7 @@ catatan**; tag **nanti** (catatan dulu); sesudah Simpan **tutup** + pesan "Tersi
 - Test: alur cepat pengeluaran, wajib isi, keypad, sub-kategori, pemasukan, transfer + biaya, penyesuaian (selisih, hanya catatan, kartu kredit), tanggal Kemarin, gagal simpan
 - ✅ Diuji Fillian di HP 27 Des.
 
-#### 2d-1b — Revisi tampilan (mockup Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-1b — Revisi tampilan (mockup Fillian 27 Des) ✅ 27 Des (`2077288`; tampilan diganti lagi di 2d-1c)
 - Halaman tidak bergulir: nominal → kotak **Kantong** (1 baris, 5 terlihat, geser ke samping tanpa scroll bar) →
   panel **Kategori | Sub Kategori** berdampingan (mengisi sisa ruang, bergulir sendiri, ✏️ = Lainnya › Kategori) →
   Catatan + chip tanggal "Hari ini ▾" (Hari ini / Kemarin / Pilih tanggal) → keypad
@@ -298,9 +298,26 @@ catatan**; tag **nanti** (catatan dulu); sesudah Simpan **tutup** + pesan "Tersi
 - Keypad baru: `1 2 3 ⌫ · 4 5 6 🧮 · 7 8 9 ＋ · 000 0 ＋` — ＋ tinggi = selesai/Simpan; `rb`/`jt` dibuang (sudah ada
   `000`); 🧮 membuka baris `+ − × ÷ =` (kali/bagi dulu, bagi dibulatkan ke rupiah, hitungan tampil di bawah nominal,
   hasil minus/terlalu besar ditolak)
+- Perbaikan: ✏️ membuka rute tingkat atas `/categories` (mendorong `/more/categories` dari halaman tingkat atas
+  membuat shell dibangun dua kali → kunci halaman ganda di go_router)
+
+#### 2d-1c — Kolom isian atas + area input bawah (mockup Fillian 27 Des, 3 layar) 🚧 menunggu analyze/test Fillian
+Masukan Fillian: 2d-1b terlalu sempit. Keputusan 27 Des: penyesuaian saldo **keluar dari form** → nanti di halaman
+per kantong (statistik per kantong + edit saldo, otomatis berkategori "Penyesuaian saldo"); Tag **tampil tapi
+nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; transfer **Dari | Ke berdampingan**.
+- Atas: KELUAR | MASUK | TRANSFER → tanggal "Senin, 15 Des 2026" + tombol kalender → Nominal → Kategori | Tag →
+  Kantong → Catatan (transfer: Nominal → Dari | Ke → Biaya admin → Catatan)
+- Bawah (abu-abu) mengikuti kolom aktif: keypad kalkulator **hanya** untuk Nominal / Biaya admin; panel
+  Kategori | Sub Kategori; grid kantong 4 kolom (gulir ke bawah, tanpa scroll bar); Catatan = keyboard HP
+- Tombol ">" (melayang; di keypad = tombol tinggi) seperti Tab: ke kolom berikutnya yang belum diisi; bila tidak
+  ada lagi di depan → kembali ke kolom pertama yang belum beres + pesannya; semua kolom wajib beres → **✓ Simpan**
+- Kategori tanpa sub / sub dipilih / kantong dipilih → langsung ke kolom berikutnya; induk bersub menunggu sub
+  (atau ">" untuk memakai induknya saja)
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜
+- Halaman per kantong: statistik kantong + **edit saldo** (transaksi penyesuaian, kategori otomatis "Penyesuaian
+  saldo", tetap dengan pilihan dihitung ke saldo / hanya catatan — D-46) — keputusan Fillian 27 Des
 - Daftar per tanggal + total harian (berhalaman), filter, cari, geser-hapus + Urungkan; ubah transaksi; nama kategori yang sudah dihapus tetap tampil
 - Beranda: saldo total + chip grup + transaksi terbaru
 - Unit test saldo (transfer antar-grup + biaya, hapus/urungkan, batas bulan)

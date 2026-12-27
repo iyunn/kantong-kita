@@ -216,7 +216,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Revisi form & daftar | 27 Des (uji HP): kartu Total bergaris tepi seperti kartu kantong; penanda + nama sejajar 1:5; Jenis & grup jadi dropdown |
 | Kelola grup | 27 Des: dibuka dari judul grup **dan** layar Kelola grup; urutan tahan & geser; hapus grup → kantong ke Tanpa grup; isian penanda + nama + warna |
 | Kategori | 27 Des: tab Pengeluaran / Pemasukan; sub-kategori menjorok di bawah induk; isian penanda + nama + "Sub dari" + warna; hapus selalu boleh (transaksi lama tetap memakai kategorinya) |
-| Catat transaksi | 27 Des: kategori grid di bawah nominal (induk → baris sub); kantong wajib dipilih (tanpa bawaan); tanggal Hari ini/Kemarin/Pilih; penyesuaian = saldo sebenarnya + pilihan dihitung / hanya catatan; tag nanti; sesudah Simpan tutup |
+| Catat transaksi | 27 Des (revisi 2d-1c): kolom isian di atas (Keluar/Masuk/Transfer, tanggal, Nominal, Kategori, Tag nonaktif, Kantong, Catatan) + area input di bawah yang mengikuti kolom aktif; tombol `>` seperti Tab, jadi ✓ Simpan bila semua beres; pilih kategori/kantong langsung pindah kolom; kantong wajib dipilih (tanpa bawaan); sesudah Simpan tutup. **Penyesuaian saldo pindah ke halaman per kantong** (statistik kantong + edit saldo berkategori otomatis "Penyesuaian saldo"; tetap pilihan dihitung / hanya catatan) |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

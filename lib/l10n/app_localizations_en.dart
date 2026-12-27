@@ -860,6 +860,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionNoteHint => 'Note…';
 
   @override
+  String get transactionTypeShortExpense => 'Out';
+
+  @override
+  String get transactionTypeShortIncome => 'In';
+
+  @override
+  String get transactionAmountLabel => 'Amount';
+
+  @override
+  String get transactionNoteLabel => 'Note';
+
+  @override
+  String get transactionTagLabel => 'Tag';
+
+  @override
+  String get transactionPickCategoryHint => 'Choose a category';
+
+  @override
+  String get transactionPickWalletHint => 'Choose a pocket';
+
+  @override
+  String get transactionNext => 'Next';
+
+  @override
+  String transactionDateFull(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'EEEE, d MMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
   String get transactionSubCategoryLabel => 'Subcategory';
 
   @override

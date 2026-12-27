@@ -310,6 +310,24 @@
   "keypadBackspace": "Delete digit",
   "transactionAmountInvalid": "Invalid result (negative or too large)",
   "transactionNoteHint": "Note…",
+  "transactionTypeShortExpense": "Out",
+  "transactionTypeShortIncome": "In",
+  "transactionAmountLabel": "Amount",
+  "transactionNoteLabel": "Note",
+  "transactionTagLabel": "Tag",
+  "transactionPickCategoryHint": "Choose a category",
+  "transactionPickWalletHint": "Choose a pocket",
+  "transactionNext": "Next",
+  "transactionDateFull": "{date}",
+  "@transactionDateFull": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE, d MMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
   "transactionSubCategoryLabel": "Subcategory",
   "transactionPickCategoryFirst": "Pick a category on the left",
   "transactionNoSubCategories": "No subcategories",

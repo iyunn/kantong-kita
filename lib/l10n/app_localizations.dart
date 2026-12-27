@@ -1685,6 +1685,60 @@ abstract class AppLocalizations {
   /// **'Catatan…'**
   String get transactionNoteHint;
 
+  /// Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER).
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get transactionTypeShortExpense;
+
+  /// No description provided for @transactionTypeShortIncome.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get transactionTypeShortIncome;
+
+  /// No description provided for @transactionAmountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal'**
+  String get transactionAmountLabel;
+
+  /// No description provided for @transactionNoteLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get transactionNoteLabel;
+
+  /// Kolom tag di form transaksi; masih nonaktif (Segera hadir).
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get transactionTagLabel;
+
+  /// No description provided for @transactionPickCategoryHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori'**
+  String get transactionPickCategoryHint;
+
+  /// No description provided for @transactionPickWalletHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kantong'**
+  String get transactionPickWalletHint;
+
+  /// Tombol > di form transaksi: pindah ke kolom berikutnya (seperti Tab).
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get transactionNext;
+
+  /// Tanggal transaksi di form, mis. Senin, 15 Des 2026.
+  ///
+  /// In id, this message translates to:
+  /// **'{date}'**
+  String transactionDateFull(DateTime date);
+
   /// Judul panel sub-kategori di form transaksi.
   ///
   /// In id, this message translates to:

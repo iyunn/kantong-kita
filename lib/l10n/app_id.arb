@@ -835,6 +835,34 @@
     "description": "Error nominal: hasil kalkulator minus/terlalu besar/bagi nol."
   },
   "transactionNoteHint": "Catatan…",
+  "transactionTypeShortExpense": "Keluar",
+  "@transactionTypeShortExpense": {
+    "description": "Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER)."
+  },
+  "transactionTypeShortIncome": "Masuk",
+  "transactionAmountLabel": "Nominal",
+  "transactionNoteLabel": "Catatan",
+  "transactionTagLabel": "Tag",
+  "@transactionTagLabel": {
+    "description": "Kolom tag di form transaksi; masih nonaktif (Segera hadir)."
+  },
+  "transactionPickCategoryHint": "Pilih kategori",
+  "transactionPickWalletHint": "Pilih kantong",
+  "transactionNext": "Berikutnya",
+  "@transactionNext": {
+    "description": "Tombol > di form transaksi: pindah ke kolom berikutnya (seperti Tab)."
+  },
+  "transactionDateFull": "{date}",
+  "@transactionDateFull": {
+    "description": "Tanggal transaksi di form, mis. Senin, 15 Des 2026.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE, d MMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
   "@transactionNoteHint": {
     "description": "Petunjuk kolom catatan (opsional)."
   },

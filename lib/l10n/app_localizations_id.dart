@@ -858,6 +858,41 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionNoteHint => 'Catatan…';
 
   @override
+  String get transactionTypeShortExpense => 'Keluar';
+
+  @override
+  String get transactionTypeShortIncome => 'Masuk';
+
+  @override
+  String get transactionAmountLabel => 'Nominal';
+
+  @override
+  String get transactionNoteLabel => 'Catatan';
+
+  @override
+  String get transactionTagLabel => 'Tag';
+
+  @override
+  String get transactionPickCategoryHint => 'Pilih kategori';
+
+  @override
+  String get transactionPickWalletHint => 'Pilih kantong';
+
+  @override
+  String get transactionNext => 'Berikutnya';
+
+  @override
+  String transactionDateFull(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'EEEE, d MMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
   String get transactionSubCategoryLabel => 'Sub Kategori';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:kantong_kita/app/app.dart';
 import 'package:kantong_kita/app/home_placeholder_screen.dart';
 import 'package:kantong_kita/app/l10n/app_language.dart';
@@ -10,6 +11,7 @@ import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
+import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
@@ -1332,30 +1334,81 @@ void main() {
       }
     }
 
-    Future<void> save(WidgetTester tester) =>
-        tapAndSettle(tester, find.byKey(AmountPad.saveKey));
+    /// Tombol besar keypad atau ">" melayang — yang sedang tampil.
+    Finder nextButton() {
+      final pad = find.byKey(AmountPad.submitKey);
+      return pad.evaluate().isNotEmpty
+          ? pad
+          : find.byKey(TransactionFormKeys.next);
+    }
+
+    Future<void> next(WidgetTester tester) =>
+        tapAndSettle(tester, nextButton());
+
+    /// Tombol berikutnya sedang berupa ✓ Simpan.
+    bool isFinal() => find
+        .descendant(
+          of: nextButton(),
+          matching: find.byWidgetPredicate(
+            (w) => w is TokenIcon && w.icon == AppIcon.check,
+          ),
+        )
+        .evaluate()
+        .isNotEmpty;
 
     Finder from(String id) =>
         find.byKey(TransactionFormKeys.walletKey('from', id));
+    Finder to(String id) => find.byKey(TransactionFormKeys.walletKey('to', id));
+    Finder category(String id) =>
+        find.byKey(TransactionFormKeys.categoryKey(id));
 
-    testWidgets('pengeluaran: nominal → kantong → kategori → Simpan', (
+    /// Nominal → kategori → kantong; berakhir di Catatan dengan tombol ✓.
+    Future<void> fillExpense(
+      WidgetTester tester, {
+      List<String> amount = const ['9'],
+    }) async {
+      await type(tester, amount);
+      await next(tester);
+      await tapAndSettle(tester, category('food'));
+      await tapAndSettle(tester, from('w1'));
+    }
+
+    testWidgets('pengeluaran: Nominal > kategori > kantong > ✓ Simpan', (
       tester,
     ) async {
       await openForm(tester);
+      expect(find.text('KELUAR'), findsOneWidget);
+      expect(find.text('MASUK'), findsOneWidget);
+      expect(find.text('TRANSFER'), findsOneWidget);
+      expect(find.byType(AmountPad), findsOneWidget);
       await type(tester, ['2', '5', '000']);
       expect(find.text('\u2212Rp25.000'), findsOneWidget);
+      expect(isFinal(), isFalse);
+
+      await next(tester);
+      // Keypad hanya untuk Nominal.
+      expect(find.byType(AmountPad), findsNothing);
+      // Kategori tanpa sub → langsung ke Kantong.
+      await tapAndSettle(tester, category('food'));
+      expect(from('w2'), findsOneWidget);
+      // Kantong dipilih → langsung ke Catatan; semua wajib beres → ✓.
       await tapAndSettle(tester, from('w2'));
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.categoryKey('food')),
+      expect(from('w2'), findsNothing);
+      expect(find.text('Makan & Minum'), findsOneWidget);
+      expect(find.text('Dompet'), findsOneWidget);
+      expect(isFinal(), isTrue);
+      await tester.enterText(
+        find.byKey(TransactionFormKeys.note),
+        'Nasi padang',
       );
-      await save(tester);
+      await next(tester);
 
       final input = transactions.created.single;
       expect(input.type, TransactionType.expense);
       expect(input.amount, Money.units(25000));
       expect(input.walletId, 'w2');
       expect(input.categoryId, 'food');
+      expect(input.note, 'Nasi padang');
       expect(input.occurredOn, CalendarDate.today());
       expect(input.affectsBalance, isTrue);
       expect(find.byType(TransactionFormScreen), findsNothing);
@@ -1363,22 +1416,27 @@ void main() {
       expect(wallets.movements['w2'], Money.units(-25000));
     });
 
-    testWidgets(
-      'nominal, kantong & kategori wajib (kantong tidak terpilih otomatis)',
-      (tester) async {
-        await openForm(tester);
+    testWidgets('> melompat ke kolom yang belum diisi; pesan bila habis', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await next(tester); // Nominal kosong → Kategori
+      expect(find.byKey(TransactionFormKeys.manageCategories), findsOneWidget);
+      await next(tester); // → Kantong
+      expect(from('w1'), findsOneWidget);
+      await next(tester); // tidak ada lagi di depan → kembali ke Nominal
+      expect(find.byType(AmountPad), findsOneWidget);
+      expect(find.text('Isi nominal dulu'), findsOneWidget);
 
-        await save(tester);
-        expect(find.text('Isi nominal dulu'), findsOneWidget);
-        await type(tester, ['5']);
-        await save(tester);
-        expect(find.text('Pilih kantong dulu'), findsOneWidget);
-        await tapAndSettle(tester, from('w1'));
-        await save(tester);
-        expect(find.text('Pilih kategori dulu'), findsOneWidget);
-        expect(transactions.created, isEmpty);
-      },
-    );
+      await type(tester, ['5']);
+      expect(find.text('Isi nominal dulu'), findsNothing);
+      await next(tester); // → Kategori
+      await next(tester); // → Kantong
+      await next(tester); // → kembali ke Kategori
+      expect(find.text('Pilih kategori dulu'), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.manageCategories), findsOneWidget);
+      expect(transactions.created, isEmpty);
+    });
 
     testWidgets('kalkulator: + − × ÷ =, hapus, tahan = kosongkan', (
       tester,
@@ -1401,8 +1459,12 @@ void main() {
       expect(find.text('Rp0'), findsOneWidget);
     });
 
-    testWidgets('✏️ di panel kategori membuka layar Kategori', (tester) async {
+    testWidgets('ketuk kolom → area input berganti; ✏️ membuka Kategori', (
+      tester,
+    ) async {
       await openForm(tester);
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.categoryField));
+      expect(find.byType(AmountPad), findsNothing);
       expect(find.text('Pilih kategori di sebelah kiri'), findsOneWidget);
       await tapAndSettle(
         tester,
@@ -1412,40 +1474,41 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(TransactionFormScreen), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.manageCategories), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.walletField));
+      expect(from('w1'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.amountField));
+      expect(find.byType(AmountPad), findsOneWidget);
     });
 
     testWidgets('hasil hitungan minus tidak bisa disimpan', (tester) async {
       await openForm(tester);
-      await type(tester, ['5', 'calc', '-', '8']);
-      await tapAndSettle(tester, from('w1'));
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.categoryKey('food')),
-      );
-      await save(tester);
+      await fillExpense(tester, amount: ['5', 'calc', '-', '8']);
+      expect(isFinal(), isFalse);
+      await next(tester);
       expect(
         find.text('Hasil hitungan tidak valid (minus atau terlalu besar)'),
         findsOneWidget,
       );
+      expect(find.byType(AmountPad), findsOneWidget);
       expect(transactions.created, isEmpty);
     });
 
-    testWidgets('induk punya sub → panel Sub Kategori terisi; pilih Bensin', (
-      tester,
-    ) async {
+    testWidgets('induk punya sub → tunggu sub; pilih Bensin', (tester) async {
       await openForm(tester);
       await type(tester, ['1', '0', '0', '000']);
-      await tapAndSettle(tester, from('w1'));
+      await next(tester);
       expect(find.byKey(TransactionFormKeys.subKey('fuel')), findsNothing);
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.categoryKey('car')),
-      );
+      await tapAndSettle(tester, category('car'));
+      // Belum pindah: panel Sub Kategori terisi.
       await tapAndSettle(
         tester,
         find.byKey(TransactionFormKeys.subKey('fuel')),
       );
-      await save(tester);
+      await tapAndSettle(tester, from('w1'));
+      expect(find.text('Mobil › Bensin'), findsOneWidget);
+      await next(tester);
       expect(transactions.created.single.categoryId, 'fuel');
     });
 
@@ -1455,21 +1518,19 @@ void main() {
         tester,
         find.byKey(TransactionFormKeys.typeKey(TransactionType.income)),
       );
-      expect(find.text('Makan & Minum'), findsNothing);
       await type(tester, ['5', '000', '000']);
+      await next(tester);
+      expect(find.text('Makan & Minum'), findsNothing);
+      await tapAndSettle(tester, category('salary'));
       await tapAndSettle(tester, from('w1'));
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.categoryKey('salary')),
-      );
-      await save(tester);
+      await next(tester);
       final input = transactions.created.single;
       expect(input.type, TransactionType.income);
       expect(input.categoryId, 'salary');
       expect(wallets.movements['w1'], Money.units(5000000));
     });
 
-    testWidgets('transfer + biaya admin: tujuan wajib & berbeda', (
+    testWidgets('transfer: dari | ke, tujuan harus beda, biaya admin', (
       tester,
     ) async {
       await openForm(tester);
@@ -1477,24 +1538,22 @@ void main() {
         tester,
         find.byKey(TransactionFormKeys.typeKey(TransactionType.transfer)),
       );
+      expect(find.byKey(TransactionFormKeys.tagField), findsNothing);
+      expect(find.byKey(TransactionFormKeys.feeField), findsOneWidget);
       await type(tester, ['5', '0', '0', '000']);
+      await next(tester);
       await tapAndSettle(tester, from('w1'));
-      await save(tester);
-      expect(find.text('Pilih kantong tujuan'), findsOneWidget);
-
-      // Kantong asal tidak bisa jadi tujuan.
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.walletKey('to', 'w1')),
-      );
-      await save(tester);
-      expect(find.text('Pilih kantong tujuan'), findsOneWidget);
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.walletKey('to', 'w2')),
-      );
-      await tester.enterText(find.byKey(TransactionFormKeys.fee), '2500');
-      await save(tester);
+      // Langsung ke "Ke kantong"; kantong asal tidak bisa dipilih.
+      await tapAndSettle(tester, to('w1'));
+      expect(to('w2'), findsOneWidget);
+      expect(isFinal(), isFalse);
+      await tapAndSettle(tester, to('w2'));
+      // → Biaya admin (keypad lagi).
+      expect(find.byType(AmountPad), findsOneWidget);
+      await type(tester, ['2', '5', '0', '0']);
+      expect(find.text('Rp2.500'), findsOneWidget);
+      expect(isFinal(), isTrue);
+      await next(tester);
 
       final input = transactions.created.single;
       expect(input.type, TransactionType.transfer);
@@ -1506,90 +1565,57 @@ void main() {
       expect(wallets.movements['w2'], Money.units(500000));
     });
 
-    testWidgets('penyesuaian: isi saldo sebenarnya → selisih; hanya catatan', (
+    testWidgets('penyesuaian tidak ada di form; Tag masih nonaktif', (
       tester,
     ) async {
       await openForm(tester);
-      await tapAndSettle(
-        tester,
+      expect(
         find.byKey(TransactionFormKeys.typeKey(TransactionType.adjustment)),
+        findsNothing,
       );
-      expect(find.text('Saldo sebenarnya'), findsOneWidget);
-      await tapAndSettle(tester, from('w2'));
-      await type(tester, ['2', '0', '0', '000']);
-      await save(tester);
-      expect(
-        find.text('Saldo sudah sama, tidak ada yang perlu disesuaikan'),
-        findsOneWidget,
-      );
-
-      await tester.longPress(find.byKey(AmountPad.backspaceKey));
-      await type(tester, ['2', '5', '0', '000']);
-      expect(
-        find.text('Saldo di app Rp200.000 · selisih +Rp50.000'),
-        findsOneWidget,
-      );
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.affectsBalance),
-      );
-      await save(tester);
-
-      final input = transactions.created.single;
-      expect(input.type, TransactionType.adjustment);
-      expect(input.amount, Money.units(50000));
-      expect(input.affectsBalance, isFalse);
-      expect(wallets.movements['w2'], isNull);
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.tagField));
+      expect(find.text('Segera hadir'), findsOneWidget);
+      expect(find.byType(AmountPad), findsOneWidget);
     });
 
-    testWidgets('penyesuaian kartu kredit: tagihan sebenarnya disimpan minus', (
-      tester,
-    ) async {
+    testWidgets('tanggal dipilih dari kalender', (tester) async {
       await openForm(tester);
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.typeKey(TransactionType.adjustment)),
+      final today = CalendarDate.today();
+      String full(CalendarDate d) => DateFormat(
+        'EEEE, d MMM y',
+        'id',
+      ).format(DateTime(d.year, d.month, d.day));
+      expect(find.text(full(today)), findsOneWidget);
+
+      final target = CalendarDate(
+        today.year,
+        today.month,
+        today.day == 1 ? 2 : 1,
       );
-      await tapAndSettle(tester, from('w3'));
-      expect(find.text('Tagihan sebenarnya'), findsOneWidget);
-      await type(tester, ['3', '5', '0', '000']);
-      await save(tester);
-
-      final input = transactions.created.single;
-      expect(input.amount, Money.units(-50000));
-      expect(input.affectsBalance, isTrue);
-      expect(wallets.movements['w3'], Money.units(-50000));
-    });
-
-    testWidgets('tanggal Kemarin', (tester) async {
-      await openForm(tester);
-      expect(find.text('Hari ini ▾'), findsOneWidget);
       await tapAndSettle(tester, find.byKey(TransactionFormKeys.date));
-      await tapAndSettle(tester, find.byKey(TransactionFormKeys.yesterday));
-      expect(find.text('Kemarin ▾'), findsOneWidget);
-      await type(tester, ['9']);
-      await tapAndSettle(tester, from('w1'));
+      final dialog = find.byType(DatePickerDialog);
       await tapAndSettle(
         tester,
-        find.byKey(TransactionFormKeys.categoryKey('food')),
+        find.descendant(of: dialog, matching: find.text('${target.day}')),
       );
-      await save(tester);
+      await tapAndSettle(
+        tester,
+        find.descendant(of: dialog, matching: find.byType(TextButton)).last,
+      );
+      expect(find.text(full(target)), findsOneWidget);
+
+      await fillExpense(tester);
+      await next(tester);
       final input = transactions.created.single;
-      final yesterday = CalendarDate.today().addDays(-1);
-      expect(input.occurredOn, yesterday);
+      expect(input.occurredOn, target);
       expect(input.occurredAt.toLocal().hour, 12);
     });
 
     testWidgets('gagal menyimpan → pesan, form tetap terbuka', (tester) async {
       transactions.failWith = RepositoryFailure.network;
       await openForm(tester);
-      await type(tester, ['9']);
-      await tapAndSettle(tester, from('w1'));
-      await tapAndSettle(
-        tester,
-        find.byKey(TransactionFormKeys.categoryKey('food')),
-      );
-      await save(tester);
+      await fillExpense(tester);
+      await next(tester);
       expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
       expect(find.byType(TransactionFormScreen), findsOneWidget);
     });

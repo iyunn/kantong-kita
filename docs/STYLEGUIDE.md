@@ -212,7 +212,8 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 |---|---|
 | `AppButton` ✅ 2a-5 | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional; `loading` |
 | `AmountText` ✅ 2a-5 | Format rupiah + tanda + versi ringkas; `colored` hanya untuk ringkasan; `.highlight` 40sp; label aksesibilitas berbunyi nominal penuh ("Pengeluaran Rp25.000") |
-| `AmountPad` | Mockup Fillian 27 Des: `1 2 3 ⌫` · `4 5 6 🧮` · `7 8 9 ＋` · `[000] 0 ＋` — ＋ (aksen, tinggi 2 baris) = selesai/Simpan; 🧮 membuka baris `+ − × ÷ =`; tahan ⌫ = kosongkan; tombol 52dp |
+| `AmountPad` | Mockup Fillian 27 Des: `1 2 3 ⌫` · `4 5 6 🧮` · `7 8 9 >` · `[000] 0 >` — tombol tinggi (aksen) = kolom berikutnya `>` / ✓ Simpan bila semua beres; 🧮 membuka baris `+ − × ÷ =`; tahan ⌫ = kosongkan; tombol 48dp, warna `surface` di atas area input `surfaceAlt` |
+| Form isian + area input | Form catat transaksi (2d-1c): kolom bergaris dengan label di garis (aktif = garis aksen) di atas; area input abu-abu di bawah berganti mengikuti kolom aktif; tombol `>` melayang 64dp di kanan bawah |
 | `TxTile` | Ikon kategori (latar *soft*), judul (catatan/kategori), dompet · jam, nominal |
 | `WalletChip` / `GroupChip` | Pemilih dompet & grup, warna dari token grup |
 | `BudgetRing` / `BudgetBar` | Sisa anggaran; ≥ 80% `warning`, ≥ 100% `danger` + "Lewat Rp50rb" |
