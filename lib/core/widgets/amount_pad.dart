@@ -17,6 +17,9 @@ import 'package:material_ui/material_ui.dart';
 /// 🧮 membuka baris operator `+ − × ÷ =` di atas keypad. Tahan ⌫ =
 /// kosongkan. Nilai dikelola pemanggil lewat [value] & [onChanged]. Tombol
 /// besar memanggil [onSubmit]; ikonnya ✓ bila [submitIsFinal].
+///
+/// Bila tingginya dibatasi (mis. di dalam `Expanded`), tombol **membesar
+/// mengisi ruang** (2d-1d) antara [minKeyHeight] dan [maxKeyHeight].
 class AmountPad extends StatefulWidget {
   const AmountPad({
     required this.value,
@@ -36,6 +39,9 @@ class AmountPad extends StatefulWidget {
   final bool submitIsFinal;
   final bool saving;
 
+  static const double minKeyHeight = 44;
+  static const double maxKeyHeight = 80;
+
   static Key digitKey(String digits) => Key('amountPad.$digits');
   static Key operatorKey(CalcOp op) => Key('amountPad.op.${op.name}');
   static const backspaceKey = Key('amountPad.backspace');
@@ -48,8 +54,8 @@ class AmountPad extends StatefulWidget {
 }
 
 class _AmountPadState extends State<AmountPad> {
-  static const double _keyHeight = 48;
   static const double _gap = 8;
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(12, 4, 12, 12);
 
   bool _calculator = false;
 
@@ -60,11 +66,38 @@ class _AmountPadState extends State<AmountPad> {
     widget.onChanged(next);
   }
 
+  /// Tinggi tombol: mengisi ruang yang ada, dalam batas min–maks.
+  double _keyHeight(BoxConstraints constraints) {
+    final rows = _calculator ? 5 : 4;
+    if (!constraints.hasBoundedHeight) return 52;
+    final free = constraints.maxHeight - _padding.vertical - _gap * (rows - 1);
+    return (free / rows)
+        .clamp(AmountPad.minKeyHeight, AmountPad.maxKeyHeight)
+        .toDouble();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final pad = _pad(context, constraints);
+      final rows = _calculator ? 5 : 4;
+      final needed =
+          _keyHeight(constraints) * rows +
+          _gap * (rows - 1) +
+          _padding.vertical;
+      // Layar sangat pendek: tombol sudah di ukuran minimum tapi masih tidak
+      // muat → bisa digulir; baris operator yang tergulir keluar lebih dulu.
+      return constraints.hasBoundedHeight && needed > constraints.maxHeight
+          ? SingleChildScrollView(reverse: true, child: pad)
+          : pad;
+    },
+  );
+
+  Widget _pad(BuildContext context, BoxConstraints constraints) {
     final l10n = context.l10n;
     final tokens = context.tokens;
     final value = widget.value;
+    final keyHeight = _keyHeight(constraints);
 
     Widget digit(String d, {int flex = 1}) => _PadKey(
       key: AmountPad.digitKey(d),
@@ -74,7 +107,7 @@ class _AmountPadState extends State<AmountPad> {
     );
 
     Widget row(List<Widget> keys) => SizedBox(
-      height: _keyHeight,
+      height: keyHeight,
       child: Row(
         children: [
           for (var i = 0; i < keys.length; i++) ...[
@@ -87,9 +120,10 @@ class _AmountPadState extends State<AmountPad> {
 
     const gap = SizedBox(height: _gap);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, _gap, 12, 12),
+      padding: _padding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           if (_calculator) ...[
             row([
@@ -151,7 +185,7 @@ class _AmountPadState extends State<AmountPad> {
                     ]),
                     gap,
                     SizedBox(
-                      height: _keyHeight * 2 + _gap,
+                      height: keyHeight * 2 + _gap,
                       width: double.infinity,
                       child: Semantics(
                         button: true,
@@ -167,7 +201,7 @@ class _AmountPadState extends State<AmountPad> {
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.shape.radiusMd,
+                                tokens.shape.radiusLg,
                               ),
                             ),
                           ),
@@ -182,7 +216,7 @@ class _AmountPadState extends State<AmountPad> {
                                   widget.submitIsFinal
                                       ? AppIcon.check
                                       : AppIcon.chevronRight,
-                                  size: 28,
+                                  size: 30,
                                   color: tokens.colors.textOnAccent,
                                 ),
                         ),
@@ -229,7 +263,7 @@ class _PadKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(tokens.shape.radiusMd);
+    final radius = BorderRadius.circular(tokens.shape.radiusLg);
     final color = selected
         ? tokens.colors.accent
         : muted
@@ -245,24 +279,21 @@ class _PadKey extends StatelessWidget {
         onTap: onTap,
         excludeSemantics: true,
         child: Material(
-          // Keypad duduk di area input abu-abu (surfaceAlt).
-          color: tokens.colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: selected
-                ? BorderSide(color: tokens.colors.accent, width: 2)
-                : BorderSide(color: tokens.colors.line),
-          ),
+          color: selected ? tokens.colors.accentSoft : tokens.colors.surfaceAlt,
+          shape: RoundedRectangleBorder(borderRadius: radius),
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,
             onLongPress: onLongPress,
             child: Center(
               child: icon != null
-                  ? TokenIcon(icon, color: color)
+                  ? TokenIcon(icon, size: 24, color: color)
                   : Text(
                       label ?? '',
-                      style: textTheme.titleLarge?.copyWith(color: color),
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
             ),
           ),

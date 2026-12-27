@@ -409,3 +409,17 @@ app); ">" melompat ke kolom wajib berikutnya yang belum diisi, bila habis kembal
 Biaya admin memakai keypad yang sama (bukan keyboard HP). Jenis transaksi `adjustment` tetap ada di domain &
 database (D-46) — hanya pintu masuknya yang pindah.
 
+Hasil: lolos, deploy & push (`fdce6c6`); Fillian: "sudah bisa".
+
+## 2026-12-27 — Tahap 2d-1d: poles form catat
+
+Masukan Fillian (8 poin, 2 lampiran layar + referensi): area input jangan beda warna; ruang kosong di tengah → keypad
+dibesarkan sampai di bawah Catatan; ">" dihapus di Kategori, Kantong, Catatan (aneh ikut naik bersama keyboard);
+kategori jadi kartu seperti kantong, induk bersub → kartu sub + tombol kembali; tanggal pindah ke atas berupa baris
+mingguan SEN…MIN dengan Sabtu & Minggu merah (referensi); tampilan dipoles "kekinian"; halaman Kategori meniru
+referensi daftar (ketuk = daftar sub dulu, ✏️ baru ubah) → dipisah jadi 2c-4b. Jawaban: Catatan = tombol kirim
+keyboard atau tombol "Simpan" memanjang di bawah (dibuat keduanya); sub **wajib** dipilih; tanggal digeser tanpa
+scroll bar, tanggal depan tidak bisa diinput; baris kategori 2c-4b: 🗑 hapus, ✏️, ≡ geser. Tafsiran Claude: geser =
+per pekan, mundur tanpa batas (ikon kalender tetap untuk lompat jauh); pindah otomatis ke Catatan tidak membuka
+keyboard (tombol Simpan langsung terlihat).
+

@@ -212,8 +212,8 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 |---|---|
 | `AppButton` ✅ 2a-5 | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional; `loading` |
 | `AmountText` ✅ 2a-5 | Format rupiah + tanda + versi ringkas; `colored` hanya untuk ringkasan; `.highlight` 40sp; label aksesibilitas berbunyi nominal penuh ("Pengeluaran Rp25.000") |
-| `AmountPad` | Mockup Fillian 27 Des: `1 2 3 ⌫` · `4 5 6 🧮` · `7 8 9 >` · `[000] 0 >` — tombol tinggi (aksen) = kolom berikutnya `>` / ✓ Simpan bila semua beres; 🧮 membuka baris `+ − × ÷ =`; tahan ⌫ = kosongkan; tombol 48dp, warna `surface` di atas area input `surfaceAlt` |
-| Form isian + area input | Form catat transaksi (2d-1c): kolom bergaris dengan label di garis (aktif = garis aksen) di atas; area input abu-abu di bawah berganti mengikuti kolom aktif; tombol `>` melayang 64dp di kanan bawah |
+| `AmountPad` | Mockup Fillian 27 Des: `1 2 3 ⌫` · `4 5 6 🧮` · `7 8 9 >` · `[000] 0 >` — tombol tinggi (aksen) = kolom berikutnya `>` / ✓ Simpan bila semua beres; 🧮 membuka baris `+ − × ÷ =`; tahan ⌫ = kosongkan; tombol `surfaceAlt` tanpa garis, radius `radiusLg`, tinggi mengisi ruang (44–80dp) |
+| Form isian + area input | Form catat transaksi (2d-1d): kolom = kotak `surfaceAlt` radius `radiusMd`, label kecil di dalam, aktif = latar `accentSoft` + garis aksen 1,5; area input di bawah (latar sama dengan halaman) berganti mengikuti kolom aktif; pilihan = kartu 4 kolom radius `radiusLg` (terpilih `accentSoft` + garis aksen); segmen tipe = pil `surfaceAlt` dengan penanda bergeser berwarna tipe; baris tanggal SEN…MIN (akhir pekan warna `expense`) |
 | `TxTile` | Ikon kategori (latar *soft*), judul (catatan/kategori), dompet · jam, nominal |
 | `WalletChip` / `GroupChip` | Pemilih dompet & grup, warna dari token grup |
 | `BudgetRing` / `BudgetBar` | Sisa anggaran; ≥ 80% `warning`, ≥ 100% `danger` + "Lewat Rp50rb" |

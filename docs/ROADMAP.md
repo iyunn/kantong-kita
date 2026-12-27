@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c (form: kolom atas + area input bawah) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d (poles form) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -301,7 +301,7 @@ catatan**; tag **nanti** (catatan dulu); sesudah Simpan **tutup** + pesan "Tersi
 - Perbaikan: ✏️ membuka rute tingkat atas `/categories` (mendorong `/more/categories` dari halaman tingkat atas
   membuat shell dibangun dua kali → kunci halaman ganda di go_router)
 
-#### 2d-1c — Kolom isian atas + area input bawah (mockup Fillian 27 Des, 3 layar) 🚧 menunggu analyze/test Fillian
+#### 2d-1c — Kolom isian atas + area input bawah (mockup Fillian 27 Des, 3 layar) ✅ 27 Des (`fdce6c6`)
 Masukan Fillian: 2d-1b terlalu sempit. Keputusan 27 Des: penyesuaian saldo **keluar dari form** → nanti di halaman
 per kantong (statistik per kantong + edit saldo, otomatis berkategori "Penyesuaian saldo"); Tag **tampil tapi
 nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; transfer **Dari | Ke berdampingan**.
@@ -313,6 +313,26 @@ nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; t
   ada lagi di depan → kembali ke kolom pertama yang belum beres + pesannya; semua kolom wajib beres → **✓ Simpan**
 - Kategori tanpa sub / sub dipilih / kantong dipilih → langsung ke kolom berikutnya; induk bersub menunggu sub
   (atau ">" untuk memakai induknya saja)
+
+#### 2d-1d — Poles form catat (masukan Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+- Area input tidak lagi berwarna beda; keypad **membesar mengisi ruang** sampai tepat di bawah Catatan (tombol
+  44–80dp; layar sangat pendek → baris operator bisa digulir keluar)
+- Tombol ">" melayang **dihapus**: Kategori & Kantong cukup diketuk (langsung pindah kolom); Catatan = tombol
+  **Simpan** lebar di bawah + tombol kirim keyboard = Simpan; pindah otomatis ke Catatan tidak memunculkan keyboard
+- Kategori jadi **kartu** seperti kantong; induk bersub → kumpulan kartu sub + tombol kembali; **sub wajib**
+  dipilih (induk bersub tidak bisa dipakai langsung)
+- Tanggal pindah ke paling atas: judul bulan + ikon kalender, baris **SEN SEL RAB KAM JUM SAB MIN** (Sabtu & Minggu
+  merah, hari ini bergaris, terpilih penuh aksen); geser ke kanan = pekan sebelumnya tanpa batas & tanpa scroll bar;
+  **tanggal depan tidak bisa dipilih** (juga di kalender)
+- Tampilan dipoles: segmen tipe berbentuk pil dengan penanda bergeser, kolom isian kotak lembut (label kecil di
+  dalam, aktif = garis aksen), kartu membulat, transisi area input memudar 160ms
+**STOP**
+
+### 2c-4b — Halaman Kategori bergaya daftar (referensi Fillian 27 Des) ⬜ berikutnya
+- Ketuk kategori **tidak langsung ubah**: induk → halaman daftar sub-nya (judul = penanda + nama induk, ✏️ ubah induk
+  & ＋ sub baru di bilah atas)
+- Tiap baris: 🗑 hapus (pakai konfirmasi), ✏️ ubah, ≡ tahan & geser urutan → perlu migrasi `reorder_categories`
+  (`db push`)
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜
