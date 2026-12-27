@@ -4,6 +4,8 @@ import 'package:kantong_kita/core/money/money.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/domain/category_repository.dart';
 import 'package:kantong_kita/features/onboarding/domain/onboarding_repository.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction_repository.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_repository.dart';
@@ -187,9 +189,33 @@ class FakeWalletRepository implements WalletRepository {
   Future<bool> hasTransactions(String id) async =>
       walletsWithTransactions.contains(id);
 
+  /// Perubahan saldo dari transaksi tercatat (lihat
+  /// [FakeTransactionRepository]).
+  final Map<String, Money> movements = {};
+
+  /// Meniru view `wallet_balances` (D-15, D-46).
+  void applyTransaction(TransactionInput input) {
+    void add(String id, Money delta) =>
+        movements[id] = (movements[id] ?? Money.zero) + delta;
+    switch (input.type) {
+      case TransactionType.income:
+        add(input.walletId, input.amount);
+      case TransactionType.expense:
+        add(input.walletId, -input.amount);
+      case TransactionType.transfer:
+        add(input.walletId, -(input.amount + input.fee));
+        add(input.toWalletId!, input.amount);
+      case TransactionType.adjustment:
+        if (input.affectsBalance) add(input.walletId, input.amount);
+    }
+  }
+
+  Money _balance(Wallet wallet) =>
+      wallet.openingBalance + (movements[wallet.id] ?? Money.zero);
+
   @override
   Future<WalletBalances> walletBalances() async => {
-    for (final wallet in await wallets()) wallet.id: wallet.openingBalance,
+    for (final wallet in await wallets()) wallet.id: _balance(wallet),
   };
 
   @override
@@ -198,7 +224,7 @@ class FakeWalletRepository implements WalletRepository {
     for (final wallet in await wallets()) {
       final groupId = wallet.groupId;
       if (groupId == null || !wallet.includeInTotal) continue;
-      result[groupId] = result[groupId]! + wallet.openingBalance;
+      result[groupId] = result[groupId]! + _balance(wallet);
     }
     return result;
   }
@@ -207,7 +233,7 @@ class FakeWalletRepository implements WalletRepository {
   Future<Money> total() async {
     var sum = Money.zero;
     for (final wallet in await wallets()) {
-      if (wallet.includeInTotal) sum += wallet.openingBalance;
+      if (wallet.includeInTotal) sum += _balance(wallet);
     }
     return sum;
   }
@@ -320,4 +346,37 @@ class FakeCategoryRepository implements CategoryRepository {
       );
 
   static const _keep = Object();
+}
+
+/// [TransactionRepository] di memori. Transaksi yang dicatat ikut mengubah
+/// saldo [wallets] (meniru view `wallet_balances`, D-15/D-46) agar layar yang
+/// memuat ulang menampilkan saldo baru.
+class FakeTransactionRepository implements TransactionRepository {
+  FakeTransactionRepository({this.wallets});
+
+  final FakeWalletRepository? wallets;
+  final List<TransactionInput> created = [];
+
+  /// Bila diisi, [createTransaction] gagal dengan error ini.
+  RepositoryFailure? failWith;
+
+  @override
+  Future<Transaction> createTransaction(TransactionInput input) async {
+    if (failWith case final failure?) throw RepositoryException(failure);
+    created.add(input);
+    wallets?.applyTransaction(input);
+    return Transaction(
+      id: 't-${created.length}',
+      type: input.type,
+      amount: input.amount,
+      walletId: input.walletId,
+      toWalletId: input.toWalletId,
+      fee: input.fee,
+      categoryId: input.categoryId,
+      occurredOn: input.occurredOn,
+      occurredAt: input.occurredAt,
+      note: input.note,
+      affectsBalance: input.affectsBalance,
+    );
+  }
 }

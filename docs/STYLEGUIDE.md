@@ -212,7 +212,7 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 |---|---|
 | `AppButton` ✅ 2a-5 | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional; `loading` |
 | `AmountText` ✅ 2a-5 | Format rupiah + tanda + versi ringkas; `colored` hanya untuk ringkasan; `.highlight` 40sp; label aksesibilitas berbunyi nominal penuh ("Pengeluaran Rp25.000") |
-| `AmountPad` | Keypad nominal + tombol cepat `000`, `rb`, `jt` (id) / `K`, `M` (en) |
+| `AmountPad` | Keypad nominal 4×4: `7 8 9 ⌫` · `4 5 6 rb` · `1 2 3 jt` · `000 0 [Simpan]`; `rb`/`jt` (id) = `K`/`M` (en) mengalikan ×1.000/×1.000.000; tahan ⌫ = kosongkan; tombol 52dp |
 | `TxTile` | Ikon kategori (latar *soft*), judul (catatan/kategori), dompet · jam, nominal |
 | `WalletChip` / `GroupChip` | Pemilih dompet & grup, warna dari token grup |
 | `BudgetRing` / `BudgetBar` | Sisa anggaran; ≥ 80% `warning`, ≥ 100% `danger` + "Lewat Rp50rb" |
@@ -247,7 +247,7 @@ Nama di bawah ikon: **Kantong Kita**.
 |---|---|
 | Navigasi bawah | **Beranda · Transaksi · [＋] · Laporan · Lainnya** — dikonfirmasi 27 Des. **Revisi 27 Des (setelah dicoba di HP, acuan gaya Bank Jago):** label **selalu tampil** di bawah ikon, 12sp (pengecualian dari minimum 13sp), mengecil bila tidak muat; menu aktif = ikon isi + warna `navActive`, **tanpa latar pil**; posisi ikon & label sama di semua menu. ＋ = lingkaran `accent` **60dp mengapung melewati garis atas** navigasi bawah (±30% menonjol di atas garis, revisi 27 Des), bukan halaman. Widget sendiri `AppNavBar` + `floatingActionButton` |
 | Lainnya | **Kotak** 2 kolom untuk fitur keuangan (Kantong, Kategori, Anggaran, Berulang, Utang, Target) + **daftar** untuk Pengaturan & Tentang (dikonfirmasi 27 Des) |
-| Tombol ＋ | Langsung ke `AmountPad` (pengeluaran default); tipe diganti dengan `SegmentedTabs` di atas. Sampai Tahap 2d: sheet "Segera hadir" |
+| Tombol ＋ | Langsung ke halaman Catat transaksi (pengeluaran bawaan); tipe diganti lewat tab di atas (Tahap 2d-1) |
 | Beranda | Saldo total (sorotan) → chip grup (geser) → anggaran bulan ini → jatuh tempo/berulang terdekat → transaksi terbaru |
 | Transaksi | Daftar per tanggal (header: tanggal + total harian), filter di app bar, geser = hapus + Urungkan |
 | Tarik untuk muat ulang | Di semua halaman menu (permintaan Fillian 27 Des) — `PullToRefresh` (`lib/core/widgets/`): indikator warna `accent`. Sekarang = muat ulang app (versi web terbaru terambil); halaman berdata nanti = ambil ulang data |

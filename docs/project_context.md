@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-4: Kategori (menunggu analyze/test + `db push` migrasi 000800); tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1: Catat transaksi (menunggu analyze/test + `db push` migrasi 000900); tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -80,6 +80,7 @@ assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + 
 lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
 lib/features/wallets/         # domain (WalletGroup, Wallet, WalletOverview, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider, walletOverviewProvider) · presentation (WalletsScreen, WalletFormScreen, GroupFormScreen, ManageGroupsScreen, wallet_kind_view)
 lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application · presentation (CategoriesScreen, CategoryFormScreen) · domain category_tree
+lib/features/transactions/    # domain (Transaction, TransactionInput, TransactionRepository) · data (transaction_rows, SupabaseTransactionRepository) · application · presentation (TransactionFormScreen)
 lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
 lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view, marker_color (D-42), marker_picker, marker_color_picker, marker_name_row, marker_labels

@@ -1510,6 +1510,186 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori tidak ditemukan'**
   String get categoryNotFound;
+
+  /// Tab tipe transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran'**
+  String get transactionTypeExpense;
+
+  /// No description provided for @transactionTypeIncome.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan'**
+  String get transactionTypeIncome;
+
+  /// No description provided for @transactionTypeTransfer.
+  ///
+  /// In id, this message translates to:
+  /// **'Transfer'**
+  String get transactionTypeTransfer;
+
+  /// Penyesuaian saldo (isi saldo sebenarnya).
+  ///
+  /// In id, this message translates to:
+  /// **'Penyesuaian'**
+  String get transactionTypeAdjustment;
+
+  /// Label pilihan kantong (wajib dipilih).
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong'**
+  String get transactionWalletLabel;
+
+  /// Transfer: kantong asal.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari kantong'**
+  String get transactionFromLabel;
+
+  /// Transfer: kantong tujuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Ke kantong'**
+  String get transactionToLabel;
+
+  /// Transfer: biaya, dipotong dari kantong asal.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya admin (opsional)'**
+  String get transactionFeeLabel;
+
+  /// No description provided for @transactionCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get transactionCategoryLabel;
+
+  /// No description provided for @transactionDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get transactionDateLabel;
+
+  /// No description provided for @transactionDateToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini'**
+  String get transactionDateToday;
+
+  /// No description provided for @transactionDateYesterday.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemarin'**
+  String get transactionDateYesterday;
+
+  /// Chip pembuka kalender; diganti tanggal terpilih.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal'**
+  String get transactionDatePick;
+
+  /// No description provided for @transactionNoteLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get transactionNoteLabel;
+
+  /// Saklar penyesuaian: dihitung atau hanya catatan (D-46).
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung ke saldo'**
+  String get transactionAffectsBalanceLabel;
+
+  /// No description provided for @transactionAffectsBalanceHelper.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau dimatikan, hanya dicatat — saldo kantong tidak berubah'**
+  String get transactionAffectsBalanceHelper;
+
+  /// Label nominal saat penyesuaian.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo sebenarnya'**
+  String get transactionActualBalanceLabel;
+
+  /// Label nominal saat penyesuaian kartu kredit (disimpan minus).
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan sebenarnya'**
+  String get transactionActualBillLabel;
+
+  /// Info di bawah nominal penyesuaian.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo di app {balance} · selisih {difference}'**
+  String transactionAdjustmentInfo(String balance, String difference);
+
+  /// No description provided for @transactionAdjustmentSame.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo sudah sama, tidak ada yang perlu disesuaikan'**
+  String get transactionAdjustmentSame;
+
+  /// No description provided for @transactionAmountRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi nominal dulu'**
+  String get transactionAmountRequired;
+
+  /// No description provided for @transactionWalletRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kantong dulu'**
+  String get transactionWalletRequired;
+
+  /// No description provided for @transactionToWalletRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kantong tujuan'**
+  String get transactionToWalletRequired;
+
+  /// No description provided for @transactionSameWallet.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong tujuan harus berbeda'**
+  String get transactionSameWallet;
+
+  /// No description provided for @transactionCategoryRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori dulu'**
+  String get transactionCategoryRequired;
+
+  /// Pesan singkat sesudah transaksi disimpan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan'**
+  String get transactionSaved;
+
+  /// No description provided for @transactionNoWallets.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat kantong dulu untuk mencatat transaksi'**
+  String get transactionNoWallets;
+
+  /// Label pembaca layar tombol hapus keypad (tahan = kosongkan).
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus angka'**
+  String get keypadBackspace;
+
+  /// Tombol cepat ×1.000 di keypad nominal.
+  ///
+  /// In id, this message translates to:
+  /// **'rb'**
+  String get keypadThousand;
+
+  /// Tombol cepat ×1.000.000 di keypad nominal.
+  ///
+  /// In id, this message translates to:
+  /// **'jt'**
+  String get keypadMillion;
 }
 
 class _AppLocalizationsDelegate

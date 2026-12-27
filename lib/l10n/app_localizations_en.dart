@@ -764,4 +764,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryNotFound => 'Category not found';
+
+  @override
+  String get transactionTypeExpense => 'Expense';
+
+  @override
+  String get transactionTypeIncome => 'Income';
+
+  @override
+  String get transactionTypeTransfer => 'Transfer';
+
+  @override
+  String get transactionTypeAdjustment => 'Adjustment';
+
+  @override
+  String get transactionWalletLabel => 'Pocket';
+
+  @override
+  String get transactionFromLabel => 'From pocket';
+
+  @override
+  String get transactionToLabel => 'To pocket';
+
+  @override
+  String get transactionFeeLabel => 'Admin fee (optional)';
+
+  @override
+  String get transactionCategoryLabel => 'Category';
+
+  @override
+  String get transactionDateLabel => 'Date';
+
+  @override
+  String get transactionDateToday => 'Today';
+
+  @override
+  String get transactionDateYesterday => 'Yesterday';
+
+  @override
+  String get transactionDatePick => 'Pick a date';
+
+  @override
+  String get transactionNoteLabel => 'Note (optional)';
+
+  @override
+  String get transactionAffectsBalanceLabel => 'Count toward balance';
+
+  @override
+  String get transactionAffectsBalanceHelper =>
+      'When off, it\'s only recorded — the pocket balance stays the same';
+
+  @override
+  String get transactionActualBalanceLabel => 'Actual balance';
+
+  @override
+  String get transactionActualBillLabel => 'Actual bill';
+
+  @override
+  String transactionAdjustmentInfo(String balance, String difference) {
+    return 'In app $balance · difference $difference';
+  }
+
+  @override
+  String get transactionAdjustmentSame =>
+      'The balance already matches — nothing to adjust';
+
+  @override
+  String get transactionAmountRequired => 'Enter an amount first';
+
+  @override
+  String get transactionWalletRequired => 'Choose a pocket first';
+
+  @override
+  String get transactionToWalletRequired => 'Choose the destination pocket';
+
+  @override
+  String get transactionSameWallet =>
+      'The destination must be a different pocket';
+
+  @override
+  String get transactionCategoryRequired => 'Choose a category first';
+
+  @override
+  String get transactionSaved => 'Saved';
+
+  @override
+  String get transactionNoWallets =>
+      'Create a pocket first to record transactions';
+
+  @override
+  String get keypadBackspace => 'Delete digit';
+
+  @override
+  String get keypadThousand => 'K';
+
+  @override
+  String get keypadMillion => 'M';
 }

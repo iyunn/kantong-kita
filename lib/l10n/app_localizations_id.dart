@@ -763,4 +763,99 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get categoryNotFound => 'Kategori tidak ditemukan';
+
+  @override
+  String get transactionTypeExpense => 'Pengeluaran';
+
+  @override
+  String get transactionTypeIncome => 'Pemasukan';
+
+  @override
+  String get transactionTypeTransfer => 'Transfer';
+
+  @override
+  String get transactionTypeAdjustment => 'Penyesuaian';
+
+  @override
+  String get transactionWalletLabel => 'Kantong';
+
+  @override
+  String get transactionFromLabel => 'Dari kantong';
+
+  @override
+  String get transactionToLabel => 'Ke kantong';
+
+  @override
+  String get transactionFeeLabel => 'Biaya admin (opsional)';
+
+  @override
+  String get transactionCategoryLabel => 'Kategori';
+
+  @override
+  String get transactionDateLabel => 'Tanggal';
+
+  @override
+  String get transactionDateToday => 'Hari ini';
+
+  @override
+  String get transactionDateYesterday => 'Kemarin';
+
+  @override
+  String get transactionDatePick => 'Pilih tanggal';
+
+  @override
+  String get transactionNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get transactionAffectsBalanceLabel => 'Hitung ke saldo';
+
+  @override
+  String get transactionAffectsBalanceHelper =>
+      'Kalau dimatikan, hanya dicatat — saldo kantong tidak berubah';
+
+  @override
+  String get transactionActualBalanceLabel => 'Saldo sebenarnya';
+
+  @override
+  String get transactionActualBillLabel => 'Tagihan sebenarnya';
+
+  @override
+  String transactionAdjustmentInfo(String balance, String difference) {
+    return 'Saldo di app $balance · selisih $difference';
+  }
+
+  @override
+  String get transactionAdjustmentSame =>
+      'Saldo sudah sama, tidak ada yang perlu disesuaikan';
+
+  @override
+  String get transactionAmountRequired => 'Isi nominal dulu';
+
+  @override
+  String get transactionWalletRequired => 'Pilih kantong dulu';
+
+  @override
+  String get transactionToWalletRequired => 'Pilih kantong tujuan';
+
+  @override
+  String get transactionSameWallet => 'Kantong tujuan harus berbeda';
+
+  @override
+  String get transactionCategoryRequired => 'Pilih kategori dulu';
+
+  @override
+  String get transactionSaved => 'Tersimpan';
+
+  @override
+  String get transactionNoWallets =>
+      'Buat kantong dulu untuk mencatat transaksi';
+
+  @override
+  String get keypadBackspace => 'Hapus angka';
+
+  @override
+  String get keypadThousand => 'rb';
+
+  @override
+  String get keypadMillion => 'jt';
 }

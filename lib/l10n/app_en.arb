@@ -270,5 +270,45 @@
   },
   "categoryArchiveHelper": "Archived categories don't appear when recording transactions",
   "categoriesEmpty": "No categories yet",
-  "categoryNotFound": "Category not found"
+  "categoryNotFound": "Category not found",
+  "transactionTypeExpense": "Expense",
+  "transactionTypeIncome": "Income",
+  "transactionTypeTransfer": "Transfer",
+  "transactionTypeAdjustment": "Adjustment",
+  "transactionWalletLabel": "Pocket",
+  "transactionFromLabel": "From pocket",
+  "transactionToLabel": "To pocket",
+  "transactionFeeLabel": "Admin fee (optional)",
+  "transactionCategoryLabel": "Category",
+  "transactionDateLabel": "Date",
+  "transactionDateToday": "Today",
+  "transactionDateYesterday": "Yesterday",
+  "transactionDatePick": "Pick a date",
+  "transactionNoteLabel": "Note (optional)",
+  "transactionAffectsBalanceLabel": "Count toward balance",
+  "transactionAffectsBalanceHelper": "When off, it's only recorded — the pocket balance stays the same",
+  "transactionActualBalanceLabel": "Actual balance",
+  "transactionActualBillLabel": "Actual bill",
+  "transactionAdjustmentInfo": "In app {balance} · difference {difference}",
+  "@transactionAdjustmentInfo": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionAdjustmentSame": "The balance already matches — nothing to adjust",
+  "transactionAmountRequired": "Enter an amount first",
+  "transactionWalletRequired": "Choose a pocket first",
+  "transactionToWalletRequired": "Choose the destination pocket",
+  "transactionSameWallet": "The destination must be a different pocket",
+  "transactionCategoryRequired": "Choose a category first",
+  "transactionSaved": "Saved",
+  "transactionNoWallets": "Create a pocket first to record transactions",
+  "keypadBackspace": "Delete digit",
+  "keypadThousand": "K",
+  "keypadMillion": "M"
 }

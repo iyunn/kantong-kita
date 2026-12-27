@@ -368,4 +368,15 @@ utama; arsip induk ikut mengarsipkan sub (sub keluar arsip → induk ikut keluar
 `validate_category` lama ikut menghitung sub-kategori yang sudah dihapus (induk bisa terkunci selamanya) dan
 mengizinkan memilih induk yang sudah dihapus → diperbaiki. Hapus & arsip jadi RPC satu transaksi (D-45). Kategori
 bawaan: nama yang tidak diubah tetap memakai `system_key` (ikut bahasa app).
+`db push` 000800, analyze + test lolos, deploy & push (`11ab9bc`); Fillian menguji di HP. **2c-4 selesai** — Tahap 2c lengkap di Android; kriteria "kedua HP" menunggu uji iPhone (bareng 1d & review preset 2a).
+
+---
+
+## 2026-12-27 — Tahap 2d-1: Catat transaksi
+
+2d dipecah 4. Keputusan form (lihat ROADMAP 2d-1). Fillian memilih kantong **wajib dipilih tanpa bawaan**; supaya
+target ≤ 3 ketukan sesudah nominal tetap tercapai, kantong berupa chip (sekali ketuk): nominal → kantong → kategori →
+Simpan. Penyesuaian: Fillian menambah pilihan "dihitung ke saldo / hanya catatan" → kolom `affects_balance` + view
+saldo (D-46). Sheet "Segera hadir" dari ＋ dibuang (`add_sheet.dart` dihapus). Repository transaksi baru berisi
+`createTransaction` saja; daftar/ubah/hapus menyusul 2d-2.
 

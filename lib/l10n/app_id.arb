@@ -755,5 +755,88 @@
   "categoryNotFound": "Kategori tidak ditemukan",
   "@categoryNotFound": {
     "description": "Form ubah dibuka untuk kategori yang sudah tidak ada."
+  },
+  "transactionTypeExpense": "Pengeluaran",
+  "@transactionTypeExpense": {
+    "description": "Tab tipe transaksi."
+  },
+  "transactionTypeIncome": "Pemasukan",
+  "transactionTypeTransfer": "Transfer",
+  "transactionTypeAdjustment": "Penyesuaian",
+  "@transactionTypeAdjustment": {
+    "description": "Penyesuaian saldo (isi saldo sebenarnya)."
+  },
+  "transactionWalletLabel": "Kantong",
+  "@transactionWalletLabel": {
+    "description": "Label pilihan kantong (wajib dipilih)."
+  },
+  "transactionFromLabel": "Dari kantong",
+  "@transactionFromLabel": {
+    "description": "Transfer: kantong asal."
+  },
+  "transactionToLabel": "Ke kantong",
+  "@transactionToLabel": {
+    "description": "Transfer: kantong tujuan."
+  },
+  "transactionFeeLabel": "Biaya admin (opsional)",
+  "@transactionFeeLabel": {
+    "description": "Transfer: biaya, dipotong dari kantong asal."
+  },
+  "transactionCategoryLabel": "Kategori",
+  "transactionDateLabel": "Tanggal",
+  "transactionDateToday": "Hari ini",
+  "transactionDateYesterday": "Kemarin",
+  "transactionDatePick": "Pilih tanggal",
+  "@transactionDatePick": {
+    "description": "Chip pembuka kalender; diganti tanggal terpilih."
+  },
+  "transactionNoteLabel": "Catatan (opsional)",
+  "transactionAffectsBalanceLabel": "Hitung ke saldo",
+  "@transactionAffectsBalanceLabel": {
+    "description": "Saklar penyesuaian: dihitung atau hanya catatan (D-46)."
+  },
+  "transactionAffectsBalanceHelper": "Kalau dimatikan, hanya dicatat — saldo kantong tidak berubah",
+  "transactionActualBalanceLabel": "Saldo sebenarnya",
+  "@transactionActualBalanceLabel": {
+    "description": "Label nominal saat penyesuaian."
+  },
+  "transactionActualBillLabel": "Tagihan sebenarnya",
+  "@transactionActualBillLabel": {
+    "description": "Label nominal saat penyesuaian kartu kredit (disimpan minus)."
+  },
+  "transactionAdjustmentInfo": "Saldo di app {balance} · selisih {difference}",
+  "@transactionAdjustmentInfo": {
+    "description": "Info di bawah nominal penyesuaian.",
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionAdjustmentSame": "Saldo sudah sama, tidak ada yang perlu disesuaikan",
+  "transactionAmountRequired": "Isi nominal dulu",
+  "transactionWalletRequired": "Pilih kantong dulu",
+  "transactionToWalletRequired": "Pilih kantong tujuan",
+  "transactionSameWallet": "Kantong tujuan harus berbeda",
+  "transactionCategoryRequired": "Pilih kategori dulu",
+  "transactionSaved": "Tersimpan",
+  "@transactionSaved": {
+    "description": "Pesan singkat sesudah transaksi disimpan."
+  },
+  "transactionNoWallets": "Buat kantong dulu untuk mencatat transaksi",
+  "keypadBackspace": "Hapus angka",
+  "@keypadBackspace": {
+    "description": "Label pembaca layar tombol hapus keypad (tahan = kosongkan)."
+  },
+  "keypadThousand": "rb",
+  "@keypadThousand": {
+    "description": "Tombol cepat ×1.000 di keypad nominal."
+  },
+  "keypadMillion": "jt",
+  "@keypadMillion": {
+    "description": "Tombol cepat ×1.000.000 di keypad nominal."
   }
 }

@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:go_router/go_router.dart';
 import 'package:kantong_kita/app/l10n/l10n.dart';
-import 'package:kantong_kita/app/shell/add_sheet.dart';
+import 'package:kantong_kita/app/router/app_routes.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
@@ -19,7 +17,8 @@ class AppShell extends StatelessWidget {
   void _onSelected(BuildContext context, ShellTab tab) {
     final branch = tab.branch;
     if (branch == null) {
-      unawaited(showAddSheet(context));
+      // ＋ → langsung catat transaksi (Tahap 2d-1).
+      context.push(AppRoutes.transactionNew).ignore();
       return;
     }
     // Ketuk menu yang sedang aktif = kembali ke halaman awal menu itu.

@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 (Kategori) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 (Catat transaksi) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -38,7 +38,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2c-3b-2 | Form tambah/ubah kantong (halaman penuh) + tombol ＋, arsip/hapus | ✅ 27 Des 2026 |
 | 2c-3b-3 | Revisi tampilan: kartu total bergaris tepi; penanda + nama sejajar 1:5; Jenis & grup jadi dropdown | ✅ 27 Des 2026 |
 | 2c-3c | Kelola grup | ✅ 27 Des 2026 (+ perbaikan nominal grup rata kanan) |
-| 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
+| 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ✅ 27 Des 2026 |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
 | 3b | Transaksi berulang + pengingat di app | ⬜ |
@@ -262,7 +262,7 @@ grup** (konfirmasi menyebut jumlahnya); isian **penanda + nama + warna**.
 - Perbaikan dari uji HP: total per grup kini selalu rata kanan (+ test posisi)
 **STOP**
 
-### 2c-4 — Kategori 🚧 menunggu analyze/test Fillian
+### 2c-4 — Kategori ✅ 27 Des 2026
 Keputusan Fillian 27 Des: **tab Pengeluaran | Pemasukan**; sub-kategori **menjorok di bawah induknya**; isian
 **penanda + nama + "Sub dari" + warna**; hapus **selalu boleh** (transaksi lama tetap memakai kategorinya). Bacaan
 Claude (belum ditanyakan, bisa diubah): hapus induk → sub-kategorinya naik jadi kategori utama; arsip induk ikut
@@ -274,9 +274,24 @@ mengarsipkan sub-kategorinya.
 **Selesai bila (2c utuh):** semua bisa dikelola di kedua HP; data sama di keduanya setelah dimuat ulang.
 **STOP**
 
-## Tahap 2d — Transaksi ⬜
-- `AmountPad` + form 4 tipe (pemasukan, pengeluaran, transfer + biaya, penyesuaian)
-- Daftar per tanggal + total harian (berhalaman), filter, cari, geser-hapus + Urungkan
+## Tahap 2d — Transaksi 🚧
+Dipecah 27 Des: 2d-1 form catat, 2d-2 daftar + hapus/Urungkan, 2d-3 Beranda + filter + cari, 2d-4 uji 10.000 transaksi.
+
+### 2d-1 — Catat transaksi 🚧 menunggu analyze/test Fillian
+Keputusan Fillian 27 Des: kategori = **grid di bawah nominal**; induk yang punya sub → **baris sub muncul**; kantong
+**tidak terpilih otomatis, wajib dipilih** (berupa chip, sekali ketuk); tanggal **Hari ini / Kemarin / Pilih**;
+penyesuaian = **isi saldo sebenarnya**, app menghitung selisih, lalu pilih **dihitung ke saldo** atau **hanya
+catatan**; tag **nanti** (catatan dulu); sesudah Simpan **tutup** + pesan "Tersimpan".
+- ＋ → halaman penuh Catat transaksi; tipe (tab): Pengeluaran (bawaan), Pemasukan, Transfer, Penyesuaian
+- `AmountPad`: angka, `000`, `rb`/`jt` (id) · `K`/`M` (en), hapus (tahan = kosongkan), Simpan di keypad
+- Transfer: dari & ke kantong (tidak bisa ke diri sendiri) + biaya admin opsional (dipotong dari kantong asal)
+- Penyesuaian kartu kredit: "Tagihan sebenarnya" (disimpan minus, sama dengan saldo awal)
+- Database: migrasi `000900_adjustment_note_only` (`affects_balance`, view saldo mengabaikan penyesuaian hanya-catatan) + `supabase/tests/adjustment.sql` (lulus di PostgreSQL lokal)
+- Test: alur cepat pengeluaran, wajib isi, keypad, sub-kategori, pemasukan, transfer + biaya, penyesuaian (selisih, hanya catatan, kartu kredit), tanggal Kemarin, gagal simpan
+**STOP**
+
+### 2d-2 … 2d-4 ⬜
+- Daftar per tanggal + total harian (berhalaman), filter, cari, geser-hapus + Urungkan; ubah transaksi; nama kategori yang sudah dihapus tetap tampil
 - Beranda: saldo total + chip grup + transaksi terbaru
 - Unit test saldo (transfer antar-grup + biaya, hapus/urungkan, batas bulan)
 **Selesai bila:** saldo benar; daftar 10.000 transaksi dummy tetap lancar.
