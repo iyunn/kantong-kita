@@ -2193,6 +2193,16 @@ void main() {
       expect(day12, contains('Rp100.000'));
       expect(day12, contains('Rp27.500'));
       expect(day12, isNot(contains('+')));
+      // Total harian bertumpuk: masuk di atas keluar; tahun di bawah bulan.
+      Finder inDay12(String text) => find.descendant(
+        of: find.byKey(TransactionsScreenKeys.day(d12)),
+        matching: find.text(text),
+      );
+      expect(
+        tester.getTopLeft(inDay12('Rp100.000')).dy,
+        lessThan(tester.getTopLeft(inDay12('Rp27.500')).dy),
+      );
+      expect(inDay12('${d12.year}'), findsOneWidget);
 
       // › kembali ke bulan ini.
       await tapAndSettle(tester, find.byKey(TransactionsScreenKeys.nextMonth));
@@ -2227,5 +2237,208 @@ void main() {
       await tapAndSettle(tester, find.text('Coba lagi'));
       expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
     });
+
+    // --- Ubah & hapus (Tahap 2d-2a-2) ---------------------------------------
+
+    testWidgets('daftar: geser kiri → 🗑 → dihapus, Urungkan mengembalikan', (
+      tester,
+    ) async {
+      final today = CalendarDate.today();
+      transactions.stored.add(
+        tx(
+          'e1',
+          TransactionType.expense,
+          today,
+          8,
+          30,
+          amount: 25000,
+          categoryId: 'food',
+        ),
+      );
+      await openList(tester);
+      expect(find.byKey(TransactionsScreenKeys.row('e1')), findsOneWidget);
+
+      await tester.drag(
+        find.byKey(TransactionsScreenKeys.row('e1')),
+        const Offset(-120, 0),
+      );
+      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionsScreenKeys.delete('e1')),
+      );
+      expect(transactions.deletedIds, {'e1'});
+      expect(find.byKey(TransactionsScreenKeys.row('e1')), findsNothing);
+      expect(find.text('Transaksi dihapus'), findsOneWidget);
+      // Tanpa dialog konfirmasi.
+      expect(find.byType(AlertDialog), findsNothing);
+
+      await tapAndSettle(tester, find.text('Urungkan'));
+      expect(transactions.restored, ['e1']);
+      expect(find.byKey(TransactionsScreenKeys.row('e1')), findsOneWidget);
+    });
+
+    testWidgets('daftar: geser sedikit lalu lepas → 🗑 tertutup lagi', (
+      tester,
+    ) async {
+      final today = CalendarDate.today();
+      transactions.stored.add(
+        tx(
+          'e1',
+          TransactionType.expense,
+          today,
+          8,
+          30,
+          amount: 25000,
+          categoryId: 'food',
+        ),
+      );
+      await openList(tester);
+      final row = find.byKey(TransactionsScreenKeys.row('e1'));
+      final left = tester.getTopLeft(row).dx;
+      final gesture = await tester.startGesture(tester.getCenter(row));
+      await gesture.moveBy(const Offset(-20, 0));
+      await gesture.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(seconds: 1));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(row).dx, left);
+      expect(transactions.deletedIds, isEmpty);
+    });
+
+    testWidgets(
+      'ketuk baris → Ubah transaksi terisi → simpan = ubah, bukan baru',
+      (tester) async {
+        final today = CalendarDate.today();
+        transactions.stored.add(
+          tx(
+            'e1',
+            TransactionType.expense,
+            today,
+            8,
+            30,
+            amount: 25000,
+            categoryId: 'fuel',
+            note: 'Pertamina',
+          ),
+        );
+        await openList(tester);
+        await tapAndSettle(
+          tester,
+          find.byKey(TransactionsScreenKeys.row('e1')),
+        );
+
+        expect(find.byType(TransactionFormScreen), findsOneWidget);
+        expect(find.text('Ubah transaksi'), findsOneWidget);
+        expect(find.text('\u2212Rp25.000'), findsOneWidget);
+        expect(find.text('Mobil › Bensin'), findsOneWidget);
+        expect(find.text('Pertamina'), findsOneWidget);
+        expect(find.text('BCA'), findsWidgets);
+        expect(find.byKey(TransactionFormKeys.time), findsOneWidget);
+        expect(find.text('08:30'), findsOneWidget);
+
+        await goTo(tester, TransactionField.amount);
+        await tester.longPress(find.byKey(AmountPad.backspaceKey));
+        await tester.pump();
+        await type(tester, ['3', '0', '000']);
+        await goTo(tester, TransactionField.note);
+        await submit(tester);
+
+        expect(transactions.created, isEmpty);
+        final (id, input) = transactions.updated.single;
+        expect(id, 'e1');
+        expect(input.amount, Money.units(30000));
+        expect(input.categoryId, 'fuel');
+        expect(input.walletId, 'w1');
+        expect(input.note, 'Pertamina');
+        // Tanggal & jam tetap.
+        expect(input.occurredOn, today);
+        expect(input.occurredAt, occurredAtWithTime(today, 8, 30));
+
+        expect(find.byType(TransactionsScreen), findsOneWidget);
+        expect(
+          textOf(tester, TransactionsScreenKeys.row('e1')),
+          contains('Rp30.000'),
+        );
+      },
+    );
+
+    testWidgets('form ubah: 🗑 → kembali ke daftar, Urungkan tersedia', (
+      tester,
+    ) async {
+      final today = CalendarDate.today();
+      transactions.stored.add(
+        tx(
+          't1',
+          TransactionType.transfer,
+          today,
+          9,
+          0,
+          amount: 50000,
+          toWalletId: 'w2',
+          fee: 2500,
+        ),
+      );
+      await openList(tester);
+      await tapAndSettle(tester, find.byKey(TransactionsScreenKeys.row('t1')));
+      // Transfer: Dari | Ke + biaya admin terisi.
+      expect(find.text('TRANSFER'), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.toWalletField), findsOneWidget);
+      expect(find.text('Rp2.500'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.delete));
+      expect(find.byType(TransactionFormScreen), findsNothing);
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('t1')), findsNothing);
+      expect(find.text('Transaksi dihapus'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Urungkan'));
+      expect(find.byKey(TransactionsScreenKeys.row('t1')), findsOneWidget);
+    });
+
+    testWidgets('gagal menghapus → pesan, baris tetap', (tester) async {
+      final today = CalendarDate.today();
+      transactions
+        ..stored.add(
+          tx(
+            'e1',
+            TransactionType.expense,
+            today,
+            8,
+            30,
+            amount: 25000,
+            categoryId: 'food',
+          ),
+        )
+        ..changeFailure = RepositoryFailure.network;
+      await openList(tester);
+      await tester.drag(
+        find.byKey(TransactionsScreenKeys.row('e1')),
+        const Offset(-120, 0),
+      );
+      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionsScreenKeys.delete('e1')),
+      );
+      expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('e1')), findsOneWidget);
+    });
+
+    testWidgets(
+      'baris penyesuaian tidak membuka form (diubah di halaman kantong)',
+      (tester) async {
+        final today = CalendarDate.today();
+        transactions.stored.add(
+          tx('a1', TransactionType.adjustment, today, 10, 0, amount: -7000),
+        );
+        await openList(tester);
+        await tapAndSettle(
+          tester,
+          find.byKey(TransactionsScreenKeys.row('a1')),
+        );
+        expect(find.byType(TransactionFormScreen), findsNothing);
+        expect(find.byType(TransactionsScreen), findsOneWidget);
+      },
+    );
   });
 }

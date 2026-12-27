@@ -974,5 +974,21 @@
         "type": "String"
       }
     }
+  },
+  "transactionEditTitle": "Ubah transaksi",
+  "@transactionEditTitle": {
+    "description": "Judul form ubah transaksi (ketuk baris di tab Transaksi)."
+  },
+  "transactionDeleted": "Transaksi dihapus",
+  "@transactionDeleted": {
+    "description": "Pesan sesudah hapus transaksi, bersama tombol Urungkan."
+  },
+  "undoAction": "Urungkan",
+  "@undoAction": {
+    "description": "Tombol membatalkan hapus (5 detik)."
+  },
+  "transactionsAdjustmentNotEditable": "Penyesuaian diubah dari halaman kantong",
+  "@transactionsAdjustmentNotEditable": {
+    "description": "Penyesuaian saldo tidak diubah lewat form catat."
   }
 }

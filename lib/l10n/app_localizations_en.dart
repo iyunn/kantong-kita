@@ -984,4 +984,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String transactionsTransferFee(String amount) {
     return 'fee $amount';
   }
+
+  @override
+  String get transactionEditTitle => 'Edit transaction';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String get transactionsAdjustmentNotEditable =>
+      'Adjustments are edited from the pocket page';
 }

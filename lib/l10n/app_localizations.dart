@@ -1882,6 +1882,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'biaya {amount}'**
   String transactionsTransferFee(String amount);
+
+  /// Judul form ubah transaksi (ketuk baris di tab Transaksi).
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah transaksi'**
+  String get transactionEditTitle;
+
+  /// Pesan sesudah hapus transaksi, bersama tombol Urungkan.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi dihapus'**
+  String get transactionDeleted;
+
+  /// Tombol membatalkan hapus (5 detik).
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan'**
+  String get undoAction;
+
+  /// Penyesuaian saldo tidak diubah lewat form catat.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyesuaian diubah dari halaman kantong'**
+  String get transactionsAdjustmentNotEditable;
 }
 
 class _AppLocalizationsDelegate

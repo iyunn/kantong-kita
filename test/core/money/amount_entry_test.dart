@@ -85,4 +85,12 @@ void main() {
   test('hasil terlalu besar tidak bisa dihitung', () {
     expect(_type(['99999999', CalcOp.multiply, '99999999']).evaluate(), isNull);
   });
+
+  test('isi awal form ubah: satu angka, bisa langsung diketik lanjut', () {
+    final start = CalcExpression.ofUnits(25000);
+    expect(start.evaluate(), 25000);
+    expect(start.hasOperators, isFalse);
+    expect(start.withOperator(CalcOp.add).appendDigits('5').evaluate(), 25005);
+    expect(CalcExpression.ofUnits(-3).evaluate(), 0);
+  });
 }

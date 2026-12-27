@@ -47,4 +47,49 @@ class SupabaseTransactionRepository implements TransactionRepository {
       if (rows.length < _pageSize) return result;
     }
   });
+
+  @override
+  Future<Transaction> transaction(String id) => guardRepository(() async {
+    final row = await _client
+        .from('transactions')
+        .select(transactionColumns)
+        .eq('id', id)
+        .isFilter('deleted_at', null)
+        .single();
+    return transactionFromRow(row);
+  });
+
+  @override
+  Future<Transaction> updateTransaction(String id, TransactionInput input) =>
+      guardRepository(() async {
+        final row = await _client
+            .from('transactions')
+            .update(transactionInputToRow(input))
+            .eq('id', id)
+            .isFilter('deleted_at', null)
+            .select(transactionColumns)
+            .single();
+        return transactionFromRow(row);
+      });
+
+  @override
+  Future<void> deleteTransaction(String id) => guardRepository(() async {
+    await _client
+        .from('transactions')
+        .update({'deleted_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', id)
+        .isFilter('deleted_at', null)
+        .select('id')
+        .single();
+  });
+
+  @override
+  Future<void> restoreTransaction(String id) => guardRepository(() async {
+    await _client
+        .from('transactions')
+        .update({'deleted_at': null})
+        .eq('id', id)
+        .select('id')
+        .single();
+  });
 }

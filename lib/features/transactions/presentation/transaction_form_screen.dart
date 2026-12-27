@@ -14,6 +14,7 @@ import 'package:kantong_kita/core/marker/marker_color.dart';
 import 'package:kantong_kita/core/marker/marker_view.dart';
 import 'package:kantong_kita/core/money/amount_entry.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/money/money_format.dart';
 import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/core/widgets/amount_pad.dart';
 import 'package:kantong_kita/core/widgets/amount_text.dart';
@@ -24,6 +25,7 @@ import 'package:kantong_kita/features/categories/domain/category_tree.dart';
 import 'package:kantong_kita/features/onboarding/domain/default_catalog.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_delete.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_overview.dart';
@@ -62,20 +64,30 @@ const double _rowGap = 8;
 /// kategori (induk bersub → kartu sub + kembali; sub wajib), kartu kantong,
 /// atau tombol Simpan (Catatan; tombol kirim keyboard juga menyimpan).
 class TransactionFormScreen extends ConsumerWidget {
-  const TransactionFormScreen({super.key});
+  const TransactionFormScreen({this.transactionId, super.key});
+
+  /// Diisi = **ubah transaksi** (ketuk baris di tab Transaksi, Tahap 2d-2a-2).
+  final String? transactionId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final id = transactionId;
     final overview = ref.watch(walletOverviewProvider);
     final categories = ref.watch(categoriesProvider);
+    final existing = id == null ? null : ref.watch(transactionProvider(id));
+    final title = id == null ? l10n.addSheetTitle : l10n.transactionEditTitle;
 
     final wallets = overview.value;
     final all = categories.value;
-    if (wallets == null || all == null) {
-      final failed = overview.hasError || categories.hasError;
+    final initial = existing?.value;
+    if (wallets == null || all == null || (id != null && initial == null)) {
+      final failed =
+          overview.hasError ||
+          categories.hasError ||
+          (existing?.hasError ?? false);
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.addSheetTitle)),
+        appBar: AppBar(title: Text(title)),
         body: Center(
           child: failed
               ? EmptyState(
@@ -86,21 +98,45 @@ class TransactionFormScreen extends ConsumerWidget {
                     ref
                       ..invalidate(walletOverviewProvider)
                       ..invalidate(categoriesProvider);
+                    if (id != null) ref.invalidate(transactionProvider(id));
                   },
                 )
               : const CircularProgressIndicator(),
         ),
       );
     }
-    return _TransactionForm(overview: wallets, categories: all);
+    // Penyesuaian saldo diubah dari halaman kantong (Tahap 2d-2b).
+    if (initial?.type == TransactionType.adjustment) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(
+          child: EmptyState(
+            icon: AppIcon.adjustment,
+            message: l10n.transactionsAdjustmentNotEditable,
+          ),
+        ),
+      );
+    }
+    return _TransactionForm(
+      overview: wallets,
+      categories: all,
+      initial: initial,
+    );
   }
 }
 
 class _TransactionForm extends ConsumerStatefulWidget {
-  const _TransactionForm({required this.overview, required this.categories});
+  const _TransactionForm({
+    required this.overview,
+    required this.categories,
+    this.initial,
+  });
 
   final WalletOverview overview;
   final List<Category> categories;
+
+  /// Transaksi yang diubah; `null` = catat baru.
+  final Transaction? initial;
 
   @override
   ConsumerState<_TransactionForm> createState() => _TransactionFormState();
@@ -156,6 +192,19 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   @override
   void initState() {
     super.initState();
+    if (widget.initial case final t?) {
+      _type = t.type;
+      _amount = CalcExpression.ofUnits(minorToRupiah(t.amount.minor));
+      _walletId = t.walletId;
+      _toWalletId = t.toWalletId;
+      _categoryId = t.categoryId;
+      if (t.type == TransactionType.transfer && t.fee.minor > 0) {
+        _fee = CalcExpression.ofUnits(minorToRupiah(t.fee.minor));
+      }
+      _date = t.occurredOn;
+      _time = TimeOfDay.fromDateTime(t.occurredAt.toLocal());
+      _note.text = t.note ?? '';
+    }
     _noteFocus.addListener(() {
       if (_noteFocus.hasFocus) {
         // Ketuk langsung kolom Catatan → jadi kolom aktif.
@@ -184,9 +233,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
     super.dispose();
   }
 
-  /// Kantong aktif, urut tampil layar Kantong.
+  /// Kantong aktif, urut tampil layar Kantong. Ubah transaksi lama di kantong
+  /// yang sudah diarsipkan: kantong itu tetap ada agar tidak wajib diganti.
   List<Wallet> get _wallets => [
     for (final section in widget.overview.sections) ...section.wallets,
+    for (final wallet in widget.overview.archived)
+      if (wallet.id == widget.initial?.walletId ||
+          wallet.id == widget.initial?.toWalletId)
+        wallet,
   ];
 
   Wallet? _walletById(String? id) =>
@@ -364,6 +418,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    // Diambil sebelum menunggu: daftar & saldo tetap dimuat ulang walau form
+    // sudah tertutup.
+    final container = ProviderScope.containerOf(context, listen: false);
     for (final field in _order) {
       final message = _problemFor(field, l10n);
       if (message != null) {
@@ -388,8 +445,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       _busy = true;
       _error = null;
     });
+    final editing = widget.initial;
     try {
-      await ref.read(transactionRepositoryProvider).createTransaction(input);
+      final repository = ref.read(transactionRepositoryProvider);
+      if (editing == null) {
+        await repository.createTransaction(input);
+      } else {
+        await repository.updateTransaction(editing.id, input);
+      }
     } on RepositoryException catch (error) {
       if (mounted) {
         setState(() {
@@ -404,11 +467,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       }
       return;
     }
-    // Saldo kantong berubah → muat ulang (dihitung database, D-15).
-    ref
-      ..invalidate(walletOverviewProvider)
-      // Daftar transaksi (semua bulan yang sudah dibuka) dimuat ulang.
-      ..invalidate(monthTransactionsProvider);
+    // Saldo kantong & daftar transaksi berubah → muat ulang.
+    refreshAfterTransactionChange(container);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.transactionSaved)));
@@ -416,6 +476,23 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       context.pop();
     } else {
       context.go(AppRoutes.home);
+    }
+  }
+
+  /// 🗑 di form ubah: sama dengan geser-hapus di daftar (Urungkan 5 detik).
+  Future<void> _delete() async {
+    final editing = widget.initial;
+    if (_busy || editing == null) return;
+    _noteFocus.unfocus();
+    setState(() => _busy = true);
+    final deleted = await deleteTransactionWithUndo(context, editing.id);
+    if (!mounted) return;
+    if (!deleted) {
+      setState(() => _busy = false);
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.transactions);
     }
   }
 
@@ -492,7 +569,22 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       // Keyboard (Catatan) menutup area input saja; baris kolom isian ada di
       // atas sehingga tetap terlihat. Tombol kirim keyboard = Simpan.
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(l10n.addSheetTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.initial == null
+              ? l10n.addSheetTitle
+              : l10n.transactionEditTitle,
+        ),
+        actions: [
+          if (widget.initial != null)
+            IconButton(
+              key: TransactionFormKeys.delete,
+              tooltip: l10n.deleteAction,
+              onPressed: _busy ? null : () => unawaited(_delete()),
+              icon: const TokenIcon(AppIcon.delete),
+            ),
+        ],
+      ),
       body: wallets.isEmpty
           ? Center(
               child: EmptyState(
@@ -1018,6 +1110,7 @@ abstract final class TransactionFormKeys {
   static const time = Key('txForm.time');
   static const calendar = Key('txForm.calendar');
   static const save = Key('txForm.save');
+  static const delete = Key('txForm.delete');
   static const error = Key('txForm.error');
 }
 

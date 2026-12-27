@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 (tab Transaksi: daftar per tanggal + timeline) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a-2 (ubah + geser-hapus/Urungkan) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -416,9 +416,21 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   timeline (lingkaran pekat + garis berhenti sebelum penanda); header tanggal = kartu kecil gaya baris tanggal form
   (nama hari di atas, tanggal di bawah; Sab/Min merah, hari ini aksen); "12.2026" tidak lagi mepet nominal;
   nominal ringkasan, header & baris **tanpa +/−, hanya hijau/merah** (STYLEGUIDE §2.3 pengecualian)
+- Revisi 1 tersimpan di `816a59b`. Revisi 2 (Fillian 28 Des): total harian **bertumpuk** (masuk di atas, keluar di bawah, rata kanan);
+  "12.2026" → **"Des" di atas "2026"** agar tidak terpotong
 **STOP**
 
-#### 2d-2a-2 — Ubah + geser-hapus/Urungkan ⬜ (berikutnya)
+#### 2d-2a-2 — Ubah + geser-hapus/Urungkan (Fillian 27–28 Des) 🚧 menunggu analyze/test Fillian
+- **Ketuk baris** → form "Ubah transaksi" (`/transaction/:id`, dimuat lewat id agar bisa dibuka ulang di web) terisi:
+  tipe, nominal, kategori, kantong (kantong arsip tetap bisa dipakai), Dari | Ke + biaya, tanggal, jam, catatan;
+  Simpan = `updateTransaction` (bukan catat baru); baris penyesuaian tidak membuka form (diubah di halaman kantong 2d-2b)
+- **Geser kiri** → tombol 🗑 merah (geser sedikit lalu lepas = tertutup lagi; ketuk baris saat terbuka = tutup) →
+  hapus tanpa dialog + "Transaksi dihapus · **Urungkan**" 5 detik; 🗑 juga di bilah atas form ubah (hasil sama)
+- Data: hapus = isi `deleted_at` (soft delete D-33), Urungkan = kosongkan lagi; RLS update sudah ada → **tanpa
+  migrasi**; sesudah ubah/hapus/urungkan saldo kantong & semua bulan daftar dimuat ulang
+- Test: geser → hapus → Urungkan, geser sedikit = batal, ubah terisi & tersimpan sebagai ubah (tanggal/jam tetap),
+  hapus dari form, gagal hapus → pesan, baris penyesuaian; unit `CalcExpression.ofUnits`
+**STOP**
 
 #### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2a-2
 - Tab di bawah judul bulan: **Harian** (daftar sekarang) · **Kalender** (grid sebulan, total masuk/keluar per

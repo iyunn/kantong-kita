@@ -59,6 +59,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const TransactionFormScreen(),
       ),
       GoRoute(
+        path: AppRoutes.transactionEditPattern,
+        builder: (_, state) =>
+            TransactionFormScreen(transactionId: state.pathParameters['id']),
+      ),
+      GoRoute(
         path: AppRoutes.categoriesManage,
         builder: (_, _) => const CategoriesScreen(),
       ),

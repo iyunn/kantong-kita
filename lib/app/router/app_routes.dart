@@ -22,6 +22,11 @@ abstract final class AppRoutes {
   /// Catat transaksi — halaman penuh dari tombol ＋ (Tahap 2d-1).
   static const transactionNew = '/transaction/new';
 
+  /// Ubah transaksi — ketuk baris di tab Transaksi (Tahap 2d-2a-2). Didaftar
+  /// sesudah [transactionNew] agar `/transaction/new` tidak dianggap id.
+  static const transactionEditPattern = '/transaction/:id';
+  static String transactionEdit(String id) => '/transaction/$id';
+
   /// Daftar kategori sebagai halaman penuh di atas form transaksi (✏️).
   /// Rute tingkat atas — mendorong rute shell (`/more/categories`) dari
   /// halaman tingkat atas membuat shell dibangun dua kali (kunci halaman

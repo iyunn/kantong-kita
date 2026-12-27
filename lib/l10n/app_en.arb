@@ -367,5 +367,9 @@
   "transactionsDeletedCategory": "Deleted category",
   "transactionsUnknownWallet": "Unknown pocket",
   "transactionsTransferRoute": "{from} → {to}",
-  "transactionsTransferFee": "fee {amount}"
+  "transactionsTransferFee": "fee {amount}",
+  "transactionEditTitle": "Edit transaction",
+  "transactionDeleted": "Transaction deleted",
+  "undoAction": "Undo",
+  "transactionsAdjustmentNotEditable": "Adjustments are edited from the pocket page"
 }

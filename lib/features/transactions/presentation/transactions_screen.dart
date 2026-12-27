@@ -19,6 +19,7 @@ import 'package:kantong_kita/features/onboarding/domain/default_catalog.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_delete.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +50,7 @@ abstract final class TransactionsScreenKeys {
   static const empty = Key('txList.empty');
   static Key day(CalendarDate date) => Key('txList.day.${date.toIso()}');
   static Key row(String id) => Key('txList.row.$id');
+  static Key delete(String id) => Key('txList.delete.$id');
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
@@ -206,12 +208,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         itemBuilder: (context, index) => switch (entries[index]) {
           _DayEntry(:final day) => _DayHeader(day: day),
           _RowEntry(:final transaction, :final first, :final last) =>
-            _TransactionRow(
-              transaction: transaction,
-              categoryById: categoryById,
-              walletById: walletById,
-              lineAbove: !first,
-              lineBelow: !last,
+            _SwipeToDelete(
+              key: ValueKey(transaction.id),
+              id: transaction.id,
+              // Penyesuaian saldo diubah dari halaman kantong (2d-2b).
+              onTap: transaction.type == TransactionType.adjustment
+                  ? null
+                  : () => context
+                        .push(AppRoutes.transactionEdit(transaction.id))
+                        .ignore(),
+              onDelete: () =>
+                  unawaited(deleteTransactionWithUndo(context, transaction.id)),
+              child: _TransactionRow(
+                transaction: transaction,
+                categoryById: categoryById,
+                walletById: walletById,
+                lineAbove: !first,
+                lineBelow: !last,
+              ),
             ),
         },
       ),
@@ -354,7 +368,7 @@ class _SummaryBar extends StatelessWidget {
   }
 }
 
-/// [MIN/27] 12.2026 ··········· 100.000  78.500 (hijau/merah, tanpa +/−).
+/// [MIN/27] Des/2026 ·········· 100.000 (hijau) di atas 78.500 (merah).
 class _DayHeader extends StatelessWidget {
   const _DayHeader({required this.day});
 
@@ -366,8 +380,15 @@ class _DayHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final date = day.date;
     final totals = day.totals;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final monthName = DateFormat.MMM(locale)
+        .format(DateTime(date.year, date.month, date.day));
     final amountStyle = textTheme.bodyMedium?.copyWith(
       fontWeight: FontWeight.w600,
+    );
+    final labelStyle = textTheme.labelSmall?.copyWith(
+      color: tokens.colors.textSecondary,
+      height: 1.2,
     );
 
     return Container(
@@ -381,31 +402,37 @@ class _DayHeader extends StatelessWidget {
         children: [
           _DayBadge(date: date),
           const SizedBox(width: 10),
+          // Bulan di atas tahun (Fillian 27 Des) agar tidak terpotong.
           Expanded(
-            child: Text(
-              '${date.month.toString().padLeft(2, '0')}.${date.year}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(
-                color: tokens.colors.textSecondary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(monthName, maxLines: 1, style: labelStyle),
+                Text('${date.year}', maxLines: 1, style: labelStyle),
+              ],
             ),
           ),
           const SizedBox(width: 12),
-          if (totals.income.minor != 0)
-            _ColoredAmount(
-              totals.income.minor,
-              kind: AmountKind.income,
-              style: amountStyle,
-            ),
-          if (totals.income.minor != 0 && totals.expense.minor != 0)
-            const SizedBox(width: 14),
-          if (totals.expense.minor != 0)
-            _ColoredAmount(
-              totals.expense.minor,
-              kind: AmountKind.expense,
-              style: amountStyle,
-            ),
+          // Total harian bertumpuk: masuk di atas, keluar di bawah.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (totals.income.minor != 0)
+                _ColoredAmount(
+                  totals.income.minor,
+                  kind: AmountKind.income,
+                  style: amountStyle,
+                ),
+              if (totals.expense.minor != 0)
+                _ColoredAmount(
+                  totals.expense.minor,
+                  kind: AmountKind.expense,
+                  style: amountStyle,
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -675,6 +702,113 @@ class _TransactionRow extends StatelessWidget {
 
   static String? _nonEmpty(String? value) =>
       value == null || value.isEmpty ? null : value;
+}
+
+/// Geser baris ke kiri → tombol 🗑 (Tahap 2d-2a-2, keputusan Fillian 27 Des);
+/// ketuk 🗑 = hapus + "Urungkan". Ketuk baris = ubah (atau tutup 🗑 bila
+/// sedang terbuka).
+class _SwipeToDelete extends StatefulWidget {
+  const _SwipeToDelete({
+    required this.id,
+    required this.onTap,
+    required this.onDelete,
+    required this.child,
+    super.key,
+  });
+
+  final String id;
+  final VoidCallback? onTap;
+  final VoidCallback onDelete;
+  final Widget child;
+
+  @override
+  State<_SwipeToDelete> createState() => _SwipeToDeleteState();
+}
+
+class _SwipeToDeleteState extends State<_SwipeToDelete>
+    with SingleTickerProviderStateMixin {
+  static const double _actionWidth = 76;
+
+  /// 0 = tertutup, 1 = 🗑 terlihat penuh. Mengikuti jari.
+  late final AnimationController _open = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  );
+
+  @override
+  void dispose() {
+    _open.dispose();
+    super.dispose();
+  }
+
+  void _drag(DragUpdateDetails details) {
+    _open.value -= (details.primaryDelta ?? 0) / _actionWidth;
+  }
+
+  void _release(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final open = velocity.abs() > 300 ? velocity < 0 : _open.value > 0.5;
+    _settle(open: open);
+  }
+
+  void _settle({required bool open}) =>
+      unawaited(_open.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic));
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tokens.colors;
+    final l10n = context.l10n;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(
+              width: _actionWidth,
+              child: Material(
+                color: colors.danger,
+                child: InkWell(
+                  key: TransactionsScreenKeys.delete(widget.id),
+                  onTap: () {
+                    _settle(open: false);
+                    widget.onDelete();
+                  },
+                  child: Center(
+                    child: TokenIcon(
+                      AppIcon.delete,
+                      color: colors.textOnAccent,
+                      semanticLabel: l10n.deleteAction,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedBuilder(
+          animation: _open,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(-_open.value * _actionWidth, 0),
+            child: child,
+          ),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragUpdate: _drag,
+            onHorizontalDragEnd: _release,
+            onTap: () {
+              if (_open.value > 0) {
+                _settle(open: false);
+              } else {
+                widget.onTap?.call();
+              }
+            },
+            // Latar pekat menutup tombol 🗑 saat tertutup.
+            child: ColoredBox(color: colors.canvas, child: widget.child),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Lingkaran ikon untuk transfer & penyesuaian (tanpa kategori).

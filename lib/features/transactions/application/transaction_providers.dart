@@ -19,3 +19,9 @@ final monthTransactionsProvider =
           .watch(transactionRepositoryProvider)
           .transactionsBetween(month.first, month.last),
     );
+
+/// Satu transaksi untuk form ubah (dibuang saat form ditutup).
+final transactionProvider = FutureProvider.autoDispose
+    .family<Transaction, String>(
+      (ref, id) => ref.watch(transactionRepositoryProvider).transaction(id),
+    );

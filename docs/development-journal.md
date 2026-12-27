@@ -510,3 +510,13 @@ jadi kartu kecil (hari di atas, tanggal di bawah) seperti baris tanggal form; no
 Kalender + Bulanan (dengan minggu) di 2d-2c sesudah ubah/hapus (2d-2a-2); awal bulan bisa diatur (mis. tgl 28);
 Tutup buku digabung ke Tahap 3a Anggaran.
 
+## 2026-12-28 — Tahap 2d-2a-2: ubah + geser-hapus/Urungkan (+ revisi 2 daftar)
+
+Revisi daftar (screenshot Fillian): total harian bertumpuk, "Des" di atas "2026". 2d-2a-2 dikerjakan dalam satu
+putaran atas permintaan Fillian ("sekalian lanjutkan"). Pilihan Claude: 🗑 juga di form ubah dengan Urungkan (bukan
+dialog); form ubah dibuka lewat id (rute `/transaction/:id`, cocok dengan pola `/pocket/:id`); kantong arsip yang
+dipakai transaksi lama tetap muncul di form ubah; penyesuaian tidak bisa diubah dari form (menunggu 2d-2b). Urungkan
+memakai `ProviderContainer` & `ScaffoldMessenger` yang diambil sebelum hapus agar tetap jalan sesudah form ditutup.
+Cek regresi: catat baru tetap `createTransaction` (test lama), invalidasi daftar/saldo dipusatkan di
+`refreshAfterTransactionChange`, `FakeTransactionRepository` kini menyimpan & menyembunyikan yang dihapus.
+

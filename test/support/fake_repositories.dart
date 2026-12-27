@@ -412,7 +412,12 @@ class FakeTransactionRepository implements TransactionRepository {
     listCalls.add((from, to));
     if (listFailure case final failure?) throw RepositoryException(failure);
     return stored
-        .where((t) => !t.occurredOn.isBefore(from) && !t.occurredOn.isAfter(to))
+        .where(
+          (t) =>
+              !deletedIds.contains(t.id) &&
+              !t.occurredOn.isBefore(from) &&
+              !t.occurredOn.isAfter(to),
+        )
         .toList();
   }
 
@@ -436,5 +441,63 @@ class FakeTransactionRepository implements TransactionRepository {
     );
     stored.add(transaction);
     return transaction;
+  }
+
+  /// Id yang dihapus (soft delete) — tidak ikut [transactionsBetween].
+  final Set<String> deletedIds = {};
+  final List<(String, TransactionInput)> updated = [];
+  final List<String> restored = [];
+
+  /// Bila diisi, ubah/hapus/urungkan gagal dengan error ini.
+  RepositoryFailure? changeFailure;
+
+  Transaction _find(String id) {
+    final found = stored.where((t) => t.id == id && !deletedIds.contains(id));
+    if (found.isEmpty) {
+      throw const RepositoryException(RepositoryFailure.notFound);
+    }
+    return found.single;
+  }
+
+  @override
+  Future<Transaction> transaction(String id) async => _find(id);
+
+  @override
+  Future<Transaction> updateTransaction(
+    String id,
+    TransactionInput input,
+  ) async {
+    if (changeFailure case final failure?) throw RepositoryException(failure);
+    final old = _find(id);
+    updated.add((id, input));
+    final next = Transaction(
+      id: id,
+      type: input.type,
+      amount: input.amount,
+      walletId: input.walletId,
+      toWalletId: input.toWalletId,
+      fee: input.fee,
+      categoryId: input.categoryId,
+      occurredOn: input.occurredOn,
+      occurredAt: input.occurredAt,
+      note: input.note,
+      affectsBalance: input.affectsBalance,
+    );
+    stored[stored.indexOf(old)] = next;
+    return next;
+  }
+
+  @override
+  Future<void> deleteTransaction(String id) async {
+    if (changeFailure case final failure?) throw RepositoryException(failure);
+    _find(id);
+    deletedIds.add(id);
+  }
+
+  @override
+  Future<void> restoreTransaction(String id) async {
+    if (changeFailure case final failure?) throw RepositoryException(failure);
+    restored.add(id);
+    deletedIds.remove(id);
   }
 }

@@ -981,4 +981,17 @@ class AppLocalizationsId extends AppLocalizations {
   String transactionsTransferFee(String amount) {
     return 'biaya $amount';
   }
+
+  @override
+  String get transactionEditTitle => 'Ubah transaksi';
+
+  @override
+  String get transactionDeleted => 'Transaksi dihapus';
+
+  @override
+  String get undoAction => 'Urungkan';
+
+  @override
+  String get transactionsAdjustmentNotEditable =>
+      'Penyesuaian diubah dari halaman kantong';
 }

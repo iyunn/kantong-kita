@@ -40,6 +40,10 @@ class CalcExpression {
 
   const CalcExpression.empty() : this._(const [0], const []);
 
+  /// Satu angka (rupiah utuh, tidak minus) — isi awal form ubah (2d-2a-2).
+  factory CalcExpression.ofUnits(int units) =>
+      CalcExpression._([units < 0 ? 0 : units], const []);
+
   /// Angka-angka, rupiah utuh. `numbers.length == ops.length` berarti sedang
   /// menunggu angka sesudah operator terakhir.
   final List<int> numbers;
