@@ -31,17 +31,27 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = ShellTab.fromBranch(navigationShell.currentIndex);
-    return Scaffold(
-      body: navigationShell,
-      // Tombol ＋ mengapung melewati garis atas navigasi bawah (revisi 27 Des).
-      floatingActionButton: _AddButton(
-        key: AppShell.destinationKey(ShellTab.add),
-        onTap: () => _onSelected(context, ShellTab.add),
-      ),
-      floatingActionButtonLocation: const _AddButtonLocation(),
-      bottomNavigationBar: AppNavBar(
-        current: current,
-        onSelected: (tab) => _onSelected(context, tab),
+    final home = ShellTab.home.branch!;
+    // Tombol kembali HP di menu selain Beranda → ke Beranda dulu (kebiasaan
+    // Android); di Beranda → keluar app (Fillian 28 Des). Halaman di atas
+    // menu (form, sub-halaman) ditutup lebih dulu oleh router.
+    return PopScope(
+      canPop: navigationShell.currentIndex == home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(home);
+      },
+      child: Scaffold(
+        body: navigationShell,
+        // Tombol ＋ mengapung melewati garis atas navigasi bawah (revisi 27 Des).
+        floatingActionButton: _AddButton(
+          key: AppShell.destinationKey(ShellTab.add),
+          onTap: () => _onSelected(context, ShellTab.add),
+        ),
+        floatingActionButtonLocation: const _AddButtonLocation(),
+        bottomNavigationBar: AppNavBar(
+          current: current,
+          onSelected: (tab) => _onSelected(context, tab),
+        ),
       ),
     );
   }

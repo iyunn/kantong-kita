@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kantong_kita/app/home_placeholder_screen.dart';
 import 'package:kantong_kita/app/router/app_routes.dart';
+import 'package:kantong_kita/app/router/in_app_back_history.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
@@ -177,6 +179,25 @@ final routerProvider = Provider<GoRouter>((ref) {
     authChanges.dispose();
   });
   return router;
+});
+
+/// Konfigurasi router untuk `MaterialApp.router`. Di web, tombol kembali HP =
+/// kembali satu langkah di dalam app (lihat `in_app_back_history.dart`); di
+/// Android/iOS native perilakunya sudah begitu, jadi [routerProvider] dipakai
+/// apa adanya.
+final appRouterConfigProvider = Provider<RouterConfig<Object>>((ref) {
+  final router = ref.watch(routerProvider);
+  if (!kIsWeb) return router;
+  final information = InAppBackRouteInformationProvider(
+    router.routeInformationProvider,
+  );
+  ref.onDispose(information.dispose);
+  return RouterConfig<Object>(
+    routeInformationProvider: information,
+    routeInformationParser: router.routeInformationParser,
+    routerDelegate: router.routerDelegate,
+    backButtonDispatcher: router.backButtonDispatcher,
+  );
 });
 
 /// Guard login & onboarding:

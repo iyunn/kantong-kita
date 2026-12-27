@@ -17,7 +17,7 @@ class KantongKitaApp extends ConsumerWidget {
     final language = ref.watch(languageProvider);
 
     return MaterialApp.router(
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: ref.watch(appRouterConfigProvider),
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       locale: language.locale,

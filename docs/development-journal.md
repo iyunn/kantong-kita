@@ -520,3 +520,13 @@ memakai `ProviderContainer` & `ScaffoldMessenger` yang diambil sebelum hapus aga
 Cek regresi: catat baru tetap `createTransaction` (test lama), invalidasi daftar/saldo dipusatkan di
 `refreshAfterTransactionChange`, `FakeTransactionRepository` kini menyimpan & menyembunyikan yang dihapus.
 
+## 2026-12-28 — Tahap 2d-2a-3: tombol kembali HP di web (D-48)
+
+Hasil 2d-2a-2: lolos, deploy & push (`ea72c13`). Fillian: tombol kembali HP menelusuri jejak, bukan naik ke menu
+sebelumnya. Penyebab: di web Router Flutter memilih riwayat browser banyak entri dan melaporkan setiap push maupun pop
+sebagai entri baru. Perbaikan: riwayat satu entri + pembungkus provider go_router yang tidak melapor ke browser (cek
+sumber Flutter: hanya `PlatformRouteInformationProvider`/go_router yang memanggil `selectMultiEntryHistory`). Risiko
+yang ditangani: provider go_router tidak tahu ada pop, jadi refresh saat status login berubah bisa membuka ulang
+halaman lama → pembungkus menyimpan lokasi terakhir dari Router. Pilihan Claude: menu selain Beranda → Beranda dulu
+(kebiasaan Android). Belum bisa diuji di browser sungguhan dari sisi Claude — perlu dicek Fillian di HP.
+

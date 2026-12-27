@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a-2 (ubah + geser-hapus/Urungkan) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a-2 ✅; perbaikan tombol kembali HP (web, D-48) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -420,7 +420,7 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   "12.2026" → **"Des" di atas "2026"** agar tidak terpotong
 **STOP**
 
-#### 2d-2a-2 — Ubah + geser-hapus/Urungkan (Fillian 27–28 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-2a-2 — Ubah + geser-hapus/Urungkan (Fillian 27–28 Des) ✅ 28 Des (`ea72c13`)
 - **Ketuk baris** → form "Ubah transaksi" (`/transaction/:id`, dimuat lewat id agar bisa dibuka ulang di web) terisi:
   tipe, nominal, kategori, kantong (kantong arsip tetap bisa dipakai), Dari | Ke + biaya, tanggal, jam, catatan;
   Simpan = `updateTransaction` (bukan catat baru); baris penyesuaian tidak membuka form (diubah di halaman kantong 2d-2b)
@@ -430,6 +430,16 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   migrasi**; sesudah ubah/hapus/urungkan saldo kantong & semua bulan daftar dimuat ulang
 - Test: geser → hapus → Urungkan, geser sedikit = batal, ubah terisi & tersimpan sebagai ubah (tanggal/jam tetap),
   hapus dari form, gagal hapus → pesan, baris penyesuaian; unit `CalcExpression.ofUnits`
+**STOP**
+
+#### 2d-2a-3 — Tombol kembali HP = kembali di dalam app (web, D-48) 🚧 menunggu analyze/test Fillian
+- Masalah (Fillian 28 Des): sesudah mengubah beberapa sub-kategori, tombol kembali HP menelusuri jejak (form yang
+  sudah ditutup muncul lagi), bukan ke daftar kategori — Router Flutter di web menambah entri riwayat browser untuk
+  setiap push **dan** pop
+- Perbaikan: riwayat browser satu entri + provider rute yang tidak melapor ke browser → tombol kembali menutup halaman
+  teratas; menu selain Beranda → Beranda; di Beranda → keluar app. Alamat di bilah browser tidak lagi ikut berubah
+- Test: unit `in_app_back_history_test` (laporan tidak ke browser, refresh login tidak membuka ulang halaman yang
+  ditutup) + widget (form → menu semula → Beranda; ubah sub-kategori lalu kembali → daftar kategori)
 **STOP**
 
 #### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2a-2

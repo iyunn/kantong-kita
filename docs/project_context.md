@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-2a-2: ubah transaksi (ketuk baris) + geser-hapus/Urungkan (menunggu analyze/test); 2d-2a-1 tab Transaksi ✅; berikutnya 2d-2b halaman per kantong lalu 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-2a-3: tombol kembali HP = kembali di dalam app (web, D-48; menunggu analyze/test); 2d-2a-2 ubah + geser-hapus/Urungkan ✅; 2d-2a-1 tab Transaksi ✅; berikutnya 2d-2b halaman per kantong lalu 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 

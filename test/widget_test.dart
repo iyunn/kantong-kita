@@ -322,6 +322,32 @@ void main() {
       expect(find.byType(HomePlaceholderScreen), findsOneWidget);
     });
 
+    testWidgets(
+      'tombol kembali HP: menu lain → Beranda; form → halaman semula',
+      (tester) async {
+        await tester.pumpWidget(_app(repo));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(AppShell.destinationKey(ShellTab.transactions)),
+        );
+        await tester.pumpAndSettle();
+
+        // Form di atas menu Transaksi: kembali = tutup form saja.
+        await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.add)));
+        await tester.pumpAndSettle();
+        expect(find.byType(TransactionFormScreen), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(TransactionFormScreen), findsNothing);
+        expect(find.byType(TransactionsScreen), findsOneWidget);
+
+        // Menu selain Beranda: kembali = ke Beranda (bukan keluar app).
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+      },
+    );
+
     testWidgets('tombol ＋ membuka Catat transaksi, kembali ke halaman semula', (
       tester,
     ) async {
@@ -1089,6 +1115,25 @@ void main() {
 
       await tapAndSettle(tester, find.text('Pemasukan'));
       expect(find.text('Gaji'), findsOneWidget);
+    });
+
+    testWidgets('ubah beberapa sub lalu tombol kembali HP → daftar kategori', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Mobil'));
+      for (final id in ['fuel', 'service']) {
+        await tapAndSettle(tester, find.byKey(CategoryListKeys.editKey(id)));
+        expect(find.byType(CategoryFormScreen), findsOneWidget);
+        await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+        expect(find.byType(CategorySubsScreen), findsOneWidget);
+      }
+      // Satu kali kembali = naik satu tingkat, bukan ke form yang tadi.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(CategoryFormScreen), findsNothing);
+      expect(find.byType(CategorySubsScreen), findsNothing);
+      expect(find.byType(CategoriesScreen), findsOneWidget);
     });
 
     testWidgets('ketuk kategori → halaman sub-kategori (bukan langsung ubah)', (
