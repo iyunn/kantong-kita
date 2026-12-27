@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+import 'package:flutter/services.dart'
+    show HapticFeedback, LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -524,42 +525,64 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
                   ),
                 ),
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      _rowHeight = _fitRowHeight(constraints.maxHeight);
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: AnimatedBuilder(
+                  // Geser kanan/kiri di kolom isian & area input = ganti tipe
+                  // (jari tidak perlu naik ke atas — Fillian 27 Des).
+                  child: GestureDetector(
+                    key: TransactionFormKeys.typeSwipe,
+                    behavior: HitTestBehavior.translucent,
+                    onHorizontalDragEnd: (details) =>
+                        _swipeType(details.primaryVelocity ?? 0),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        _rowHeight = _fitRowHeight(constraints.maxHeight);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: AnimatedBuilder(
+                                animation: _drawer,
+                                builder: (context, _) => _fieldRows(l10n),
+                              ),
+                            ),
+                            AnimatedBuilder(
                               animation: _drawer,
-                              builder: (context, _) => _fieldRows(l10n),
+                              builder: (context, _) => _DrawerHandle(
+                                progress: _drawer.value,
+                                onTap: () => _settleDrawer(open: !_drawerOpen),
+                                onDragUpdate: _dragDrawer,
+                                onDragEnd: _releaseDrawer,
+                              ),
                             ),
-                          ),
-                          AnimatedBuilder(
-                            animation: _drawer,
-                            builder: (context, _) => _DrawerHandle(
-                              progress: _drawer.value,
-                              onTap: () => _settleDrawer(open: !_drawerOpen),
-                              onDragUpdate: _dragDrawer,
-                              onDragEnd: _releaseDrawer,
+                            Expanded(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 160),
+                                child: _inputArea(l10n),
+                              ),
                             ),
-                          ),
-                          Expanded(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 160),
-                              child: _inputArea(l10n),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
             ),
     );
+  }
+
+  /// Geser ke kiri = tipe berikutnya (Keluar → Masuk → Transfer), ke kanan =
+  /// sebelumnya; berhenti di ujung (tidak berputar).
+  void _swipeType(double velocity) {
+    if (_busy || velocity.abs() < 300) return;
+    final index = formTransactionTypes.indexOf(_type);
+    if (index < 0) return;
+    final next = index + (velocity < 0 ? 1 : -1);
+    if (next < 0 || next >= formTransactionTypes.length) return;
+    HapticFeedback.selectionClick().ignore();
+    _setType(formTransactionTypes[next]);
   }
 
   /// Tinggi baris kolom isian agar semua kolom + pegangan + keypad (ukuran
@@ -972,6 +995,7 @@ abstract final class TransactionFormKeys {
   static Key stepKey(TransactionField field) =>
       Key('txForm.step.${field.name}');
   static const rows = Key('txForm.rows');
+  static const typeSwipe = Key('txForm.typeSwipe');
   static const weekPager = Key('txForm.weekPager');
   static const allFields = Key('txForm.allFields');
   static const drawerHandle = Key('txForm.drawerHandle');

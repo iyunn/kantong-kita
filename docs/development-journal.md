@@ -485,3 +485,8 @@ Revisi 2d-1i (screenshot HP Fillian): baris atas keypad terpotong ~13–19dp (ke
 saat pesan merah muncul di bawah kolom. Keputusan Fillian: pesan di dalam kolom bermasalah; ruang diambil dari tinggi
 kolom isian (otomatis, hanya di layar sempit). Ditambah tes ukuran HP 360×800 (keypad utuh, pesan tidak menggeser).
 
+Revisi 2d-1i (Fillian 27 Des): geser horizontal di kolom isian & area input mengganti tipe agar jari tidak perlu ke
+atas. Pilihan Claude: tidak berputar di ujung; Catatan tetap memakai geseran untuk teks. Cek regresi: ganti tipe lewat
+`_setType` yang sama (kategori direset bila jenis berbeda, kolom transfer → Nominal), geser vertikal baris & pegangan
+laci tetap (arah berbeda di gesture arena), baris tanggal di luar area geser.
+

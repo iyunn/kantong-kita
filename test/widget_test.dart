@@ -1579,6 +1579,39 @@ void main() {
       expect(tester.getRect(one), before);
     });
 
+    testWidgets('geser kanan/kiri di area bawah = ganti tipe', (tester) async {
+      await openForm(tester);
+      Future<void> swipe(Finder on, double dx) async {
+        await tester.fling(on, Offset(dx, 0), 1000);
+        await tester.pumpAndSettle();
+      }
+
+      await type(tester, ['5', '000']);
+      // Kiri di keypad: Keluar → Masuk (nominal tetap; keypad tetap bisa
+      // diketuk).
+      await swipe(find.byKey(AmountPad.digitKey('5')), -200);
+      await goTo(tester, TransactionField.category);
+      expect(category('salary'), findsOneWidget);
+      expect(category('food'), findsNothing);
+      // Kiri di kolom isian: Masuk → Transfer (Dari | Ke muncul).
+      await swipe(find.byKey(TransactionFormKeys.amountField), -200);
+      expect(find.byKey(TransactionFormKeys.toWalletField), findsOneWidget);
+      // Ujung: tetap Transfer.
+      await swipe(find.byKey(TransactionFormKeys.amountField), -200);
+      expect(find.byKey(TransactionFormKeys.toWalletField), findsOneWidget);
+      // Kanan dua kali: Transfer → Masuk → Keluar.
+      await swipe(find.byKey(TransactionFormKeys.amountField), 200);
+      expect(find.byKey(TransactionFormKeys.toWalletField), findsNothing);
+      await swipe(find.byKey(TransactionFormKeys.amountField), 200);
+      await goTo(tester, TransactionField.category);
+      expect(category('food'), findsOneWidget);
+      // Ketukan biasa tetap jalan.
+      await goTo(tester, TransactionField.amount);
+      await type(tester, ['1']);
+      // Nominal tidak hilang saat ganti tipe.
+      expect(find.text('\u2212Rp50.001'), findsOneWidget);
+    });
+
     testWidgets('bawaan semua kolom terlihat; Perbesar = satu kolom aktif', (
       tester,
     ) async {

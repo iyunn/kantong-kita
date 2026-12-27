@@ -388,6 +388,8 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
 - Revisi (Fillian 27 Des, HP 360×800): pesan masalah tampil **di dalam kolom bermasalah** (garis merah + "Nominal ·
   Isi nominal dulu"; gagal menyimpan → kolom Catatan) — tidak lagi mendorong keypad; baris kolom isian otomatis
   memendek (64 → min 52dp) di layar sempit agar keypad selalu utuh tanpa digulir; tinggi pegangan laci tetap 32dp
+- Geser kanan/kiri di kolom isian & area input = ganti tipe (kiri: Keluar → Masuk → Transfer, kanan: sebaliknya;
+  berhenti di ujung, getar ringan; isian lain tetap). Di dalam kolom Catatan geseran tetap untuk teks (kursor)
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜
