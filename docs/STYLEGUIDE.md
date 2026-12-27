@@ -124,6 +124,10 @@ memanjang; warna tetap 13 bulatan. Kartu **Total** di layar Kantong memakai kart
   penting (teks utama, teks sekunder, teks di aksen) — tidak memblokir.
 - Uang tidak hanya dibedakan warna: selalu ada tanda (`−Rp25.000`, `+Rp8.500.000`) atau ikon tipe.
 - Nominal di daftar memakai `textPrimary`; warna tipe hanya di tanda/ikon. Ringkasan & grafik boleh berwarna penuh.
+- **Pengecualian tab Transaksi** (keputusan Fillian 27 Des, 2d-2a-1): nominal ringkasan bulan, header tanggal & baris
+  **tanpa tanda +/−, hanya warna** (`income` hijau, `expense` merah, `transfer`); pembeda selain warna = label kolom
+  ringkasan, urutan tetap (masuk kiri, keluar kanan) dan penanda kategori/ikon tipe di baris; pembaca layar tetap
+  membaca "Pemasukan …"/"Pengeluaran …". Selisih & penyesuaian tetap bertanda minus bila negatif.
 
 ---
 

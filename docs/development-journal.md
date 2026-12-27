@@ -503,3 +503,10 @@ Supabase) — tanpa migrasi. Cek regresi: test lama "pindah ke Transaksi" digant
 kini meng-invalidate daftar; `FakeCategoryRepository.deleteCategory` menyimpan yang dihapus; tidak ada perubahan
 database.
 
+Revisi 2d-2a-1 (screenshot HP Fillian + referensi Money Manager Bulanan/Kalender/Tutup buku): ikon transfer
+transparan sehingga garis timeline tembus → lingkaran pekat + garis berhenti 18dp dari tengah penanda; header tanggal
+jadi kartu kecil (hari di atas, tanggal di bawah) seperti baris tanggal form; nominal tanpa +/− hanya warna (STYLEGUIDE
+§2.3 diberi pengecualian; pembaca layar tetap menyebut Pemasukan/Pengeluaran). Keputusan Fillian untuk tampilan baru:
+Kalender + Bulanan (dengan minggu) di 2d-2c sesudah ubah/hapus (2d-2a-2); awal bulan bisa diatur (mis. tgl 28);
+Tutup buku digabung ke Tahap 3a Anggaran.
+

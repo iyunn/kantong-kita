@@ -2151,8 +2151,9 @@ void main() {
         find.byKey(TransactionsScreenKeys.previousMonth),
       );
       // Ringkasan: biaya admin ikut pengeluaran, nominal transfer tidak.
-      expect(textOf(tester, TransactionsScreenKeys.income), '+Rp100.000');
-      expect(textOf(tester, TransactionsScreenKeys.expense), '\u2212Rp31.500');
+      // Tanpa tanda +/−, dibedakan warna (Fillian 27 Des).
+      expect(textOf(tester, TransactionsScreenKeys.income), 'Rp100.000');
+      expect(textOf(tester, TransactionsScreenKeys.expense), 'Rp31.500');
       expect(textOf(tester, TransactionsScreenKeys.net), 'Rp68.500');
 
       // Tanggal terbaru di atas; dalam sehari jam terbaru di atas.
@@ -2173,7 +2174,8 @@ void main() {
       expect(e1, contains('08:30'));
       expect(e1, contains('Mobil › Bensin'));
       expect(e1, contains('Pertamina · BCA'));
-      expect(e1, contains('\u2212Rp25.000'));
+      expect(e1, contains('Rp25.000'));
+      expect(e1, isNot(contains('\u2212')));
       final t1 = textOf(tester, TransactionsScreenKeys.row('t1'));
       expect(t1, contains('BCA → Dompet'));
       expect(t1, contains('biaya Rp2.500'));
@@ -2186,8 +2188,11 @@ void main() {
       expect(categories.deletedCalls, 1);
       // Total harian di header tanggal.
       final day12 = textOf(tester, TransactionsScreenKeys.day(d12));
-      expect(day12, contains('+Rp100.000'));
-      expect(day12, contains('\u2212Rp27.500'));
+      // Nama hari di atas tanggal (gaya baris tanggal form catat).
+      expect(day12, matches(RegExp(r'^[A-Z]+\|12\|')));
+      expect(day12, contains('Rp100.000'));
+      expect(day12, contains('Rp27.500'));
+      expect(day12, isNot(contains('+')));
 
       // › kembali ke bulan ini.
       await tapAndSettle(tester, find.byKey(TransactionsScreenKeys.nextMonth));
@@ -2211,7 +2216,7 @@ void main() {
         textOf(tester, TransactionsScreenKeys.row('t-1')),
         contains('Makan & Minum'),
       );
-      expect(textOf(tester, TransactionsScreenKeys.expense), '\u2212Rp9');
+      expect(textOf(tester, TransactionsScreenKeys.expense), 'Rp9');
     });
 
     testWidgets('daftar: gagal memuat → Coba lagi', (tester) async {

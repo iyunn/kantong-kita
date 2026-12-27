@@ -412,7 +412,21 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   mencatat; tarik ke bawah = muat ulang; tanpa migrasi (indeks `transactions_user_day_idx` sudah ada)
 - Test: unit `transaction_list_test` (total, urutan, bulan) + widget (urutan & ringkasan, transfer/biaya,
   kategori dihapus, catat dari ＋ langsung muncul, gagal memuat → Coba lagi)
+- ✅ Dicek Fillian di HP 27 Des (`66efe1e`). Revisi (Fillian 27 Des): ikon transfer tidak lagi ditembus garis
+  timeline (lingkaran pekat + garis berhenti sebelum penanda); header tanggal = kartu kecil gaya baris tanggal form
+  (nama hari di atas, tanggal di bawah; Sab/Min merah, hari ini aksen); "12.2026" tidak lagi mepet nominal;
+  nominal ringkasan, header & baris **tanpa +/−, hanya hijau/merah** (STYLEGUIDE §2.3 pengecualian)
 **STOP**
+
+#### 2d-2a-2 — Ubah + geser-hapus/Urungkan ⬜ (berikutnya)
+
+#### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2a-2
+- Tab di bawah judul bulan: **Harian** (daftar sekarang) · **Kalender** (grid sebulan, total masuk/keluar per
+  tanggal, ketuk tanggal → transaksinya) · **Bulanan** (bulan-bulan dalam setahun, bulan berjalan dirinci per minggu)
+- **Awal bulan bisa diatur** (mis. tanggal 28, seperti periode gajian) — pengaturan di Lainnya; ringkasan, daftar,
+  kalender & bulanan mengikuti periode itu
+- "Tutup buku" (laporan akhir bulan: progres anggaran, pengeluaran per jenis kantong, banding bulan lalu) →
+  **digabung ke Tahap 3a Anggaran**
 
 ### 2d-2 … 2d-4 (sisa) ⬜
 - Halaman per kantong: statistik kantong + **edit saldo** (transaksi penyesuaian, kategori otomatis "Penyesuaian
@@ -425,6 +439,8 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
 
 ## Tahap 3a — Anggaran ⬜
 - `budgets` (migrasi + RLS + uji); fungsi status anggaran (D-35); `BudgetRing`/`BudgetBar`
+- **Tutup buku** di tab Transaksi (referensi Money Manager, keputusan Fillian 27 Des): progres anggaran per kategori,
+  pengeluaran per jenis kantong, perbandingan dengan bulan lalu
 **Selesai bila:** sisa anggaran benar saat transaksi ditambah/diubah/dihapus.
 **STOP**
 

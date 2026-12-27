@@ -323,29 +323,28 @@ class _SummaryBar extends StatelessWidget {
         children: [
           cell(
             l10n.transactionsMonthIncome,
-            AmountText(
+            _ColoredAmount(
               totals.income.minor,
               key: TransactionsScreenKeys.income,
               kind: AmountKind.income,
-              colored: true,
               style: valueStyle,
             ),
           ),
           cell(
             l10n.transactionsMonthExpense,
-            AmountText(
+            _ColoredAmount(
               totals.expense.minor,
               key: TransactionsScreenKeys.expense,
               kind: AmountKind.expense,
-              colored: true,
               style: valueStyle,
             ),
           ),
           cell(
             l10n.transactionsMonthNet,
-            AmountText(
+            _ColoredAmount(
               totals.net.minor,
               key: TransactionsScreenKeys.net,
+              kind: AmountKind.neutral,
               style: valueStyle,
             ),
           ),
@@ -355,7 +354,7 @@ class _SummaryBar extends StatelessWidget {
   }
 }
 
-/// 18 [Jum] 12.2026 ············ +100.000  −78.500
+/// [MIN/27] 12.2026 ··········· 100.000  78.500 (hijau/merah, tanpa +/−).
 class _DayHeader extends StatelessWidget {
   const _DayHeader({required this.day});
 
@@ -365,72 +364,161 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final date = day.date;
-    final weekend = date.weekday >= DateTime.saturday;
-    final dayName = DateFormat.E(locale)
-        .format(DateTime(date.year, date.month, date.day));
     final totals = day.totals;
-    final amountStyle = textTheme.bodySmall?.copyWith(
+    final amountStyle = textTheme.bodyMedium?.copyWith(
       fontWeight: FontWeight.w600,
     );
 
     return Container(
       key: TransactionsScreenKeys.day(date),
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: tokens.colors.line)),
       ),
       child: Row(
         children: [
-          Text(
-            '${date.day}',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: weekend
-                  ? tokens.colors.danger
-                  : tokens.colors.textSecondary,
-              borderRadius: BorderRadius.circular(4),
-            ),
+          _DayBadge(date: date),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              dayName,
+              '${date.month.toString().padLeft(2, '0')}.${date.year}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: textTheme.labelSmall?.copyWith(
-                color: tokens.colors.textOnAccent,
-                fontWeight: FontWeight.w600,
+                color: tokens.colors.textSecondary,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            '${date.month.toString().padLeft(2, '0')}.${date.year}',
-            style: textTheme.labelSmall?.copyWith(
-              color: tokens.colors.textSecondary,
-            ),
-          ),
-          const Spacer(),
+          const SizedBox(width: 12),
           if (totals.income.minor != 0)
-            AmountText(
+            _ColoredAmount(
               totals.income.minor,
               kind: AmountKind.income,
-              colored: true,
               style: amountStyle,
             ),
           if (totals.income.minor != 0 && totals.expense.minor != 0)
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
           if (totals.expense.minor != 0)
-            AmountText(
+            _ColoredAmount(
               totals.expense.minor,
               kind: AmountKind.expense,
-              colored: true,
               style: amountStyle,
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Kartu tanggal kecil bergaya baris tanggal form Catat transaksi: pita hari
+/// di atas (MIN), tanggal di bawah (27). Sab/Min merah, hari ini aksen.
+class _DayBadge extends StatelessWidget {
+  const _DayBadge({required this.date});
+
+  final CalendarDate date;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final textTheme = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final name = DateFormat.E(locale)
+        .format(DateTime(date.year, date.month, date.day))
+        .toUpperCase();
+    final today = date == CalendarDate.today();
+    final weekend = date.weekday >= DateTime.saturday;
+    final (Color band, Color bandText, Color number) = today
+        ? (colors.accent, colors.textOnAccent, colors.accent)
+        : weekend
+        ? (colors.expense, colors.textOnAccent, colors.expense)
+        : (colors.accentSoft, colors.accent, colors.textPrimary);
+    final radius = BorderRadius.circular(tokens.shape.radiusSm + 2);
+
+    return Container(
+      width: 42,
+      height: 46,
+      decoration: BoxDecoration(
+        color: today ? colors.accentSoft : colors.surface,
+        borderRadius: radius,
+        border: Border.all(color: today ? colors.accent : colors.line),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(
+          children: [
+            Container(
+              height: 16,
+              width: double.infinity,
+              color: band,
+              alignment: Alignment.center,
+              child: Text(
+                name,
+                style: textTheme.labelSmall?.copyWith(
+                  color: bandText,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  height: 1,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(
+                  '${date.day}',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: number,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nominal tanpa tanda +/−, dibedakan warna: pemasukan hijau, pengeluaran
+/// merah, transfer biru (permintaan Fillian 27 Des). Pembaca layar tetap
+/// mendengar "Pemasukan …" / "Pengeluaran …"; [AmountKind.neutral] tetap
+/// bertanda minus bila negatif.
+class _ColoredAmount extends StatelessWidget {
+  const _ColoredAmount(this.minor, {required this.kind, this.style, super.key});
+
+  final int minor;
+  final AmountKind kind;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tokens.colors;
+    final l10n = context.l10n;
+    final full = formatRupiah(minor.abs());
+    final color = switch (kind) {
+      AmountKind.income => colors.income,
+      AmountKind.expense => colors.expense,
+      AmountKind.transfer => colors.transfer,
+      AmountKind.neutral => colors.textPrimary,
+    };
+    final semantics = switch (kind) {
+      AmountKind.income => l10n.amountIncomeSemantics(full),
+      AmountKind.expense => l10n.amountExpenseSemantics(full),
+      _ when minor < 0 => l10n.amountNegativeSemantics(full),
+      _ => full,
+    };
+    final base =
+        style ??
+        Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 16);
+    return Text(
+      kind == AmountKind.neutral ? formatRupiah(minor) : full,
+      maxLines: 1,
+      style: base?.copyWith(color: color),
+      semanticsLabel: semantics,
     );
   }
 }
@@ -578,7 +666,7 @@ class _TransactionRow extends StatelessWidget {
           const SizedBox(width: 8),
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: AmountText(t.amount.minor, kind: kind),
+            child: _ColoredAmount(t.amount.minor, kind: kind),
           ),
         ],
       ),
@@ -601,7 +689,11 @@ class _IconMarker extends StatelessWidget {
     width: 30,
     height: 30,
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
+      // Pekat (dicampur warna latar) agar garis timeline tidak tembus.
+      color: Color.alphaBlend(
+        color.withValues(alpha: 0.14),
+        context.tokens.colors.canvas,
+      ),
       shape: BoxShape.circle,
     ),
     alignment: Alignment.center,
@@ -624,6 +716,9 @@ class _TimelinePainter extends CustomPainter {
   static const double _dash = 3;
   static const double _gap = 3;
 
+  /// Garis berhenti sebelum penanda (30dp) + jarak 3dp.
+  static const double _markerGap = 18;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -642,8 +737,8 @@ class _TimelinePainter extends CustomPainter {
       }
     }
 
-    if (above) dashed(0, mid);
-    if (below) dashed(mid, size.height);
+    if (above) dashed(0, mid - _markerGap);
+    if (below) dashed(mid + _markerGap, size.height);
   }
 
   @override
