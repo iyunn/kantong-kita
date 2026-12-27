@@ -770,7 +770,9 @@ void main() {
       expect(restored.includeInTotal, isTrue);
     });
 
-    testWidgets('total per grup selalu rata kanan', (tester) async {
+    testWidgets('total per grup rata kanan, sejajar saldo kantong', (
+      tester,
+    ) async {
       await openPockets(tester);
       // Pribadi (nama pendek), Usaha Sampingan (nama panjang), Tanpa grup.
       final rights = [
@@ -790,6 +792,9 @@ void main() {
       ];
       expect(rights[1], moreOrLessEquals(rights[0], epsilon: 0.5));
       expect(rights[2], moreOrLessEquals(rights[0], epsilon: 0.5));
+      // ...dan sejajar dengan saldo kantong di kartu (BCA).
+      final walletRight = tester.getTopRight(find.text('Rp2.800.000')).dx;
+      expect(rights[0], moreOrLessEquals(walletRight, epsilon: 0.5));
     });
 
     // Kelola grup (Tahap 2c-3c).

@@ -353,4 +353,7 @@ sudah usang di material_ui → `onReorderItem` (indeks sudah disesuaikan). `Drop
 `Flexible` (nama) + `Spacer` membagi sisa ruang sama rata, jadi nominal bergeser mengikuti panjang nama. Perbaikan:
 nama + › dibungkus `Expanded`, nominal menempel kanan; test membandingkan tepi kanan nominal tiga grup.
 **2c-3 selesai.**
+Fillian: masih belum rata. Posisi di screenshot sama persis dengan build lama → HP masih memakai versi lama (tarik
+untuk muat ulang hanya memuat ulang data, bukan kode app; perlu tutup & buka ulang). Sekalian: padding kanan judul
+grup 24 = padding kanan ListTile M3, jadi total grup sejajar dengan saldo kantong; test ikut memeriksanya.
 

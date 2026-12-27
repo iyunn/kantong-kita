@@ -176,7 +176,9 @@ class _SectionHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final group = section.group;
     final row = Padding(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+      // Kanan 24 = padding kanan ListTile M3 di kartu kantong, jadi total grup
+      // sejajar dengan saldo kantong di bawahnya.
+      padding: const EdgeInsets.fromLTRB(4, 12, 24, 8),
       child: Row(
         children: [
           if (group?.marker != null) ...[
