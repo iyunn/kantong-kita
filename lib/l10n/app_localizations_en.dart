@@ -891,10 +891,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionNoteOptionalLabel => 'Note (optional)';
 
   @override
-  String get transactionShowAllFields => 'Show all fields';
+  String get transactionInputEnlarge => 'Enlarge';
 
   @override
-  String get transactionHideFields => 'Hide';
+  String get transactionInputShrink => 'Shrink';
 
   @override
   String get transactionTypeShortExpense => 'Out';
@@ -950,7 +950,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionManageCategories => 'Manage categories';
-
-  @override
-  String get keypadCalculator => 'Calculator';
 }

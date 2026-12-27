@@ -856,11 +856,14 @@
   },
   "transactionNoteHint": "Catatan…",
   "transactionNoteOptionalLabel": "Catatan (opsional)",
-  "transactionShowAllFields": "Lihat semua kolom",
-  "@transactionShowAllFields": {
-    "description": "Pegangan laci area input form catat: turunkan untuk melihat semua kolom isian."
+  "transactionInputEnlarge": "Perbesar",
+  "@transactionInputEnlarge": {
+    "description": "Pegangan area input form catat: perbesar area input (kolom isian jadi satu kolom aktif)."
   },
-  "transactionHideFields": "Sembunyikan",
+  "transactionInputShrink": "Perkecil",
+  "@transactionInputShrink": {
+    "description": "Pegangan area input form catat: perkecil area input (semua kolom isian terlihat)."
+  },
   "transactionTypeShortExpense": "Keluar",
   "@transactionTypeShortExpense": {
     "description": "Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER)."
@@ -918,9 +921,5 @@
   "transactionManageCategories": "Kelola kategori",
   "@transactionManageCategories": {
     "description": "Tooltip tombol ✏️ panel kategori."
-  },
-  "keypadCalculator": "Kalkulator",
-  "@keypadCalculator": {
-    "description": "Label pembaca layar tombol 🧮 (buka/tutup + − × ÷ =)."
   }
 }

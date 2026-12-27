@@ -888,10 +888,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionNoteOptionalLabel => 'Catatan (opsional)';
 
   @override
-  String get transactionShowAllFields => 'Lihat semua kolom';
+  String get transactionInputEnlarge => 'Perbesar';
 
   @override
-  String get transactionHideFields => 'Sembunyikan';
+  String get transactionInputShrink => 'Perkecil';
 
   @override
   String get transactionTypeShortExpense => 'Keluar';
@@ -947,7 +947,4 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get transactionManageCategories => 'Kelola kategori';
-
-  @override
-  String get keypadCalculator => 'Kalkulator';
 }

@@ -471,3 +471,13 @@ baru sendiri bergulir → viewport tanpa batas tinggi. Daftar kini memakai `Refr
 masukan Fillian: animasi laci kurang halus → laci mengikuti jari & menempel; kategori di area input bersudut 6 dan
 induk bersub jadi dropdown (sesuai lampiran, gaya app).
 
+Hasil 2c-4b: lolos, deploy & push (`db0663d`).
+
+## 2026-12-27 — Tahap 2d-1i: area input kecil bawaan + keypad operator
+
+Fillian: laci bawaan "tertutup/kecil" (semua kolom isian terlihat), label pegangan "Perbesar"/"Perkecil"; keypad
+baru sesuai lampiran (operator ÷ × + − di kolom 4, ⌫ = ✓ di kolom 5, tanpa tombol kalkulator); kolom Catatan
+tertutup keyboard saat semua kolom terlihat. Pilihan Claude: saat Catatan difokuskan dalam mode semua kolom, area
+input membesar sementara lalu kembali; ✓ keypad tetap "selesai isi nominal" (ke kolom berikutnya), simpan tetap dari
+Catatan.
+

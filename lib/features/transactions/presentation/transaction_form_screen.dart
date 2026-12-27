@@ -113,14 +113,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   /// dipakai langsung — keputusan Fillian 27 Des).
   String? _categoryId;
 
-  /// Laci area input diturunkan → semua kolom isian terlihat (2d-1h).
-  bool _drawerOpen = false;
+  /// Pilihan user: area input kecil → **semua kolom isian terlihat**
+  /// (bawaan, Fillian 27 Des) atau area input besar → satu kolom aktif.
+  bool _drawerOpen = true;
 
-  /// 0 = ringkas (satu kolom), 1 = semua kolom. Mengikuti jari saat pegangan
-  /// ditarik, lalu menempel ke 0/1 (2d-1h: animasi laci lebih halus).
+  /// Mengetik Catatan saat semua kolom terlihat: sementara diperbesar agar
+  /// kolom Catatan tidak tertutup keyboard; kembali saat selesai.
+  bool _compactForNote = false;
+
+  /// 0 = area input besar (satu kolom), 1 = area input kecil (semua kolom).
+  /// Mengikuti jari saat pegangan ditarik, lalu menempel ke 0/1.
   late final AnimationController _drawer = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 280),
+    value: 1,
   );
   CalendarDate _date = CalendarDate.today();
 
@@ -130,22 +136,28 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
 
-  /// Baris kolom isian (satu terlihat). Saat app sendiri yang menggulir,
-  /// pergantian halaman tidak dianggap pilihan user.
-  final _rowsController = PageController();
-  int _syncToken = 0;
-  bool _syncing = false;
-
   bool _busy = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    // Ketuk langsung kolom Catatan → jadi kolom aktif.
     _noteFocus.addListener(() {
-      if (_noteFocus.hasFocus && _field != TransactionField.note) {
-        setState(() => _field = TransactionField.note);
+      if (_noteFocus.hasFocus) {
+        // Ketuk langsung kolom Catatan → jadi kolom aktif.
+        if (_field != TransactionField.note) {
+          setState(() => _field = TransactionField.note);
+        }
+        // Keyboard akan muncul: tampilkan Catatan di paling atas.
+        if (_drawer.value > 0) {
+          _compactForNote = true;
+          unawaited(_drawer.animateTo(0, curve: Curves.easeOutCubic));
+        }
+      } else if (_compactForNote) {
+        _compactForNote = false;
+        if (_drawerOpen && mounted) {
+          unawaited(_drawer.animateTo(1, curve: Curves.easeOutCubic));
+        }
       }
     });
   }
@@ -154,7 +166,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   void dispose() {
     _note.dispose();
     _noteFocus.dispose();
-    _rowsController.dispose();
     _drawer.dispose();
     super.dispose();
   }
@@ -241,7 +252,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   /// (pindah otomatis sesudah memilih kantong tidak memunculkan keyboard).
   void _go(TransactionField field, {bool focusNote = true}) {
     if (_busy) return;
-    final wasOpen = _drawer.value > 0;
     setState(() {
       _field = field;
       _error = null;
@@ -250,12 +260,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       _noteFocus.requestFocus();
     } else if (_noteFocus.hasFocus) {
       _noteFocus.unfocus();
-    }
-    // Memilih kolom dari laci yang turun → laci naik lagi.
-    if (wasOpen) {
-      _settleDrawer(open: false);
-    } else {
-      _syncRows();
     }
   }
 
@@ -267,6 +271,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   void _dragDrawer(double delta) {
     if (_busy) return;
     if (_noteFocus.hasFocus) _noteFocus.unfocus();
+    _compactForNote = false;
     final travel = _allRowsHeight - _fieldRowHeight;
     _drawer.value = (_drawer.value + delta / travel).clamp(0.0, 1.0);
   }
@@ -283,51 +288,19 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   void _settleDrawer({required bool open}) {
     if (_busy) return;
     if (open && _noteFocus.hasFocus) _noteFocus.unfocus();
+    _compactForNote = false;
     setState(() => _drawerOpen = open);
-    unawaited(
-      _drawer.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic).whenComplete(
-        () {
-          // Kembali ringkas: baris kolom isian tampil di kolom aktif.
-          if (!open && mounted) _syncRows(animate: false);
-        },
-      ),
-    );
+    unawaited(_drawer.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic));
   }
 
-  /// Gulir baris kolom isian ke kolom aktif (sesudah frame).
-  void _syncRows({bool animate = true}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_rowsController.hasClients) return;
-      final target = _rowOf(_field);
-      if (target < 0 || _rowsController.page?.round() == target) return;
-      final token = ++_syncToken;
-      _syncing = true;
-      void done() {
-        if (mounted && token == _syncToken) _syncing = false;
-      }
-
-      if (!animate) {
-        _rowsController.jumpToPage(target);
-        done();
-        return;
-      }
-      unawaited(
-        _rowsController
-            .animateToPage(
-              target,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-            )
-            .whenComplete(done),
-      );
-    });
-  }
-
-  /// User menggeser baris kolom isian → kolom di baris itu jadi aktif.
-  void _onRowChanged(int index) {
-    if (_syncing || index >= _rows.length) return;
-    final row = _rows[index];
-    if (!row.contains(_field)) _go(row.first, focusNote: false);
+  /// Area input besar: geser baris kolom isian naik/turun = kolom
+  /// berikutnya/sebelumnya.
+  void _swipeRows(double velocity) {
+    if (_drawer.value > 0 || velocity.abs() < 200) return;
+    final rows = _rows;
+    final index = _rowOf(_field) + (velocity < 0 ? 1 : -1);
+    if (index < 0 || index >= rows.length) return;
+    _go(rows[index].first, focusNote: false);
   }
 
   /// Sesudah memilih (kategori/kantong): langsung ke kolom berikutnya.
@@ -372,11 +345,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       _type = type;
       _error = null;
     });
-    if (_order.contains(_field)) {
-      _syncRows(animate: false);
-    } else {
-      _go(TransactionField.amount);
-    }
+    if (!_order.contains(_field)) _go(TransactionField.amount);
   }
 
   Future<void> _save() async {
@@ -577,65 +546,58 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
     );
   }
 
-  /// Satu baris kolom isian yang bisa digeser naik/turun + titik penanda;
-  /// laci diturunkan → semua kolom tampil bertumpuk.
+  /// Kolom isian + titik penanda. Area input kecil (bawaan) → semua kolom
+  /// bertumpuk; area input besar → hanya kolom aktif (geser naik/turun /
+  /// ketuk titik untuk pindah).
   Widget _fieldRows(AppLocalizations l10n) {
     final tokens = context.tokens;
     final rows = _rows;
     final active = _rowOf(_field);
     final t = _drawer.value;
-    if (t > 0) {
-      // Laci bergerak / terbuka: semua kolom bertumpuk, dipotong setinggi
-      // posisi laci; saat hampir tertutup kolom aktif tetap di tempatnya.
-      final full = _allRowsHeight;
-      final height = _fieldRowHeight + (full - _fieldRowHeight) * t;
-      final shift = (1 - t) * active * (_fieldRowHeight + _rowGap);
-      return SizedBox(
-        height: height,
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topCenter,
-            minHeight: full,
-            maxHeight: full,
-            child: Transform.translate(
-              offset: Offset(0, -shift),
-              child: Column(
-                key: TransactionFormKeys.allFields,
-                children: [
-                  for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0) const SizedBox(height: _rowGap),
-                    SizedBox(
-                      height: _fieldRowHeight,
-                      child: Padding(
-                        // Sejajar dengan baris tunggal (ruang titik penanda).
-                        padding: const EdgeInsets.only(right: 22),
-                        child: _fieldRow(rows[i], l10n),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    final full = _allRowsHeight;
+    final height = _fieldRowHeight + (full - _fieldRowHeight) * t;
+    // Semua kolom selalu dibangun bertumpuk (kolom Catatan tidak dibangun
+    // ulang → fokus & keyboard tetap), dipotong setinggi posisi laci; saat
+    // area input besar, kolom aktif digeser ke atas.
     return SizedBox(
-      height: _fieldRowHeight,
+      height: height,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context)
-                  .copyWith(scrollbars: false),
-              child: PageView.builder(
-                key: TransactionFormKeys.rows,
-                controller: _rowsController,
-                scrollDirection: Axis.vertical,
-                itemCount: rows.length,
-                onPageChanged: _onRowChanged,
-                itemBuilder: (context, index) => _fieldRow(rows[index], l10n),
+            child: GestureDetector(
+              key: TransactionFormKeys.rows,
+              behavior: HitTestBehavior.translucent,
+              onVerticalDragEnd: t > 0
+                  ? null
+                  : (details) => _swipeRows(details.primaryVelocity ?? 0),
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: full,
+                  maxHeight: full,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: active * (_fieldRowHeight + _rowGap)),
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, offset, child) => Transform.translate(
+                      offset: Offset(0, -(1 - t) * offset),
+                      child: child,
+                    ),
+                    child: Column(
+                      key: TransactionFormKeys.allFields,
+                      children: [
+                        for (var i = 0; i < rows.length; i++) ...[
+                          if (i > 0) const SizedBox(height: _rowGap),
+                          SizedBox(
+                            height: _fieldRowHeight,
+                            child: _fieldRow(rows[i], l10n),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -1553,8 +1515,8 @@ class _MarkerLabel extends StatelessWidget {
   );
 }
 
-/// Pegangan laci area input: tarik = laci mengikuti jari (lepas → menempel
-/// buka/tutup); ketuk = buka/tutup (Fillian 27 Des).
+/// Pegangan laci area input: tarik = laci mengikuti jari (lepas → menempel);
+/// ketuk = Perbesar / Perkecil area input (Fillian 27 Des).
 class _DrawerHandle extends StatelessWidget {
   const _DrawerHandle({
     required this.progress,
@@ -1574,9 +1536,10 @@ class _DrawerHandle extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = context.tokens;
     final open = progress > 0.5;
+    // Semua kolom terlihat → area input kecil → "Perbesar" (tarik ke atas).
     final label = open
-        ? l10n.transactionHideFields
-        : l10n.transactionShowAllFields;
+        ? l10n.transactionInputEnlarge
+        : l10n.transactionInputShrink;
     return Semantics(
       button: true,
       label: label,

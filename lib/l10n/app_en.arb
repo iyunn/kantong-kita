@@ -324,8 +324,8 @@
   "transactionAmountInvalid": "Invalid result (negative or too large)",
   "transactionNoteHint": "Note…",
   "transactionNoteOptionalLabel": "Note (optional)",
-  "transactionShowAllFields": "Show all fields",
-  "transactionHideFields": "Hide",
+  "transactionInputEnlarge": "Enlarge",
+  "transactionInputShrink": "Shrink",
   "transactionTypeShortExpense": "Out",
   "transactionTypeShortIncome": "In",
   "transactionAmountLabel": "Amount",
@@ -357,6 +357,5 @@
   "transactionSubCategoryLabel": "Subcategory",
   "transactionPickCategoryFirst": "Pick a category on the left",
   "transactionNoSubCategories": "No subcategories",
-  "transactionManageCategories": "Manage categories",
-  "keypadCalculator": "Calculator"
+  "transactionManageCategories": "Manage categories"
 }

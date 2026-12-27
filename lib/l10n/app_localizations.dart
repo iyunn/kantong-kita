@@ -1727,17 +1727,17 @@ abstract class AppLocalizations {
   /// **'Catatan (opsional)'**
   String get transactionNoteOptionalLabel;
 
-  /// Pegangan laci area input form catat: turunkan untuk melihat semua kolom isian.
+  /// Pegangan area input form catat: perbesar area input (kolom isian jadi satu kolom aktif).
   ///
   /// In id, this message translates to:
-  /// **'Lihat semua kolom'**
-  String get transactionShowAllFields;
+  /// **'Perbesar'**
+  String get transactionInputEnlarge;
 
-  /// No description provided for @transactionHideFields.
+  /// Pegangan area input form catat: perkecil area input (semua kolom isian terlihat).
   ///
   /// In id, this message translates to:
-  /// **'Sembunyikan'**
-  String get transactionHideFields;
+  /// **'Perkecil'**
+  String get transactionInputShrink;
 
   /// Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER).
   ///
@@ -1822,12 +1822,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kelola kategori'**
   String get transactionManageCategories;
-
-  /// Label pembaca layar tombol 🧮 (buka/tutup + − × ÷ =).
-  ///
-  /// In id, this message translates to:
-  /// **'Kalkulator'**
-  String get keypadCalculator;
 }
 
 class _AppLocalizationsDelegate

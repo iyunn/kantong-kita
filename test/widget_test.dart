@@ -10,7 +10,6 @@ import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
-import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
@@ -1398,13 +1397,12 @@ void main() {
       expect(find.byType(TransactionFormScreen), findsOneWidget);
     }
 
-    /// Ketik di keypad, mis. `['2', '5', '000']`; `calc` = buka/tutup
-    /// kalkulator, `+ − × ÷ =` = operator.
+    /// Ketik di keypad, mis. `['2', '5', '000']`; `+ - * / =` = operator,
+    /// `<` = hapus.
     Future<void> type(WidgetTester tester, List<String> keys) async {
       for (final key in keys) {
         await tester.tap(
           find.byKey(switch (key) {
-            'calc' => AmountPad.calculatorKey,
             '<' => AmountPad.backspaceKey,
             '=' => AmountPad.equalsKey,
             '+' => AmountPad.operatorKey(CalcOp.add),
@@ -1433,16 +1431,8 @@ void main() {
     Future<void> goTo(WidgetTester tester, TransactionField field) =>
         tapAndSettle(tester, find.byKey(TransactionFormKeys.stepKey(field)));
 
-    /// Tombol besar keypad sedang berupa ✓ Simpan.
-    bool padIsFinal() => find
-        .descendant(
-          of: find.byKey(AmountPad.submitKey),
-          matching: find.byWidgetPredicate(
-            (w) => w is TokenIcon && w.icon == AppIcon.check,
-          ),
-        )
-        .evaluate()
-        .isNotEmpty;
+    /// Benar-benar terlihat (tidak terpotong laci).
+    Finder visible(Key key) => find.byKey(key).hitTestable();
 
     Finder from(String id) =>
         find.byKey(TransactionFormKeys.walletKey('from', id));
@@ -1472,7 +1462,6 @@ void main() {
       expect(find.byType(AmountPad), findsOneWidget);
       await type(tester, ['2', '5', '000']);
       expect(find.text('\u2212Rp25.000'), findsOneWidget);
-      expect(padIsFinal(), isFalse);
 
       await submit(tester);
       // Keypad hanya untuk Nominal; kartu kategori tanpa tombol ">".
@@ -1484,9 +1473,10 @@ void main() {
       // Kantong dipilih → ke Catatan (tanpa memunculkan keyboard).
       await tapAndSettle(tester, from('w2'));
       expect(from('w2'), findsNothing);
-      // Baris kolom isian bergulir ke Catatan (hanya kolom aktif terlihat).
-      expect(find.byKey(TransactionFormKeys.note), findsOneWidget);
-      expect(find.byKey(TransactionFormKeys.walletField), findsNothing);
+      // Semua kolom tetap terlihat (bawaan); kantong terisi.
+      expect(visible(TransactionFormKeys.note), findsOneWidget);
+      expect(visible(TransactionFormKeys.walletField), findsOneWidget);
+      expect(find.text('Dompet'), findsOneWidget);
       expect(find.byKey(TransactionFormKeys.save), findsOneWidget);
       await tester.enterText(
         find.byKey(TransactionFormKeys.note),
@@ -1543,79 +1533,105 @@ void main() {
       expect(transactions.created, isEmpty);
     });
 
-    testWidgets('laci: turunkan = semua kolom terlihat; pilih kolom = naik', (
+    testWidgets('bawaan semua kolom terlihat; Perbesar = satu kolom aktif', (
       tester,
     ) async {
       await openForm(tester);
-      expect(find.byKey(TransactionFormKeys.categoryField), findsNothing);
-      await tapAndSettle(tester, find.byKey(TransactionFormKeys.drawerHandle));
-      expect(find.byKey(TransactionFormKeys.allFields), findsOneWidget);
-      expect(find.byKey(TransactionFormKeys.amountField), findsOneWidget);
-      expect(find.byKey(TransactionFormKeys.categoryField), findsOneWidget);
-      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
-      expect(find.byKey(TransactionFormKeys.note), findsOneWidget);
+      for (final key in [
+        TransactionFormKeys.amountField,
+        TransactionFormKeys.categoryField,
+        TransactionFormKeys.walletField,
+        TransactionFormKeys.note,
+      ]) {
+        expect(visible(key), findsOneWidget, reason: '$key');
+      }
       expect(find.text('Catatan (opsional)'), findsOneWidget);
+      expect(find.text('Perbesar'), findsOneWidget);
 
-      await tapAndSettle(tester, find.byKey(TransactionFormKeys.walletField));
-      expect(find.byKey(TransactionFormKeys.allFields), findsNothing);
-      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
-      expect(from('w1'), findsOneWidget);
+      // Perbesar area input → hanya kolom aktif.
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.drawerHandle));
+      expect(find.text('Perkecil'), findsOneWidget);
+      expect(visible(TransactionFormKeys.amountField), findsOneWidget);
+      expect(visible(TransactionFormKeys.categoryField), findsNothing);
 
-      // Tarik ke bawah lalu ke atas.
+      // Geser baris kolom isian ke atas = kolom berikutnya.
+      await tester.fling(
+        find.byKey(TransactionFormKeys.rows),
+        const Offset(0, -60),
+        800,
+      );
+      await tester.pumpAndSettle();
+      expect(visible(TransactionFormKeys.categoryField), findsOneWidget);
+      expect(visible(TransactionFormKeys.amountField), findsNothing);
+      expect(category('food'), findsOneWidget);
+
+      // Tarik pegangan ke bawah = Perkecil lagi (semua kolom).
       await tester.fling(
         find.byKey(TransactionFormKeys.drawerHandle),
         const Offset(0, 200),
         800,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(TransactionFormKeys.allFields), findsOneWidget);
+      expect(visible(TransactionFormKeys.amountField), findsOneWidget);
+      expect(visible(TransactionFormKeys.note), findsOneWidget);
+      // Tarik ke atas = Perbesar.
       await tester.fling(
         find.byKey(TransactionFormKeys.drawerHandle),
         const Offset(0, -200),
         800,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(TransactionFormKeys.allFields), findsNothing);
-      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
+      expect(visible(TransactionFormKeys.note), findsNothing);
     });
 
-    testWidgets('urutan operator kalkulator: ÷ × − + =', (tester) async {
+    testWidgets('mengetik Catatan: kolom Catatan naik ke atas, lalu kembali', (
+      tester,
+    ) async {
       await openForm(tester);
-      await type(tester, ['calc']);
-      final xs = [
-        for (final key in [
-          AmountPad.operatorKey(CalcOp.divide),
-          AmountPad.operatorKey(CalcOp.multiply),
-          AmountPad.operatorKey(CalcOp.subtract),
-          AmountPad.operatorKey(CalcOp.add),
-          AmountPad.equalsKey,
-        ])
-          tester.getCenter(find.byKey(key)).dx,
+      final before = tester.getRect(find.byKey(TransactionFormKeys.note)).top;
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.note));
+      final focused = tester.getRect(find.byKey(TransactionFormKeys.note)).top;
+      expect(focused, lessThan(before));
+      expect(visible(TransactionFormKeys.amountField), findsNothing);
+      // Selesai mengetik (fokus pindah) → semua kolom lagi.
+      await goTo(tester, TransactionField.amount);
+      expect(visible(TransactionFormKeys.note), findsOneWidget);
+      expect(visible(TransactionFormKeys.amountField), findsOneWidget);
+    });
+
+    testWidgets('keypad: operator ÷ × + − di kolom 4, ⌫ = ✓ di kolom 5', (
+      tester,
+    ) async {
+      await openForm(tester);
+      Offset at(Key key) => tester.getCenter(find.byKey(key));
+      // Baris 000 (lebar 2) membagi sisa lebar sedikit berbeda: toleransi 2px.
+      Matcher near(double v) => moreOrLessEquals(v, epsilon: 2);
+      final ops = [
+        at(AmountPad.operatorKey(CalcOp.divide)),
+        at(AmountPad.operatorKey(CalcOp.multiply)),
+        at(AmountPad.operatorKey(CalcOp.add)),
+        at(AmountPad.operatorKey(CalcOp.subtract)),
       ];
-      for (var i = 1; i < xs.length; i++) {
-        expect(xs[i], greaterThan(xs[i - 1]));
+      for (var i = 1; i < ops.length; i++) {
+        expect(ops[i].dy, greaterThan(ops[i - 1].dy));
+        expect(ops[i].dx, near(ops[0].dx));
       }
-    });
-
-    testWidgets('geser baris kolom isian = pindah kolom aktif', (tester) async {
-      await openForm(tester);
-      expect(find.byKey(TransactionFormKeys.amountField), findsOneWidget);
-      await tester.drag(
-        find.byKey(TransactionFormKeys.rows),
-        const Offset(0, -60),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(TransactionFormKeys.categoryField), findsOneWidget);
-      expect(category('food'), findsOneWidget);
-      expect(find.byType(AmountPad), findsNothing);
+      final back = at(AmountPad.backspaceKey);
+      final equals = at(AmountPad.equalsKey);
+      final submit = at(AmountPad.submitKey);
+      expect(back.dx, greaterThan(ops[0].dx));
+      expect(equals.dx, near(back.dx));
+      expect(submit.dx, near(back.dx));
+      expect(back.dy, lessThan(equals.dy));
+      expect(equals.dy, lessThan(submit.dy));
+      expect(at(AmountPad.digitKey('3')).dy, near(ops[0].dy));
     });
 
     testWidgets('kalkulator: + − × ÷ =, hapus, tahan = kosongkan', (
       tester,
     ) async {
       await openForm(tester);
-      expect(find.byKey(AmountPad.operatorKey(CalcOp.add)), findsNothing);
-      await type(tester, ['2', '5', '000', 'calc']);
+      await type(tester, ['2', '5', '000']);
       await type(tester, ['+', '1', '2', '5', '0', '0', '*', '2']);
       expect(find.text('25.000 + 12.500 \u00d7 2'), findsOneWidget);
       expect(find.text('\u2212Rp50.000'), findsOneWidget);
@@ -1667,7 +1683,7 @@ void main() {
 
     testWidgets('hasil hitungan minus tidak bisa disimpan', (tester) async {
       await openForm(tester);
-      await fillExpense(tester, amount: ['5', 'calc', '-', '8']);
+      await fillExpense(tester, amount: ['5', '-', '8']);
       await submit(tester);
       expect(
         find.text('Hasil hitungan tidak valid (minus atau terlalu besar)'),
@@ -1776,7 +1792,6 @@ void main() {
       await type(tester, ['2', '5', '0', '0']);
       expect(find.text('Rp2.500'), findsOneWidget);
       // Tidak langsung simpan: ">" ke Catatan dulu (Fillian 27 Des).
-      expect(padIsFinal(), isFalse);
       await submit(tester);
       expect(transactions.created, isEmpty);
       expect(find.byKey(TransactionFormKeys.note), findsOneWidget);
