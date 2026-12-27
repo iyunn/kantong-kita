@@ -357,5 +357,15 @@
   "transactionSubCategoryLabel": "Subcategory",
   "transactionPickCategoryFirst": "Pick a category on the left",
   "transactionNoSubCategories": "No subcategories",
-  "transactionManageCategories": "Manage categories"
+  "transactionManageCategories": "Manage categories",
+  "transactionsPreviousMonth": "Previous month",
+  "transactionsNextMonth": "Next month",
+  "transactionsMonthIncome": "Income",
+  "transactionsMonthExpense": "Expenses",
+  "transactionsMonthNet": "Net",
+  "transactionsEmptyMonth": "No transactions this month",
+  "transactionsDeletedCategory": "Deleted category",
+  "transactionsUnknownWallet": "Unknown pocket",
+  "transactionsTransferRoute": "{from} → {to}",
+  "transactionsTransferFee": "fee {amount}"
 }

@@ -20,6 +20,7 @@ import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_form_screen.dart';
+import 'package:kantong_kita/features/transactions/presentation/transactions_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
@@ -115,8 +116,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.transactions,
-                builder: (_, _) =>
-                    const PlaceholderScreen(tab: ShellTab.transactions),
+                builder: (_, _) => const TransactionsScreen(),
               ),
             ],
           ),

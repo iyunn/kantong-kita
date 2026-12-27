@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+
+Transaction _tx(
+  String id,
+  TransactionType type,
+  CalendarDate day,
+  int hour, {
+  int amount = 1000,
+  int fee = 0,
+}) => Transaction(
+  id: id,
+  type: type,
+  amount: Money.units(amount),
+  walletId: 'w1',
+  toWalletId: type == TransactionType.transfer ? 'w2' : null,
+  fee: Money.units(fee),
+  categoryId: type == TransactionType.income || type == TransactionType.expense
+      ? 'c1'
+      : null,
+  occurredOn: day,
+  occurredAt: occurredAtWithTime(day, hour, 0),
+);
+
+void main() {
+  final d1 = CalendarDate(2026, 12, 1);
+  final d2 = CalendarDate(2026, 12, 2);
+
+  test('total: biaya admin ikut pengeluaran; transfer & penyesuaian tidak', () {
+    final totals = TransactionTotals.of([
+      _tx('a', TransactionType.income, d1, 8, amount: 100000),
+      _tx('b', TransactionType.expense, d1, 9, amount: 25000),
+      _tx('c', TransactionType.transfer, d1, 10, amount: 50000, fee: 2500),
+      _tx('d', TransactionType.adjustment, d1, 11, amount: -7000),
+    ]);
+    expect(totals.income, Money.units(100000));
+    expect(totals.expense, Money.units(27500));
+    expect(totals.net, Money.units(72500));
+    expect(TransactionTotals.of(const []), TransactionTotals.zero);
+  });
+
+  test('per tanggal: terbaru di atas, jam terbaru di atas, total harian', () {
+    final days = groupByDay([
+      _tx('a', TransactionType.expense, d1, 8),
+      _tx('b', TransactionType.expense, d2, 7, amount: 3000),
+      _tx('c', TransactionType.income, d2, 21, amount: 5000),
+      _tx('d', TransactionType.expense, d1, 20),
+    ]);
+    expect(days.map((d) => d.date), [d2, d1]);
+    expect(days.first.transactions.map((t) => t.id), ['c', 'b']);
+    expect(days.last.transactions.map((t) => t.id), ['d', 'a']);
+    expect(days.first.totals.income, Money.units(5000));
+    expect(days.first.totals.expense, Money.units(3000));
+    expect(groupByDay(const []), isEmpty);
+  });
+
+  test('jam sama → urutan stabil menurut id', () {
+    final days = groupByDay([
+      _tx('b', TransactionType.expense, d1, 8),
+      _tx('a', TransactionType.expense, d1, 8),
+    ]);
+    expect(days.single.transactions.map((t) => t.id), ['a', 'b']);
+  });
+
+  test('bulan: sebelum/sesudah melewati pergantian tahun', () {
+    const jan = TransactionMonth(2027, 1);
+    expect(jan.previous, const TransactionMonth(2026, 12));
+    expect(const TransactionMonth(2026, 12).next, jan);
+    expect(jan.first, CalendarDate(2027, 1, 1));
+    expect(const TransactionMonth(2027, 2).last, CalendarDate(2027, 2, 28));
+    expect(jan.compareTo(const TransactionMonth(2026, 12)), greaterThan(0));
+  });
+}

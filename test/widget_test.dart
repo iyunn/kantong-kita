@@ -8,7 +8,6 @@ import 'package:kantong_kita/app/l10n/app_language.dart';
 import 'package:kantong_kita/app/l10n/language_providers.dart';
 import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
-import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
@@ -40,7 +39,9 @@ import 'package:kantong_kita/features/settings/app_version.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_form_screen.dart';
+import 'package:kantong_kita/features/transactions/presentation/transactions_screen.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
@@ -313,8 +314,8 @@ void main() {
         find.byKey(AppShell.destinationKey(ShellTab.transactions)),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderScreen), findsOneWidget);
-      expect(find.text('Transaksi'), findsWidgets);
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
 
       await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.home)));
       await tester.pumpAndSettle();
@@ -2026,6 +2027,200 @@ void main() {
       await submit(tester);
       expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
       expect(find.byType(TransactionFormScreen), findsOneWidget);
+    });
+
+    // --- Tab Transaksi (Tahap 2d-2a) ---------------------------------------
+
+    Future<void> openList(WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          repo,
+          wallets: wallets,
+          categories: categories,
+          transactions: transactions,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(AppShell.destinationKey(ShellTab.transactions)),
+      );
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+    }
+
+    Transaction tx(
+      String id,
+      TransactionType type,
+      CalendarDate day,
+      int hour,
+      int minute, {
+      required int amount,
+      String walletId = 'w1',
+      String? toWalletId,
+      int fee = 0,
+      String? categoryId,
+      String? note,
+    }) => Transaction(
+      id: id,
+      type: type,
+      amount: Money.units(amount),
+      walletId: walletId,
+      toWalletId: toWalletId,
+      fee: Money.units(fee),
+      categoryId: categoryId,
+      occurredOn: day,
+      occurredAt: occurredAtWithTime(day, hour, minute),
+      note: note,
+    );
+
+    String textOf(WidgetTester tester, Key key) => tester
+        .widgetList<Text>(
+          find.descendant(of: find.byKey(key), matching: find.byType(Text)),
+        )
+        .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+        .join('|');
+
+    testWidgets('daftar: per tanggal + jam, ringkasan bulan, ‹ › bulan', (
+      tester,
+    ) async {
+      final prev = TransactionMonth.of(CalendarDate.today()).previous;
+      final d10 = CalendarDate(prev.year, prev.month, 10);
+      final d12 = CalendarDate(prev.year, prev.month, 12);
+      categories.deleted.add(
+        const Category(id: 'old', kind: CategoryKind.expense, name: 'Lama'),
+      );
+      transactions.stored.addAll([
+        tx(
+          'e1',
+          TransactionType.expense,
+          d12,
+          8,
+          30,
+          amount: 25000,
+          categoryId: 'fuel',
+          note: 'Pertamina',
+        ),
+        tx(
+          'i1',
+          TransactionType.income,
+          d12,
+          22,
+          10,
+          amount: 100000,
+          walletId: 'w2',
+          categoryId: 'salary',
+        ),
+        tx(
+          't1',
+          TransactionType.transfer,
+          d12,
+          12,
+          0,
+          amount: 50000,
+          toWalletId: 'w2',
+          fee: 2500,
+        ),
+        tx(
+          'o1',
+          TransactionType.expense,
+          d10,
+          9,
+          0,
+          amount: 4000,
+          categoryId: 'old',
+        ),
+      ]);
+
+      await openList(tester);
+      // Bulan ini kosong; › nonaktif (bulan depan belum terjadi).
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(TransactionsScreenKeys.nextMonth))
+            .onPressed,
+        isNull,
+      );
+      expect(categories.deletedCalls, 0);
+
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionsScreenKeys.previousMonth),
+      );
+      // Ringkasan: biaya admin ikut pengeluaran, nominal transfer tidak.
+      expect(textOf(tester, TransactionsScreenKeys.income), '+Rp100.000');
+      expect(textOf(tester, TransactionsScreenKeys.expense), '\u2212Rp31.500');
+      expect(textOf(tester, TransactionsScreenKeys.net), 'Rp68.500');
+
+      // Tanggal terbaru di atas; dalam sehari jam terbaru di atas.
+      double top(Key key) => tester.getTopLeft(find.byKey(key)).dy;
+      expect(
+        top(TransactionsScreenKeys.day(d12)),
+        lessThan(top(TransactionsScreenKeys.day(d10))),
+      );
+      final rows = [
+        for (final id in ['i1', 't1', 'e1', 'o1'])
+          top(TransactionsScreenKeys.row(id)),
+      ];
+      for (var i = 1; i < rows.length; i++) {
+        expect(rows[i], greaterThan(rows[i - 1]));
+      }
+
+      final e1 = textOf(tester, TransactionsScreenKeys.row('e1'));
+      expect(e1, contains('08:30'));
+      expect(e1, contains('Mobil › Bensin'));
+      expect(e1, contains('Pertamina · BCA'));
+      expect(e1, contains('\u2212Rp25.000'));
+      final t1 = textOf(tester, TransactionsScreenKeys.row('t1'));
+      expect(t1, contains('BCA → Dompet'));
+      expect(t1, contains('biaya Rp2.500'));
+      expect(t1, contains('Rp50.000'));
+      // Kategori yang sudah dihapus: namanya tetap tampil.
+      expect(
+        textOf(tester, TransactionsScreenKeys.row('o1')),
+        contains('Lama'),
+      );
+      expect(categories.deletedCalls, 1);
+      // Total harian di header tanggal.
+      final day12 = textOf(tester, TransactionsScreenKeys.day(d12));
+      expect(day12, contains('+Rp100.000'));
+      expect(day12, contains('\u2212Rp27.500'));
+
+      // › kembali ke bulan ini.
+      await tapAndSettle(tester, find.byKey(TransactionsScreenKeys.nextMonth));
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
+    });
+
+    testWidgets('daftar: catat dari ＋ → langsung muncul di daftar', (
+      tester,
+    ) async {
+      await openList(tester);
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
+      await tapAndSettle(
+        tester,
+        find.byKey(AppShell.destinationKey(ShellTab.add)),
+      );
+      await fillExpense(tester);
+      await submit(tester);
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('t-1')), findsOneWidget);
+      expect(
+        textOf(tester, TransactionsScreenKeys.row('t-1')),
+        contains('Makan & Minum'),
+      );
+      expect(textOf(tester, TransactionsScreenKeys.expense), '\u2212Rp9');
+    });
+
+    testWidgets('daftar: gagal memuat → Coba lagi', (tester) async {
+      transactions.listFailure = RepositoryFailure.network;
+      await openList(tester);
+      expect(find.text('Gagal memuat'), findsOneWidget);
+      transactions.listFailure = null;
+      await tapAndSettle(tester, find.text('Coba lagi'));
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
     });
   });
 }

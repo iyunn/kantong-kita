@@ -947,4 +947,38 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get transactionManageCategories => 'Kelola kategori';
+
+  @override
+  String get transactionsPreviousMonth => 'Bulan sebelumnya';
+
+  @override
+  String get transactionsNextMonth => 'Bulan berikutnya';
+
+  @override
+  String get transactionsMonthIncome => 'Pemasukan';
+
+  @override
+  String get transactionsMonthExpense => 'Pengeluaran';
+
+  @override
+  String get transactionsMonthNet => 'Selisih';
+
+  @override
+  String get transactionsEmptyMonth => 'Belum ada transaksi di bulan ini';
+
+  @override
+  String get transactionsDeletedCategory => 'Kategori dihapus';
+
+  @override
+  String get transactionsUnknownWallet => 'Kantong tidak ditemukan';
+
+  @override
+  String transactionsTransferRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transactionsTransferFee(String amount) {
+    return 'biaya $amount';
+  }
 }

@@ -921,5 +921,58 @@
   "transactionManageCategories": "Kelola kategori",
   "@transactionManageCategories": {
     "description": "Tooltip tombol ✏️ panel kategori."
+  },
+  "transactionsPreviousMonth": "Bulan sebelumnya",
+  "@transactionsPreviousMonth": {
+    "description": "Tooltip ‹ di tab Transaksi."
+  },
+  "transactionsNextMonth": "Bulan berikutnya",
+  "@transactionsNextMonth": {
+    "description": "Tooltip › di tab Transaksi (nonaktif di bulan ini)."
+  },
+  "transactionsMonthIncome": "Pemasukan",
+  "@transactionsMonthIncome": {
+    "description": "Ringkasan bulan di tab Transaksi."
+  },
+  "transactionsMonthExpense": "Pengeluaran",
+  "@transactionsMonthExpense": {
+    "description": "Ringkasan bulan: pengeluaran + biaya admin transfer."
+  },
+  "transactionsMonthNet": "Selisih",
+  "@transactionsMonthNet": {
+    "description": "Ringkasan bulan: pemasukan − pengeluaran."
+  },
+  "transactionsEmptyMonth": "Belum ada transaksi di bulan ini",
+  "@transactionsEmptyMonth": {
+    "description": "Tab Transaksi, bulan tanpa transaksi."
+  },
+  "transactionsDeletedCategory": "Kategori dihapus",
+  "@transactionsDeletedCategory": {
+    "description": "Nama pengganti bila kategori transaksi lama tidak ditemukan."
+  },
+  "transactionsUnknownWallet": "Kantong tidak ditemukan",
+  "@transactionsUnknownWallet": {
+    "description": "Nama pengganti bila kantong tidak ditemukan."
+  },
+  "transactionsTransferRoute": "{from} → {to}",
+  "transactionsTransferFee": "biaya {amount}",
+  "@transactionsTransferRoute": {
+    "description": "Judul baris transfer di tab Transaksi.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@transactionsTransferFee": {
+    "description": "Keterangan biaya admin transfer di tab Transaksi.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

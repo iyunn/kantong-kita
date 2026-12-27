@@ -1822,6 +1822,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kelola kategori'**
   String get transactionManageCategories;
+
+  /// Tooltip ‹ di tab Transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan sebelumnya'**
+  String get transactionsPreviousMonth;
+
+  /// Tooltip › di tab Transaksi (nonaktif di bulan ini).
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan berikutnya'**
+  String get transactionsNextMonth;
+
+  /// Ringkasan bulan di tab Transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan'**
+  String get transactionsMonthIncome;
+
+  /// Ringkasan bulan: pengeluaran + biaya admin transfer.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran'**
+  String get transactionsMonthExpense;
+
+  /// Ringkasan bulan: pemasukan − pengeluaran.
+  ///
+  /// In id, this message translates to:
+  /// **'Selisih'**
+  String get transactionsMonthNet;
+
+  /// Tab Transaksi, bulan tanpa transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada transaksi di bulan ini'**
+  String get transactionsEmptyMonth;
+
+  /// Nama pengganti bila kategori transaksi lama tidak ditemukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori dihapus'**
+  String get transactionsDeletedCategory;
+
+  /// Nama pengganti bila kantong tidak ditemukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong tidak ditemukan'**
+  String get transactionsUnknownWallet;
+
+  /// Judul baris transfer di tab Transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'{from} → {to}'**
+  String transactionsTransferRoute(String from, String to);
+
+  /// Keterangan biaya admin transfer di tab Transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'biaya {amount}'**
+  String transactionsTransferFee(String amount);
 }
 
 class _AppLocalizationsDelegate

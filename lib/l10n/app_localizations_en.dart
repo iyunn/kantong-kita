@@ -950,4 +950,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionManageCategories => 'Manage categories';
+
+  @override
+  String get transactionsPreviousMonth => 'Previous month';
+
+  @override
+  String get transactionsNextMonth => 'Next month';
+
+  @override
+  String get transactionsMonthIncome => 'Income';
+
+  @override
+  String get transactionsMonthExpense => 'Expenses';
+
+  @override
+  String get transactionsMonthNet => 'Net';
+
+  @override
+  String get transactionsEmptyMonth => 'No transactions this month';
+
+  @override
+  String get transactionsDeletedCategory => 'Deleted category';
+
+  @override
+  String get transactionsUnknownWallet => 'Unknown pocket';
+
+  @override
+  String transactionsTransferRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transactionsTransferFee(String amount) {
+    return 'fee $amount';
+  }
 }

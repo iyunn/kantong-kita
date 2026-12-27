@@ -24,6 +24,14 @@ class SupabaseCategoryRepository implements CategoryRepository {
   });
 
   @override
+  Future<List<Category>> deletedCategories() => guardRepository(() async {
+    final rows = await _table
+        .select(categoryColumns)
+        .not('deleted_at', 'is', null);
+    return rows.map(categoryFromRow).toList();
+  });
+
+  @override
   Future<Category> createCategory(CategoryInput input) =>
       guardRepository(() async {
         final row = await _table

@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i (area input kecil bawaan + keypad operator) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 (tab Transaksi: daftar per tanggal + timeline) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -376,7 +376,7 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
   menempel buka/tutup (kolom-kolom meluncur keluar dari kolom aktif); daftar kategori di area input bersudut **6**,
   induk bersub = **dropdown** tertutup dengan ⌄ di kanan (terbuka → sub menjorok; induk dari sub terpilih terbuka)
 
-#### 2d-1i — Area input kecil bawaan + keypad operator (Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-1i — Area input kecil bawaan + keypad operator (Fillian 27 Des) ✅ 27 Des (`d8d5dbe`)
 - Bawaan **semua kolom isian terlihat** (area input kecil); pegangan "**Perbesar**" (tarik ke atas / ketuk → satu
   kolom aktif, area input besar) ⇄ "**Perkecil**"; laci tetap mengikuti jari
 - Keypad mockup: `1 2 3 ÷ ⌫` · `4 5 6 × =` · `7 8 9 + ✓` · `[000] 0 − ✓` — tombol kalkulator dibuang (operator
@@ -392,7 +392,29 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
   berhenti di ujung, getar ringan; isian lain tetap). Di dalam kolom Catatan geseran tetap untuk teks (kursor)
 **STOP**
 
-### 2d-2 … 2d-4 ⬜
+### 2d-2 — Daftar, ubah & hapus transaksi; halaman per kantong 🚧
+Keputusan Fillian 27 Des (referensi Money Manager + daily planner): daftar **gabungan** — per tanggal dengan total
+harian, tiap baris berjam + garis timeline; atas = **‹ bulan ›** + ringkasan Pemasukan | Pengeluaran | Selisih;
+hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris = **form ubah langsung**. Dipecah:
+2d-2a-1 daftar, 2d-2a-2 ubah + geser-hapus/Urungkan, 2d-2b halaman per kantong.
+
+#### 2d-2a-1 — Tab Transaksi: daftar per tanggal + timeline 🚧 menunggu analyze/test Fillian
+- Tab Transaksi (dulu "Segera hadir"): ‹ Desember 2026 › (bulan depan nonaktif) + ringkasan bulan
+- Ringkasan: Pemasukan = pemasukan; Pengeluaran = pengeluaran + **biaya admin transfer**; Selisih = keduanya;
+  nominal transfer & penyesuaian tidak dihitung (pilihan Claude, bisa diubah)
+- Header tanggal: tanggal besar · hari (Sab/Min merah) · bulan.tahun · +pemasukan −pengeluaran hari itu
+- Baris (tinggi tetap 68dp): jam · titik timeline = penanda kategori (garis putus menyambung dalam sehari) ·
+  "Induk › Sub" + "catatan · kantong" · nominal bertanda (warna netral di daftar — STYLEGUIDE §2.3); transfer
+  "BCA → Dompet" + "biaya Rp…"; penyesuaian; kategori yang sudah dihapus tetap tampil namanya (dimuat hanya bila
+  perlu); kantong arsip tetap bernama
+- Data: `transactionsBetween(dari, sampai)` diambil bertahap per 1000 baris (batas PostgREST), urut tanggal → jam
+  → id; `monthTransactionsProvider` per bulan (bulan yang sudah dibuka tidak dimuat ulang), di-invalidate sesudah
+  mencatat; tarik ke bawah = muat ulang; tanpa migrasi (indeks `transactions_user_day_idx` sudah ada)
+- Test: unit `transaction_list_test` (total, urutan, bulan) + widget (urutan & ringkasan, transfer/biaya,
+  kategori dihapus, catat dari ＋ langsung muncul, gagal memuat → Coba lagi)
+**STOP**
+
+### 2d-2 … 2d-4 (sisa) ⬜
 - Halaman per kantong: statistik kantong + **edit saldo** (transaksi penyesuaian, kategori otomatis "Penyesuaian
   saldo", tetap dengan pilihan dihitung ke saldo / hanya catatan — D-46) — keputusan Fillian 27 Des
 - Daftar per tanggal + total harian (berhalaman), filter, cari, geser-hapus + Urungkan; ubah transaksi; nama kategori yang sudah dihapus tetap tampil

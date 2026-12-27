@@ -1,6 +1,7 @@
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/domain/category_repository.dart';
 import 'package:kantong_kita/features/onboarding/domain/onboarding_repository.dart';
@@ -271,6 +272,18 @@ class FakeCategoryRepository implements CategoryRepository {
   @override
   Future<List<Category>> categories() async => List.of(stored);
 
+  /// Kategori yang dihapus lewat [deleteCategory] (atau diisi test).
+  final List<Category> deleted = [];
+
+  /// Jumlah panggilan [deletedCategories].
+  int deletedCalls = 0;
+
+  @override
+  Future<List<Category>> deletedCategories() async {
+    deletedCalls++;
+    return List.of(deleted);
+  }
+
   @override
   Future<Category> createCategory(CategoryInput input) async {
     final category = Category(
@@ -320,7 +333,7 @@ class FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> deleteCategory(String id) async {
-    byId(id);
+    deleted.add(byId(id));
     stored.removeWhere((c) => c.id == id);
     for (final child in stored.where((c) => c.parentId == id).toList()) {
       stored[stored.indexOf(child)] = _copy(child, parentId: null);
@@ -379,15 +392,36 @@ class FakeTransactionRepository implements TransactionRepository {
   final FakeWalletRepository? wallets;
   final List<TransactionInput> created = [];
 
+  /// Transaksi tersimpan (yang dicatat + yang diisi test), untuk daftar.
+  final List<Transaction> stored = [];
+
   /// Bila diisi, [createTransaction] gagal dengan error ini.
   RepositoryFailure? failWith;
+
+  /// Bila diisi, [transactionsBetween] gagal dengan error ini.
+  RepositoryFailure? listFailure;
+
+  /// Rentang yang diminta lewat [transactionsBetween].
+  final List<(CalendarDate, CalendarDate)> listCalls = [];
+
+  @override
+  Future<List<Transaction>> transactionsBetween(
+    CalendarDate from,
+    CalendarDate to,
+  ) async {
+    listCalls.add((from, to));
+    if (listFailure case final failure?) throw RepositoryException(failure);
+    return stored
+        .where((t) => !t.occurredOn.isBefore(from) && !t.occurredOn.isAfter(to))
+        .toList();
+  }
 
   @override
   Future<Transaction> createTransaction(TransactionInput input) async {
     if (failWith case final failure?) throw RepositoryException(failure);
     created.add(input);
     wallets?.applyTransaction(input);
-    return Transaction(
+    final transaction = Transaction(
       id: 't-${created.length}',
       type: input.type,
       amount: input.amount,
@@ -400,5 +434,7 @@ class FakeTransactionRepository implements TransactionRepository {
       note: input.note,
       affectsBalance: input.affectsBalance,
     );
+    stored.add(transaction);
+    return transaction;
   }
 }

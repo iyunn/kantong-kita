@@ -14,3 +14,9 @@ final categoryRepositoryProvider = Provider<CategoryRepository>(
 final categoriesProvider = FutureProvider<List<Category>>(
   (ref) => ref.watch(categoryRepositoryProvider).categories(),
 );
+
+/// Kategori yang sudah dihapus — hanya dimuat bila daftar transaksi
+/// merujuk kategori yang tidak ada di [categoriesProvider] (Tahap 2d-2a).
+final deletedCategoriesProvider = FutureProvider<List<Category>>(
+  (ref) => ref.watch(categoryRepositoryProvider).deletedCategories(),
+);

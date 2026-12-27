@@ -490,3 +490,16 @@ atas. Pilihan Claude: tidak berputar di ujung; Catatan tetap memakai geseran unt
 `_setType` yang sama (kategori direset bila jenis berbeda, kolom transfer → Nominal), geser vertikal baris & pegangan
 laci tetap (arah berbeda di gesture arena), baris tanggal di luar area geser.
 
+## 2026-12-27 — Tahap 2d-2a-1: tab Transaksi (daftar per tanggal + timeline)
+
+Hasil 2d-1i: lolos, deploy & push (`d8d5dbe`). Fillian mengirim referensi Money Manager (per tanggal + total harian,
+ringkasan bulan) dan daily planner (timeline berjam). Keputusan: daftar gabungan, ‹ bulan › + ringkasan, geser kiri
++ Urungkan, ketuk = form ubah. 2d-2a dipecah: 2d-2a-1 daftar (tahap ini), 2d-2a-2 ubah + hapus.
+
+Pilihan Claude (disampaikan ke Fillian): biaya admin transfer ikut Pengeluaran; transfer & penyesuaian tidak masuk
+ringkasan; nominal di baris tidak berwarna (STYLEGUIDE §2.3, ringkasan & header tanggal berwarna); baris tinggi tetap
+68dp agar garis timeline menyambung dan daftar ringan. Data per bulan diambil bertahap 1000 baris (batas PostgREST
+Supabase) — tanpa migrasi. Cek regresi: test lama "pindah ke Transaksi" diganti (bukan placeholder lagi); form catat
+kini meng-invalidate daftar; `FakeCategoryRepository.deleteCategory` menyimpan yang dihapus; tidak ada perubahan
+database.
+

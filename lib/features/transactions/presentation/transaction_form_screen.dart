@@ -405,7 +405,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       return;
     }
     // Saldo kantong berubah → muat ulang (dihitung database, D-15).
-    ref.invalidate(walletOverviewProvider);
+    ref
+      ..invalidate(walletOverviewProvider)
+      // Daftar transaksi (semua bulan yang sudah dibuka) dimuat ulang.
+      ..invalidate(monthTransactionsProvider);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.transactionSaved)));
