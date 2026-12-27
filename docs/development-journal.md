@@ -349,4 +349,8 @@ dropdown. Kelola grup: pintu masuk dua-duanya, tahan & geser, hapus → Tanpa gr
 yang dulu dua permintaan terpisah dijadikan satu RPC atomik; urutan disimpan satu permintaan (D-44). `onReorder`
 sudah usang di material_ui → `onReorderItem` (indeks sudah disesuaikan). `DropdownButtonFormField.value` usang →
 `initialValue`.
+`db push` 000700, analyze + test lolos, deploy & push. Uji HP Fillian: total per grup tidak rata kanan — sebab
+`Flexible` (nama) + `Spacer` membagi sisa ruang sama rata, jadi nominal bergeser mengikuti panjang nama. Perbaikan:
+nama + › dibungkus `Expanded`, nominal menempel kanan; test membandingkan tepi kanan nominal tiga grup.
+**2c-3 selesai.**
 

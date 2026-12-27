@@ -14,6 +14,7 @@ import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker_color_picker.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/widgets/amount_text.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
@@ -767,6 +768,28 @@ void main() {
       final restored = wallets.storedWallets.singleWhere((w) => w.id == 'w5');
       expect(restored.archived, isFalse);
       expect(restored.includeInTotal, isTrue);
+    });
+
+    testWidgets('total per grup selalu rata kanan', (tester) async {
+      await openPockets(tester);
+      // Pribadi (nama pendek), Usaha Sampingan (nama panjang), Tanpa grup.
+      final rights = [
+        for (final key in [
+          WalletsScreen.groupHeaderKey('g1'),
+          WalletsScreen.groupHeaderKey('g2'),
+        ])
+          tester
+              .getTopRight(
+                find.descendant(
+                  of: find.byKey(key),
+                  matching: find.byType(AmountText),
+                ),
+              )
+              .dx,
+        tester.getTopRight(find.text('Rp0')).dx,
+      ];
+      expect(rights[1], moreOrLessEquals(rights[0], epsilon: 0.5));
+      expect(rights[2], moreOrLessEquals(rights[0], epsilon: 0.5));
     });
 
     // Kelola grup (Tahap 2c-3c).

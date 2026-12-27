@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3b-2 ✅ (form kantong); 2c-3b-3 (revisi tampilan) + 2c-3c (kelola grup) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); berikutnya 2c-4 (Kategori); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -36,8 +36,8 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2c-3a | Layar Kantong: daftar per grup, total, arsip terlipat | ✅ 27 Des 2026 |
 | 2c-3b-1 | Palet 12 warna, katalog 63 ikon, pemilih penanda & warna; perbaikan kilasan onboarding | ✅ 27 Des 2026 |
 | 2c-3b-2 | Form tambah/ubah kantong (halaman penuh) + tombol ＋, arsip/hapus | ✅ 27 Des 2026 |
-| 2c-3b-3 | Revisi tampilan: kartu total bergaris tepi; penanda + nama sejajar 1:5; Jenis & grup jadi dropdown | 🚧 menunggu analyze/test Fillian |
-| 2c-3c | Kelola grup | 🚧 menunggu analyze/test Fillian |
+| 2c-3b-3 | Revisi tampilan: kartu total bergaris tepi; penanda + nama sejajar 1:5; Jenis & grup jadi dropdown | ✅ 27 Des 2026 |
+| 2c-3c | Kelola grup | ✅ 27 Des 2026 (+ perbaikan nominal grup rata kanan) |
 | 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
 | 3a | Anggaran | ⬜ |
@@ -245,12 +245,12 @@ terpisah dari Simpan.
 - Test: wajib nama & grup, simpan baru (grup, warna, nominal), kartu kredit minus + tanpa grup + tidak dijumlah, ubah, hapus, hapus ditolak → arsip, arsip/keluar arsip
 **STOP**
 
-##### 2c-3b-3 — Revisi tampilan (dari uji HP Fillian) 🚧
+##### 2c-3b-3 — Revisi tampilan (dari uji HP Fillian) ✅
 - Kartu Total memakai kartu yang sama dengan kartu kantong (bergaris tepi)
 - Form: penanda & nama sejajar, lebar 1:5 (`MarkerNameRow`, dipakai juga di form grup); ketuk penanda = pilih penanda
 - "Jenis" & "Masuk grup mana?" jadi dropdown (grup: belum terpilih, wajib, pesan hilang begitu dipilih)
 
-#### 2c-3c — Kelola grup 🚧
+#### 2c-3c — Kelola grup ✅
 Keputusan Fillian 27 Des: pintu masuk **dua-duanya** (ketuk judul grup di layar Kantong + layar **Kelola grup** dari
 ikon tumpukan di pojok kanan atas); urutan **tahan & geser** (pegangan ≡); hapus grup → kantong pindah ke **Tanpa
 grup** (konfirmasi menyebut jumlahnya); isian **penanda + nama + warna**.
@@ -259,6 +259,7 @@ grup** (konfirmasi menyebut jumlahnya); isian **penanda + nama + warna**.
 - Kelola grup: daftar + jumlah kantong, tahan & geser / pegangan ≡, ketuk = ubah, ＋ = tambah; urutan tampil langsung, gagal → kembali + pesan
 - Database: migrasi `000700_group_management` — `delete_wallet_group` (satu transaksi) & `reorder_wallet_groups` (satu permintaan) + `supabase/tests/group_management.sql` (lulus di PostgreSQL lokal)
 - Grup baru masuk paling bawah (`sortOrder` = terakhir + 1)
+- Perbaikan dari uji HP: total per grup kini selalu rata kanan (+ test posisi)
 **STOP**
 
 ### 2c-4 — Kategori ⬜

@@ -188,22 +188,30 @@ class _SectionHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Flexible(
-            child: Text(
-              group?.name ?? l10n.ungroupedLabel,
-              style: textTheme.titleSmall,
-              overflow: TextOverflow.ellipsis,
+          // Nama (+ ›) mengambil seluruh sisa ruang, jadi nominal selalu rata
+          // kanan di semua grup (Flexible + Spacer membagi ruang sama rata).
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    group?.name ?? l10n.ungroupedLabel,
+                    style: textTheme.titleSmall,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (group != null) ...[
+                  const SizedBox(width: 4),
+                  TokenIcon(
+                    AppIcon.chevronRight,
+                    size: 16,
+                    color: tokens.colors.textSecondary,
+                  ),
+                ],
+              ],
             ),
           ),
-          if (group != null) ...[
-            const SizedBox(width: 4),
-            TokenIcon(
-              AppIcon.chevronRight,
-              size: 16,
-              color: tokens.colors.textSecondary,
-            ),
-          ],
-          const Spacer(),
+          const SizedBox(width: 12),
           AmountText(
             section.total.minor,
             style: textTheme.bodySmall?.copyWith(

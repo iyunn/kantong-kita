@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3b-3 (revisi tampilan) + 2c-3c kelola grup (menunggu analyze/test + `db push` migrasi 000700); tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3 selesai (Kantong & grup); berikutnya 2c-4 Kategori; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
