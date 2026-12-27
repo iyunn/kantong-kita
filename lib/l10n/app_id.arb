@@ -863,6 +863,17 @@
       }
     }
   },
+  "transactionWeekOf": "Pekan {date}",
+  "@transactionWeekOf": {
+    "description": "Judul baris tanggal mingguan (referensi Fillian: \"Week of May 18\"), mis. Pekan 21 Des.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
   "@transactionNoteHint": {
     "description": "Petunjuk kolom catatan (opsional)."
   },

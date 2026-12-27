@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d (poles form) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e (satu baris kolom isian + area input besar) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -314,7 +314,7 @@ nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; t
 - Kategori tanpa sub / sub dipilih / kantong dipilih → langsung ke kolom berikutnya; induk bersub menunggu sub
   (atau ">" untuk memakai induknya saja)
 
-#### 2d-1d — Poles form catat (masukan Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-1d — Poles form catat (masukan Fillian 27 Des) ✅ 27 Des (`02061a0`)
 - Area input tidak lagi berwarna beda; keypad **membesar mengisi ruang** sampai tepat di bawah Catatan (tombol
   44–80dp; layar sangat pendek → baris operator bisa digulir keluar)
 - Tombol ">" melayang **dihapus**: Kategori & Kantong cukup diketuk (langsung pindah kolom); Catatan = tombol
@@ -326,6 +326,18 @@ nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; t
   **tanggal depan tidak bisa dipilih** (juga di kalender)
 - Tampilan dipoles: segmen tipe berbentuk pil dengan penanda bergeser, kolom isian kotak lembut (label kecil di
   dalam, aktif = garis aksen), kartu membulat, transisi area input memudar 160ms
+
+#### 2d-1e — Satu baris kolom isian + area input besar (masukan Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+- Tetap di atas: tanggal & Keluar/Masuk/Transfer. Kolom isian (Nominal · Kategori+Tag · Kantong · Catatan; transfer:
+  Nominal · Dari|Ke · Biaya admin · Catatan) jadi **satu baris yang tampil = kolom aktif**; geser naik/turun atau
+  ketuk titik penanda di kanan untuk pindah kolom; pindah otomatis menggulir barisnya → area input mendapat sisa
+  layar (baris operator kalkulator tidak terpotong lagi; Catatan tidak tertutup keyboard)
+- Tanggal bergaya referensi: judul "Pekan 21 Des" di tengah + ikon kalender, kartu hari berpita nama hari di atas
+  (hari biasa aksen lembut, terpilih aksen penuh, Sabtu/Minggu merah, tanggal depan abu-abu), hari ini bergaris aksen
+- Keypad: tombol bergaris tepi, tinggi 44–88dp
+- Kartu kategori/sub/kantong: garis tepi, isi benar-benar di tengah, tanda › dihapus, teks kecil (satu kata panjang
+  dikecilkan, tidak dipotong)
+- Perbaikan: kolom Catatan tidak lagi memakai garis/latar tema (kotak lonjong di dalam kolom)
 **STOP**
 
 ### 2c-4b — Halaman Kategori bergaya daftar (referensi Fillian 27 Des) ⬜ berikutnya

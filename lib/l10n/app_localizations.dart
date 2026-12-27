@@ -1739,6 +1739,12 @@ abstract class AppLocalizations {
   /// **'{date}'**
   String transactionDateFull(DateTime date);
 
+  /// Judul baris tanggal mingguan (referensi Fillian: "Week of May 18"), mis. Pekan 21 Des.
+  ///
+  /// In id, this message translates to:
+  /// **'Pekan {date}'**
+  String transactionWeekOf(DateTime date);
+
   /// Judul panel sub-kategori di form transaksi.
   ///
   /// In id, this message translates to:

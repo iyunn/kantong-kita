@@ -328,6 +328,16 @@
       }
     }
   },
+  "transactionWeekOf": "Week of {date}",
+  "@transactionWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
   "transactionSubCategoryLabel": "Subcategory",
   "transactionPickCategoryFirst": "Pick a category on the left",
   "transactionNoSubCategories": "No subcategories",

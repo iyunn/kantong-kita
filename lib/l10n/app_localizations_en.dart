@@ -895,6 +895,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transactionWeekOf(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat('d MMM', localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Week of $dateString';
+  }
+
+  @override
   String get transactionSubCategoryLabel => 'Subcategory';
 
   @override

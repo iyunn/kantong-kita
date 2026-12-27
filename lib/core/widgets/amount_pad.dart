@@ -19,7 +19,8 @@ import 'package:material_ui/material_ui.dart';
 /// besar memanggil [onSubmit]; ikonnya ✓ bila [submitIsFinal].
 ///
 /// Bila tingginya dibatasi (mis. di dalam `Expanded`), tombol **membesar
-/// mengisi ruang** (2d-1d) antara [minKeyHeight] dan [maxKeyHeight].
+/// mengisi ruang** (2d-1d) antara [minKeyHeight] dan [maxKeyHeight]. Tombol
+/// bergaris tepi (2d-1e) agar terlihat jelas.
 class AmountPad extends StatefulWidget {
   const AmountPad({
     required this.value,
@@ -40,7 +41,7 @@ class AmountPad extends StatefulWidget {
   final bool saving;
 
   static const double minKeyHeight = 44;
-  static const double maxKeyHeight = 80;
+  static const double maxKeyHeight = 88;
 
   static Key digitKey(String digits) => Key('amountPad.$digits');
   static Key operatorKey(CalcOp op) => Key('amountPad.op.${op.name}');
@@ -280,7 +281,12 @@ class _PadKey extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: selected ? tokens.colors.accentSoft : tokens.colors.surfaceAlt,
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: selected ? tokens.colors.accent : tokens.colors.line,
+            ),
+          ),
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,

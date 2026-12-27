@@ -893,6 +893,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String transactionWeekOf(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat('d MMM', localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Pekan $dateString';
+  }
+
+  @override
   String get transactionSubCategoryLabel => 'Sub Kategori';
 
   @override

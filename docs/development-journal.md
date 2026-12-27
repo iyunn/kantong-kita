@@ -423,3 +423,16 @@ scroll bar, tanggal depan tidak bisa diinput; baris kategori 2c-4b: 🗑 hapus, 
 per pekan, mundur tanpa batas (ikon kalender tetap untuk lompat jauh); pindah otomatis ke Catatan tidak membuka
 keyboard (tombol Simpan langsung terlihat).
 
+Hasil: lolos, deploy & push (`02061a0`).
+
+## 2026-12-27 — Tahap 2d-1e: satu baris kolom isian + area input besar
+
+Masukan Fillian (6 poin + referensi tanggal): tanggal disamakan gayanya dengan referensi; baris operator kalkulator
+terpotong (perlu digulir) & tombol keypad kurang terlihat → garis tepi; kartu kategori/sub tidak rapi (isi tidak di
+tengah — penyebab: `Stack` meratakan isi ke kiri atas), › dihapus, beri garis tepi, teks dikecilkan; solusi ruang:
+area input naik sampai tepat di bawah satu kolom isian aktif, kolom isian jadi bisa digulir (tanggal & tipe tetap);
+kolom Catatan aneh (kotak lonjong — penyebab: `InputDecoration.collapsed` masih memakai `enabledBorder` & latar dari
+tema) dan tertutup keyboard. Tafsiran Claude: baris kolom = PageView vertikal (satu kolom per halaman), menggeser =
+memilih kolom itu, ditambah titik penanda yang bisa diketuk; judul tanggal "Pekan 21 Des" (terjemahan "Week of May
+18" dari referensi).
+
