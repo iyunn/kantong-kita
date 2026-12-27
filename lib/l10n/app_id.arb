@@ -839,6 +839,12 @@
     "description": "Error nominal: hasil kalkulator minus/terlalu besar/bagi nol."
   },
   "transactionNoteHint": "Catatan…",
+  "transactionNoteOptionalLabel": "Catatan (opsional)",
+  "transactionShowAllFields": "Lihat semua kolom",
+  "@transactionShowAllFields": {
+    "description": "Pegangan laci area input form catat: turunkan untuk melihat semua kolom isian."
+  },
+  "transactionHideFields": "Sembunyikan",
   "transactionTypeShortExpense": "Keluar",
   "@transactionTypeShortExpense": {
     "description": "Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER)."

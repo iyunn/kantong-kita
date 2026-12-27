@@ -109,8 +109,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// dipakai langsung — keputusan Fillian 27 Des).
   String? _categoryId;
 
-  /// Induk yang sedang dibuka di area input (menampilkan kartu sub-nya).
-  String? _browseParentId;
+  /// Laci area input diturunkan → semua kolom isian terlihat (2d-1h).
+  bool _drawerOpen = false;
   CalendarDate _date = CalendarDate.today();
 
   /// Jam transaksi (bawaan = saat form dibuka; bisa diubah) — menentukan
@@ -229,20 +229,26 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// (pindah otomatis sesudah memilih kantong tidak memunculkan keyboard).
   void _go(TransactionField field, {bool focusNote = true}) {
     if (_busy) return;
+    final wasOpen = _drawerOpen;
     setState(() {
       _field = field;
       _error = null;
-      if (field == TransactionField.category) {
-        // Sub terpilih → buka langsung kumpulan sub-nya.
-        _browseParentId = _categoryById(_categoryId)?.parentId;
-      }
+      // Memilih kolom dari laci yang turun → laci naik lagi.
+      _drawerOpen = false;
     });
     if (field == TransactionField.note && focusNote) {
       _noteFocus.requestFocus();
     } else if (_noteFocus.hasFocus) {
       _noteFocus.unfocus();
     }
-    _syncRows();
+    _syncRows(animate: !wasOpen);
+  }
+
+  void _toggleDrawer(bool open) {
+    if (_busy || open == _drawerOpen) return;
+    if (open && _noteFocus.hasFocus) _noteFocus.unfocus();
+    setState(() => _drawerOpen = open);
+    if (!open) _syncRows(animate: false);
   }
 
   /// Gulir baris kolom isian ke kolom aktif (sesudah frame).
@@ -290,23 +296,25 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
   }
 
-  /// Tombol ">" / ✓ / Simpan: semua kolom beres → simpan. Belum → kolom
-  /// bermasalah berikutnya; bila tidak ada lagi di depan, kembali ke yang
-  /// pertama dan tampilkan pesannya.
+  /// Tombol ">" / Simpan, seperti Tab: ke kolom wajib berikutnya yang belum
+  /// diisi; bila semua di depan sudah beres → ke Catatan (kolom terakhir,
+  /// tidak dilewati — Fillian 27 Des). Di Catatan: simpan bila semua beres,
+  /// bila belum kembali ke kolom bermasalah pertama + pesannya.
   void _next() {
     final l10n = context.l10n;
-    if (_complete(l10n)) {
-      _save().ignore();
-      return;
-    }
     final order = _order;
     final current = order.indexOf(_field);
-    final ahead = order
-        .skip(current + 1)
-        .where((field) => _problemFor(field, l10n) != null)
-        .firstOrNull;
-    if (ahead != null) {
-      _go(ahead);
+    final last = order.last;
+    if (_field != last) {
+      final ahead = order
+          .skip(current + 1)
+          .where((field) => _problemFor(field, l10n) != null)
+          .firstOrNull;
+      _go(ahead ?? last);
+      return;
+    }
+    if (_complete(l10n)) {
+      _save().ignore();
       return;
     }
     final first = order.firstWhere((f) => _problemFor(f, l10n) != null);
@@ -317,10 +325,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   void _setType(TransactionType type) {
     if (_busy || type == _type) return;
     setState(() {
-      if (_type.categoryKind != type.categoryKind) {
-        _categoryId = null;
-        _browseParentId = null;
-      }
+      if (_type.categoryKind != type.categoryKind) _categoryId = null;
       _type = type;
       _error = null;
     });
@@ -414,11 +419,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   void _manageCategories() => context.push(AppRoutes.categoriesManage).ignore();
 
-  void _tapCategory(Category category, bool hasChildren) {
-    if (hasChildren) {
-      setState(() => _browseParentId = category.id);
-      return;
-    }
+  /// Induk yang punya sub tidak bisa dipilih (sub wajib) — hanya judul.
+  void _tapCategory(Category category) {
     setState(() {
       _categoryId = category.id;
       _error = null;
@@ -494,7 +496,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                         onSelected: _busy ? null : _setType,
                       ),
                       const SizedBox(height: 12),
-                      _fieldRows(l10n),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: _fieldRows(l10n),
+                      ),
                       if (_error case final error?)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -509,7 +516,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                _DrawerHandle(open: _drawerOpen, onChanged: _toggleDrawer),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 160),
@@ -521,11 +528,30 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  /// Satu baris kolom isian yang bisa digeser naik/turun + titik penanda.
+  /// Satu baris kolom isian yang bisa digeser naik/turun + titik penanda;
+  /// laci diturunkan → semua kolom tampil bertumpuk.
   Widget _fieldRows(AppLocalizations l10n) {
     final tokens = context.tokens;
     final rows = _rows;
     final active = _rowOf(_field);
+    if (_drawerOpen) {
+      return Column(
+        key: TransactionFormKeys.allFields,
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            SizedBox(
+              height: _fieldRowHeight,
+              child: Padding(
+                // Sejajar dengan baris tunggal (ruang titik penanda).
+                padding: const EdgeInsets.only(right: 22),
+                child: _fieldRow(rows[i], l10n),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
     return SizedBox(
       height: _fieldRowHeight,
       child: Row(
@@ -739,7 +765,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         );
       case TransactionField.note:
         return _FieldBox(
-          label: l10n.transactionNoteLabel,
+          label: l10n.transactionNoteOptionalLabel,
           active: _field == TransactionField.note,
           empty: false,
           onTap: () => _go(TransactionField.note),
@@ -777,8 +803,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// Area input bawah, sesuai kolom aktif.
   Widget _inputArea(AppLocalizations l10n) {
-    final complete = _complete(l10n);
-
     Widget pad(
       Key key,
       CalcExpression value,
@@ -797,8 +821,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               _error = null;
             });
           },
+          // Keypad tidak pernah di kolom terakhir: selalu ">".
           onSubmit: _next,
-          submitIsFinal: complete,
           saving: _busy,
         ),
       ),
@@ -820,9 +844,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         all: widget.categories,
         kind: _type.categoryKind ?? CategoryKind.expense,
         selectedId: _categoryId,
-        browseParentId: _browseParentId,
         onTap: _busy ? null : _tapCategory,
-        onBack: () => setState(() => _browseParentId = null),
         onManage: _manageCategories,
       ),
       TransactionField.wallet => _WalletPicker(
@@ -885,7 +907,8 @@ abstract final class TransactionFormKeys {
       Key('txForm.step.${field.name}');
   static const rows = Key('txForm.rows');
   static const weekPager = Key('txForm.weekPager');
-  static const categoryBack = Key('txForm.categoryBack');
+  static const allFields = Key('txForm.allFields');
+  static const drawerHandle = Key('txForm.drawerHandle');
   static const manageCategories = Key('txForm.manageCategories');
   static const amountField = Key('txForm.field.amount');
   static const categoryField = Key('txForm.field.category');
@@ -1462,41 +1485,107 @@ class _MarkerLabel extends StatelessWidget {
   );
 }
 
-/// Judul area input: tombol kembali (opsional), judul, aksi (opsional).
-class _PickerHeader extends StatelessWidget {
-  const _PickerHeader({required this.title, this.leading, this.action});
+/// Pegangan laci area input: tarik ke bawah / ketuk = lihat semua kolom
+/// isian; tarik ke atas / ketuk lagi = kembali ringkas (Fillian 27 Des).
+class _DrawerHandle extends StatelessWidget {
+  const _DrawerHandle({required this.open, required this.onChanged});
 
-  final String title;
-  final Widget? leading;
-  final Widget? action;
+  final bool open;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final leading = this.leading;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(leading == null ? 16 : 4, 0, 4, 4),
-      child: SizedBox(
-        height: 40,
-        child: Row(
-          children: [
-            ?leading,
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleSmall,
+    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final label = open
+        ? l10n.transactionHideFields
+        : l10n.transactionShowAllFields;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(!open),
+      child: GestureDetector(
+        key: TransactionFormKeys.drawerHandle,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!open),
+        onVerticalDragEnd: (details) {
+          final velocity = details.primaryVelocity ?? 0;
+          if (velocity > 100) onChanged(true);
+          if (velocity < -100) onChanged(false);
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: tokens.colors.lineStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            ?action,
-          ],
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: tokens.colors.textSecondary),
+                  ),
+                  const SizedBox(width: 2),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: TokenIcon(
+                      AppIcon.chevronDown,
+                      size: 14,
+                      color: tokens.colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Grid kartu 4 kolom tanpa scroll bar (kantong & kategori).
+/// Judul area input + aksi (opsional).
+class _PickerHeader extends StatelessWidget {
+  const _PickerHeader({required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 4, 4),
+    child: SizedBox(
+      height: 40,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    ),
+  );
+}
+
+/// Grid kartu 4 kolom tanpa scroll bar (kantong).
 class _CardGrid extends StatelessWidget {
   const _CardGrid({required this.children});
 
@@ -1649,16 +1738,15 @@ class _WalletPicker extends StatelessWidget {
   );
 }
 
-/// Kartu kategori (revisi Fillian 27 Des): induk bersub → kumpulan kartu
-/// sub dengan tombol kembali; sub wajib dipilih. ✏️ = kelola kategori.
+/// Daftar kategori seperti halaman Kategori (Fillian 27 Des): per induk satu
+/// kartu, sub-kategori menjorok di bawahnya, bergulir di area input. Induk
+/// yang punya sub hanya judul (sub wajib dipilih). ✏️ = kelola kategori.
 class _CategoryPicker extends StatelessWidget {
   const _CategoryPicker({
     required this.all,
     required this.kind,
     required this.selectedId,
-    required this.browseParentId,
     required this.onTap,
-    required this.onBack,
     required this.onManage,
     super.key,
   });
@@ -1666,77 +1754,36 @@ class _CategoryPicker extends StatelessWidget {
   final List<Category> all;
   final CategoryKind kind;
   final String? selectedId;
-  final String? browseParentId;
-
-  /// Kartu diketuk; argumen kedua = induk yang punya sub.
-  final void Function(Category category, bool hasChildren)? onTap;
-  final VoidCallback onBack;
+  final ValueChanged<Category>? onTap;
   final VoidCallback onManage;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tokens = context.tokens;
     final tree = CategoryTree.build(all, kind);
-    final branch = tree.branches
-        .where((b) => b.category.id == browseParentId)
-        .firstOrNull;
 
-    Widget card(Category category, {required Key key, bool children = false}) =>
-        _PickCard(
+    Widget row(Category category, {required Key key, bool sub = false}) =>
+        _CategoryRow(
           key: key,
-          marker: MarkerView(
-            marker: category.marker,
-            fallback: AppIcon.category,
-            size: 36,
-            color: markerColorFromToken(category.colorToken),
-          ),
-          label: categoryDisplayName(category, l10n),
-          selected:
-              category.id == selectedId ||
-              (children &&
-                  all.any(
-                    (c) => c.id == selectedId && c.parentId == category.id,
-                  )),
-          onTap: onTap == null ? null : () => onTap!(category, children),
+          category: category,
+          indented: sub,
+          selected: category.id == selectedId,
+          onTap: onTap == null ? null : () => onTap!(category),
         );
-
-    final manage = IconButton(
-      key: TransactionFormKeys.manageCategories,
-      tooltip: l10n.transactionManageCategories,
-      onPressed: onManage,
-      icon: const TokenIcon(AppIcon.edit, size: 20),
-    );
-
-    if (branch != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _PickerHeader(
-            leading: IconButton(
-              key: TransactionFormKeys.categoryBack,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: onBack,
-              icon: const TokenIcon(AppIcon.back, size: 20),
-            ),
-            title: categoryDisplayName(branch.category, l10n),
-            action: manage,
-          ),
-          Expanded(
-            child: _CardGrid(
-              children: [
-                for (final child in branch.children)
-                  card(child, key: TransactionFormKeys.subKey(child.id)),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _PickerHeader(title: l10n.transactionPickCategoryHint, action: manage),
+        _PickerHeader(
+          title: l10n.transactionPickCategoryHint,
+          action: IconButton(
+            key: TransactionFormKeys.manageCategories,
+            tooltip: l10n.transactionManageCategories,
+            onPressed: onManage,
+            icon: const TokenIcon(AppIcon.edit, size: 20),
+          ),
+        ),
         Expanded(
           child: tree.branches.isEmpty
               ? Center(
@@ -1746,18 +1793,107 @@ class _CategoryPicker extends StatelessWidget {
                     child: Text(l10n.categoryAdd),
                   ),
                 )
-              : _CardGrid(
-                  children: [
-                    for (final b in tree.branches)
-                      card(
-                        b.category,
-                        key: TransactionFormKeys.categoryKey(b.category.id),
-                        children: b.children.isNotEmpty,
-                      ),
-                  ],
+              : ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    children: [
+                      for (final branch in tree.branches)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Card(
+                            margin: EdgeInsets.zero,
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                if (branch.children.isEmpty)
+                                  row(
+                                    branch.category,
+                                    key: TransactionFormKeys.categoryKey(
+                                      branch.category.id,
+                                    ),
+                                  )
+                                else
+                                  _CategoryRow(
+                                    key: TransactionFormKeys.categoryKey(
+                                      branch.category.id,
+                                    ),
+                                    category: branch.category,
+                                    selected: false,
+                                    onTap: null,
+                                  ),
+                                for (final child in branch.children) ...[
+                                  Divider(
+                                    indent: 56,
+                                    height: 1,
+                                    color: tokens.colors.line,
+                                  ),
+                                  row(
+                                    child,
+                                    key: TransactionFormKeys.subKey(child.id),
+                                    sub: true,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Satu baris kategori (ringkas): penanda + nama; sub menjorok & penanda
+/// lebih kecil; terpilih = latar aksen lembut + ✓.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+    this.indented = false,
+    super.key,
+  });
+
+  final Category category;
+  final bool selected;
+  final bool indented;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      selected: selected,
+      selectedTileColor: tokens.colors.accentSoft,
+      contentPadding: EdgeInsetsDirectional.only(
+        start: indented ? 40 : 12,
+        end: 12,
+      ),
+      leading: MarkerView(
+        marker: category.marker,
+        fallback: AppIcon.category,
+        size: indented ? 26 : 32,
+        color: markerColorFromToken(category.colorToken),
+      ),
+      title: Text(
+        categoryDisplayName(category, context.l10n),
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontWeight: selected ? FontWeight.w700 : null,
+          color: selected ? tokens.colors.accent : null,
+        ),
+      ),
+      trailing: selected
+          ? TokenIcon(AppIcon.check, size: 18, color: tokens.colors.accent)
+          : null,
+      onTap: onTap,
     );
   }
 }

@@ -1691,6 +1691,24 @@ abstract class AppLocalizations {
   /// **'Catatan…'**
   String get transactionNoteHint;
 
+  /// No description provided for @transactionNoteOptionalLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get transactionNoteOptionalLabel;
+
+  /// Pegangan laci area input form catat: turunkan untuk melihat semua kolom isian.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua kolom'**
+  String get transactionShowAllFields;
+
+  /// No description provided for @transactionHideFields.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan'**
+  String get transactionHideFields;
+
   /// Tombol tipe di form transaksi (mockup: KELUAR | MASUK | TRANSFER).
   ///
   /// In id, this message translates to:

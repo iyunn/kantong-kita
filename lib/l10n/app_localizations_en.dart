@@ -863,6 +863,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionNoteHint => 'Note…';
 
   @override
+  String get transactionNoteOptionalLabel => 'Note (optional)';
+
+  @override
+  String get transactionShowAllFields => 'Show all fields';
+
+  @override
+  String get transactionHideFields => 'Hide';
+
+  @override
   String get transactionTypeShortExpense => 'Out';
 
   @override

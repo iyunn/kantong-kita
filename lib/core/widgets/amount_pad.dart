@@ -128,7 +128,13 @@ class _AmountPadState extends State<AmountPad> {
         children: [
           if (_calculator) ...[
             row([
-              for (final op in CalcOp.values)
+              // Urutan Fillian 27 Des: ÷ × − + =.
+              for (final op in const [
+                CalcOp.divide,
+                CalcOp.multiply,
+                CalcOp.subtract,
+                CalcOp.add,
+              ])
                 _PadKey(
                   key: AmountPad.operatorKey(op),
                   label: op.symbol,

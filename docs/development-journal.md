@@ -445,3 +445,13 @@ revert` (`1a817a4`), kembali ke 2d-1e. Lalu: judul "Desember 2026" kembali ke ki
 diinput & diubah "buat urutan data nanti". Pilihan Claude: jam ada di baris judul tanggal (sebelum ikon kalender),
 bawaan jam saat form dibuka, pemilih 24 jam; berlaku juga untuk tanggal lampau (aturan lama pukul 12.00 dibuang).
 
+Hasil 2d-1g: lolos (test sempat salah membaca jam sesudah form tertutup), deploy & push (`345b290`).
+
+## 2026-12-27 — Tahap 2d-1h: laci kolom isian & daftar kategori
+
+Masukan Fillian: urutan operator ÷ × − + =; kategori di area input berupa daftar seperti halaman Kategori (sub
+menjorok, bergulir); area input seperti laci yang bisa diturunkan untuk melihat semua kolom isian (user baru tidak
+tahu kolomnya apa saja); "Catatan (opsional)"; transfer tanpa biaya admin langsung tersimpan dari keypad — seharusnya
+ke Catatan dulu. Pilihan Claude: laci tertutup saat form dibuka dengan pegangan bertulisan "Lihat semua kolom";
+">" sekarang selalu berakhir di Catatan; label "(opsional)" juga untuk transfer.
+

@@ -861,6 +861,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionNoteHint => 'Catatan…';
 
   @override
+  String get transactionNoteOptionalLabel => 'Catatan (opsional)';
+
+  @override
+  String get transactionShowAllFields => 'Lihat semua kolom';
+
+  @override
+  String get transactionHideFields => 'Sembunyikan';
+
+  @override
   String get transactionTypeShortExpense => 'Keluar';
 
   @override

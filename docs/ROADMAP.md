@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g (jam transaksi) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h (laci kolom isian, daftar kategori) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -343,11 +343,21 @@ nonaktif** (Segera hadir); memilih kategori/kantong **langsung pindah kolom**; t
 Dicoba (`17da766`: kartu kategori 3 kolom, keypad + − ⚡ ✓, kolom kanan Tanggal/Kantong/Tag), Fillian: "gajadi" →
 di-revert (`1a817a4`), kembali ke 2d-1e.
 
-#### 2d-1g — Jam transaksi + judul bulan di kiri (Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-1g — Jam transaksi + judul bulan di kiri (Fillian 27 Des) ✅ 27 Des (`345b290`)
 - Judul baris tanggal kembali ke kiri: "Desember 2026" (pekan lintas bulan: "Nov – Des 2026"); "Pekan 21 Des" dibuang
 - **Jam transaksi**: di kanan judul (🕘 21:42, sebelum ikon kalender); bawaan = jam saat form dibuka; ketuk → pemilih
   jam 24 jam. Disimpan ke `occurred_at` (tanggal + jam, waktu HP) → urutan transaksi dalam sehari di daftar 2d-2.
   Menggantikan aturan lama "tanggal lain = pukul 12.00"
+
+#### 2d-1h — Laci kolom isian, daftar kategori, urutan Tab (Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+- Area input = **laci**: pegangan "Lihat semua kolom ▾" di atasnya; ketuk / tarik ke bawah → semua kolom isian tampil
+  bertumpuk (untuk user baru), ketuk / tarik ke atas atau pilih kolom → kembali ringkas (satu kolom aktif)
+- Kategori di area input = **daftar seperti halaman Kategori** (kartu per induk, sub menjorok, bergulir); induk
+  bersub hanya judul (sub wajib); terpilih = latar aksen lembut + ✓
+- Operator kalkulator diurutkan **÷ × − + =**
+- Label "**Catatan (opsional)**"
+- Tombol ">" tidak melompati Catatan: bila kolom wajib di depan sudah beres → ke Catatan; simpan hanya dari Catatan
+  (dulu transfer tanpa biaya admin langsung tersimpan dari keypad)
 **STOP**
 
 ### 2c-4b — Halaman Kategori bergaya daftar (referensi Fillian 27 Des) ⬜ berikutnya

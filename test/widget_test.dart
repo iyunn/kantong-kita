@@ -1458,6 +1458,60 @@ void main() {
       expect(transactions.created, isEmpty);
     });
 
+    testWidgets('laci: turunkan = semua kolom terlihat; pilih kolom = naik', (
+      tester,
+    ) async {
+      await openForm(tester);
+      expect(find.byKey(TransactionFormKeys.categoryField), findsNothing);
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.drawerHandle));
+      expect(find.byKey(TransactionFormKeys.allFields), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.amountField), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.categoryField), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
+      expect(find.byKey(TransactionFormKeys.note), findsOneWidget);
+      expect(find.text('Catatan (opsional)'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.walletField));
+      expect(find.byKey(TransactionFormKeys.allFields), findsNothing);
+      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
+      expect(from('w1'), findsOneWidget);
+
+      // Tarik ke bawah lalu ke atas.
+      await tester.fling(
+        find.byKey(TransactionFormKeys.drawerHandle),
+        const Offset(0, 200),
+        800,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(TransactionFormKeys.allFields), findsOneWidget);
+      await tester.fling(
+        find.byKey(TransactionFormKeys.drawerHandle),
+        const Offset(0, -200),
+        800,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(TransactionFormKeys.allFields), findsNothing);
+      expect(find.byKey(TransactionFormKeys.walletField), findsOneWidget);
+    });
+
+    testWidgets('urutan operator kalkulator: ÷ × − + =', (tester) async {
+      await openForm(tester);
+      await type(tester, ['calc']);
+      final xs = [
+        for (final key in [
+          AmountPad.operatorKey(CalcOp.divide),
+          AmountPad.operatorKey(CalcOp.multiply),
+          AmountPad.operatorKey(CalcOp.subtract),
+          AmountPad.operatorKey(CalcOp.add),
+          AmountPad.equalsKey,
+        ])
+          tester.getCenter(find.byKey(key)).dx,
+      ];
+      for (var i = 1; i < xs.length; i++) {
+        expect(xs[i], greaterThan(xs[i - 1]));
+      }
+    });
+
     testWidgets('geser baris kolom isian = pindah kolom aktif', (tester) async {
       await openForm(tester);
       expect(find.byKey(TransactionFormKeys.amountField), findsOneWidget);
@@ -1538,29 +1592,28 @@ void main() {
       expect(transactions.created, isEmpty);
     });
 
-    testWidgets('induk bersub → kartu sub (wajib) + kembali; pilih Bensin', (
+    testWidgets('daftar kategori: sub menjorok & wajib; pilih Bensin', (
       tester,
     ) async {
       await openForm(tester);
       await type(tester, ['1', '0', '0', '000']);
       await submit(tester);
-      expect(sub('fuel'), findsNothing);
-      await tapAndSettle(tester, category('car'));
-      // Kartu induk berganti kartu sub; induk tidak bisa dipakai langsung.
+      // Sub tampil di bawah induknya (menjorok).
       expect(sub('fuel'), findsOneWidget);
-      expect(category('food'), findsNothing);
-      expect(find.text('Pilih kategori'), findsOneWidget); // kolom masih kosong
-
-      await tapAndSettle(tester, find.byKey(TransactionFormKeys.categoryBack));
-      expect(category('food'), findsOneWidget);
+      expect(
+        tester.getRect(sub('fuel')).top,
+        greaterThan(tester.getRect(category('car')).top),
+      );
+      // Induk bersub hanya judul: tidak terpilih, tetap di Kategori.
       await tapAndSettle(tester, category('car'));
+      expect(sub('fuel'), findsOneWidget);
+      expect(find.text('Pilih kategori'), findsWidgets);
+
       await tapAndSettle(tester, sub('fuel')); // → Kantong
       await tapAndSettle(tester, from('w1'));
 
-      // Buka lagi kolom Kategori → langsung kartu sub induknya.
       await goTo(tester, TransactionField.category);
       expect(find.text('Mobil › Bensin'), findsOneWidget);
-      expect(sub('fuel'), findsOneWidget);
       await goTo(tester, TransactionField.note);
       await submit(tester);
       expect(transactions.created.single.categoryId, 'fuel');
@@ -1611,7 +1664,12 @@ void main() {
       expect(find.byType(AmountPad), findsOneWidget);
       await type(tester, ['2', '5', '0', '0']);
       expect(find.text('Rp2.500'), findsOneWidget);
-      expect(padIsFinal(), isTrue);
+      // Tidak langsung simpan: ">" ke Catatan dulu (Fillian 27 Des).
+      expect(padIsFinal(), isFalse);
+      await submit(tester);
+      expect(transactions.created, isEmpty);
+      expect(find.byKey(TransactionFormKeys.note), findsOneWidget);
+      expect(find.text('Catatan (opsional)'), findsOneWidget);
       await submit(tester);
 
       final input = transactions.created.single;
