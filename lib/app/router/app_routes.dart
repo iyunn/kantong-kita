@@ -13,4 +13,9 @@ abstract final class AppRoutes {
   static const aboutSegment = 'about';
   static const settings = '$more/$settingsSegment';
   static const about = '$more/$aboutSegment';
+
+  /// Form kantong — halaman penuh di atas shell (tanpa bilah navigasi).
+  static const pocketNew = '/pocket/new';
+  static const pocketEditPattern = '/pocket/:id';
+  static String pocketEdit(String id) => '/pocket/$id';
 }

@@ -32,6 +32,17 @@ final _sheetScrollable = find
     )
     .first;
 
+/// Menggulir isi lembar seperti jari menyeret, sampai [target] benar-benar
+/// bisa diketuk (bukan sekadar ada di pohon widget).
+Future<void> _dragUntilTappable(WidgetTester tester, Finder target) async {
+  for (var i = 0; i < 40; i++) {
+    if (target.hitTestable().evaluate().isNotEmpty) return;
+    await tester.drag(_sheetScrollable, const Offset(0, -150));
+    await tester.pumpAndSettle();
+  }
+  expect(target.hitTestable(), findsOneWidget);
+}
+
 /// Membuka pemilih lewat tombol; hasilnya ditaruh di [results].
 Future<void> _openPicker(
   WidgetTester tester,
@@ -68,11 +79,22 @@ void main() {
       expect(results.single?.marker, const IconMarker('bank'));
     });
 
+    testWidgets('lembar maks. 85% tinggi layar & isinya bisa digulir', (
+      tester,
+    ) async {
+      await _openPicker(tester, <MarkerChoice?>[]);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final sheet = tester.getSize(find.byType(MarkerPickerSheet));
+      expect(sheet.height, lessThanOrEqualTo(screen.height * 0.85 + 0.5));
+      final position = tester.state<ScrollableState>(_sheetScrollable).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+    });
+
     testWidgets('ikon lebih bawah bisa digulir & dipilih', (tester) async {
       final results = <MarkerChoice?>[];
       await _openPicker(tester, results);
       final car = find.byKey(MarkerPickerSheet.iconKey(CatalogIcon.car));
-      await tester.scrollUntilVisible(car, 200, scrollable: _sheetScrollable);
+      await _dragUntilTappable(tester, car);
       await tester.tap(car);
       await tester.pumpAndSettle();
       expect(results.single?.marker, const IconMarker('car'));
@@ -103,11 +125,7 @@ void main() {
       await _openPicker(tester, results, current: EmojiMarker.tryCreate('🛵'));
       expect(find.text('🛵'), findsOneWidget);
       final remove = find.byKey(MarkerPickerSheet.removeKey);
-      await tester.scrollUntilVisible(
-        remove,
-        300,
-        scrollable: _sheetScrollable,
-      );
+      await _dragUntilTappable(tester, remove);
       await tester.tap(remove);
       await tester.pumpAndSettle();
       expect(results, hasLength(1));

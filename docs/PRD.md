@@ -127,6 +127,11 @@ Tidak dikerjakan sebelum Fillian memilih. Item baru ditambahkan di sini.
 
 Target diukur saat uji, bukan hasil yang sudah terbukti.
 
+**Prinsip performance first** (permintaan Fillian 27 Des): setiap keputusan arsitektur & fitur ditimbang dari
+dampaknya ke kecepatan dan berat app. Hitungan berat dikerjakan database (view/RPC), bukan app; permintaan data
+seperlunya dan dijalankan bersamaan; dependensi baru hanya bila manfaatnya jelas; aset di-tree-shake; daftar panjang
+dibangun malas (*lazy*). Versi web yang bisa dibuka offline (service worker) ditunda sampai sesudah Fase 2.
+
 | Aspek | Target |
 |---|---|
 | Kinerja | 60 fps scroll 10.000 transaksi; simpan transaksi < 500 ms (online, Fase 1); web termuat < 4 dtk pertama kali di 4G, < 1,5 dtk berikutnya (cache) — diukur di Chrome Android & Safari iPhone |
@@ -207,6 +212,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Istilah | 27 Des: tempat uang disebut **Kantong** (en: **Pocket**), kumpulannya **Grup** — selaras nama & logo. Kode/database tetap `wallet` (STYLEGUIDE §6.1) |
 | Layar Kantong | 27 Des: daftar per grup + total grup; form halaman penuh (nama, jenis, grup, saldo awal, emoji/ikon, warna, ikut dijumlah); arsip di bagian "Diarsipkan" terlipat |
 | Form Kantong | 27 Des: katalog 63 ikon (8 bagian) disetujui; pemilih penanda = lembar bawah (emoji di atas, ikon di bawah); warna 12 + "Tanpa warna" (bawaan); tombol tambah ＋ di pojok kanan atas; hapus hanya bila belum ada transaksi, selain itu Arsipkan |
+| Isian form kantong | 27 Des: kartu kredit diisi "Tagihan awal" (tersimpan minus); grup ditanya "Masuk grup mana?" tanpa pilihan otomatis, ada "Tanpa grup", wajib dijawab; Arsipkan & Hapus di bawah form, terpisah dari Simpan |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

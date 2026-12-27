@@ -564,4 +564,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorBrown => 'Brown';
+
+  @override
+  String get pocketAdd => 'Add pocket';
+
+  @override
+  String get pocketNewTitle => 'New pocket';
+
+  @override
+  String get pocketEditTitle => 'Edit pocket';
+
+  @override
+  String get pocketMarkerChange => 'Change marker';
+
+  @override
+  String get pocketKindLabel => 'Type';
+
+  @override
+  String get pocketGroupQuestion => 'Which group?';
+
+  @override
+  String get pocketGroupRequired => 'Choose a group first';
+
+  @override
+  String get creditOpeningLabel => 'Starting bill';
+
+  @override
+  String get creditOpeningHelper =>
+      'Current card debt, saved as a negative balance';
+
+  @override
+  String get includeInTotalLabel => 'Count in total';
+
+  @override
+  String get includeInTotalHelper =>
+      'When off, its balance is left out of group and overall totals';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String get unarchiveAction => 'Unarchive';
+
+  @override
+  String get pocketDelete => 'Delete pocket';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get pocketDeleteTitle => 'Delete pocket?';
+
+  @override
+  String pocketDeleteBody(String name) {
+    return '\"$name\" will be removed from the list.';
+  }
+
+  @override
+  String get pocketHasTransactionsTitle => 'This pocket has transactions';
+
+  @override
+  String get pocketHasTransactionsBody =>
+      'To keep your history and reports intact, it can\'t be deleted. Archive it instead?';
+
+  @override
+  String get pocketNotFound => 'Pocket not found';
 }

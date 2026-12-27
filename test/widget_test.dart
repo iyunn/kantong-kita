@@ -10,7 +10,9 @@ import 'package:kantong_kita/app/l10n/language_store.dart';
 import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
+import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
+import 'package:kantong_kita/core/marker/marker_color_picker.dart';
 import 'package:kantong_kita/core/money/money.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
@@ -27,6 +29,7 @@ import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -562,6 +565,200 @@ void main() {
       await openPockets(tester);
 
       expect(find.text('Belum ada kantong'), findsOneWidget);
+      expect(find.text('Tambah kantong'), findsOneWidget);
+    });
+
+    // Form kantong (Tahap 2c-3b-2). Layar dibuat tinggi agar seluruh form
+    // terbangun tanpa digulir.
+    void tallScreen(WidgetTester tester) {
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openNewForm(WidgetTester tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.byKey(WalletsScreen.addKey));
+      expect(find.text('Kantong baru'), findsOneWidget);
+    }
+
+    Wallet stored(String name) =>
+        wallets.storedWallets.singleWhere((w) => w.name == name);
+
+    testWidgets(
+      '＋ → kantong baru: nama & grup wajib, grup tidak dipilih otomatis',
+      (tester) async {
+        await openNewForm(tester);
+        for (final id in ['g1', 'g2']) {
+          final chip = tester.widget<ChoiceChip>(
+            find.byKey(WalletFormScreen.groupKey(id)),
+          );
+          expect(chip.selected, isFalse, reason: id);
+        }
+
+        await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
+        expect(find.text('Nama kantong belum diisi'), findsOneWidget);
+        expect(find.text('Pilih grup dulu'), findsOneWidget);
+        expect(wallets.storedWallets, hasLength(5));
+
+        await tapAndSettle(tester, find.byKey(WalletFormScreen.groupKey('g1')));
+        expect(find.text('Pilih grup dulu'), findsNothing);
+      },
+    );
+
+    testWidgets('kantong baru tersimpan ke grup pilihan dengan warna', (
+      tester,
+    ) async {
+      await openNewForm(tester);
+      await tester.enterText(find.byKey(WalletFormScreen.nameKey), 'Tabungan');
+      await tapAndSettle(
+        tester,
+        find.byKey(WalletFormScreen.kindKey(WalletKind.bank)),
+      );
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.groupKey('g2')));
+      await tester.enterText(
+        find.byKey(WalletFormScreen.balanceKey),
+        '1500000',
+      );
+      expect(find.text('1.500.000'), findsOneWidget);
+      await tapAndSettle(
+        tester,
+        find.byKey(MarkerColorPicker.optionKey(ColorRole.chart3)),
+      );
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
+
+      expect(find.byType(WalletFormScreen), findsNothing);
+      final wallet = stored('Tabungan');
+      expect(wallet.groupId, 'g2');
+      expect(wallet.kind, WalletKind.bank);
+      expect(wallet.openingBalance, Money.units(1500000));
+      expect(wallet.colorToken, 'chart3');
+      expect(wallet.includeInTotal, isTrue);
+      expect(find.text('Tabungan'), findsOneWidget);
+      expect(find.text('Rp2.700.000'), findsOneWidget); // total Usaha Sampingan
+    });
+
+    testWidgets(
+      'kartu kredit: tagihan awal jadi minus; Tanpa grup; tidak dijumlah',
+      (tester) async {
+        await openNewForm(tester);
+        await tester.enterText(
+          find.byKey(WalletFormScreen.nameKey),
+          'Kartu Toko',
+        );
+        await tapAndSettle(
+          tester,
+          find.byKey(WalletFormScreen.kindKey(WalletKind.credit)),
+        );
+        expect(find.text('Tagihan awal'), findsOneWidget);
+        await tapAndSettle(tester, find.byKey(WalletFormScreen.ungroupedKey));
+        await tester.enterText(
+          find.byKey(WalletFormScreen.balanceKey),
+          '450000',
+        );
+        await tapAndSettle(tester, find.byKey(WalletFormScreen.includeKey));
+        await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
+
+        final wallet = stored('Kartu Toko');
+        expect(wallet.openingBalance, Money.units(-450000));
+        expect(wallet.groupId, isNull);
+        expect(wallet.includeInTotal, isFalse);
+      },
+    );
+
+    testWidgets('ketuk kantong → form ubah terisi; perubahan tersimpan', (
+      tester,
+    ) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.text('BCA'));
+
+      expect(find.text('Ubah kantong'), findsOneWidget);
+      expect(find.text('2.800.000'), findsOneWidget);
+      final groupChip = tester.widget<ChoiceChip>(
+        find.byKey(WalletFormScreen.groupKey('g1')),
+      );
+      expect(groupChip.selected, isTrue);
+
+      await tester.enterText(find.byKey(WalletFormScreen.nameKey), 'BCA Utama');
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
+
+      final wallet = stored('BCA Utama');
+      expect(wallet.id, 'w1');
+      expect(wallet.groupId, 'g1');
+      expect(wallet.openingBalance, Money.units(2800000));
+      expect(find.text('BCA Utama'), findsOneWidget);
+    });
+
+    testWidgets('hapus kantong tanpa transaksi lewat konfirmasi', (
+      tester,
+    ) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.text('Dompet Saku'));
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.deleteKey));
+
+      expect(find.text('Hapus kantong?'), findsOneWidget);
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Hapus'),
+        ),
+      );
+      expect(find.byType(WalletFormScreen), findsNothing);
+      expect(find.text('Dompet Saku'), findsNothing);
+    });
+
+    testWidgets('kantong bertransaksi tidak dihapus, ditawari arsip', (
+      tester,
+    ) async {
+      wallets.walletsWithTransactions.add('w3');
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.text('GoPay Toko'));
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.deleteKey));
+
+      expect(find.text('Kantong ini sudah punya transaksi'), findsOneWidget);
+      expect(find.text('Hapus kantong?'), findsNothing);
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Arsipkan'),
+        ),
+      );
+
+      final wallet = wallets.storedWallets.singleWhere((w) => w.id == 'w3');
+      expect(wallet.archived, isTrue);
+      expect(wallet.includeInTotal, isFalse);
+      expect(find.text('Diarsipkan · 2'), findsOneWidget);
+    });
+
+    testWidgets('arsipkan & keluarkan dari arsip dari form', (tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.text('Dompet Saku'));
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.archiveKey));
+      expect(
+        wallets.storedWallets.singleWhere((w) => w.id == 'w2').archived,
+        isTrue,
+      );
+
+      await tapAndSettle(tester, find.text('Diarsipkan · 2'));
+      await tapAndSettle(tester, find.text('Rekening Lama'));
+      expect(find.text('Keluarkan dari arsip'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.archiveKey));
+      final restored = wallets.storedWallets.singleWhere((w) => w.id == 'w5');
+      expect(restored.archived, isFalse);
+      expect(restored.includeInTotal, isTrue);
     });
   });
 }

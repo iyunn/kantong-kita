@@ -212,6 +212,8 @@ class _IconCell extends StatelessWidget {
       button: true,
       selected: selected,
       label: catalogIconLabel(icon, context.l10n),
+      // Isi dibuang dari pohon aksesibilitas, jadi aksi ketuk diberikan di sini.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: tokens.colors.surfaceAlt,

@@ -50,6 +50,40 @@ void main() {
     });
   });
 
+  test('"ikut dijumlah" hanya dikirim bila diisi', () {
+    const base = WalletInput(name: 'Kas', kind: WalletKind.cash);
+    expect(walletInputToRow(base).containsKey('include_in_total'), isFalse);
+    final row = walletInputToRow(
+      const WalletInput(
+        name: 'Kas',
+        kind: WalletKind.cash,
+        colorToken: 'chart7',
+        includeInTotal: false,
+      ),
+    );
+    expect(row['include_in_total'], isFalse);
+    expect(row['color_token'], 'chart7');
+  });
+
+  test('saldo awal: kartu kredit = tagihan (minus), jenis lain plus', () {
+    expect(
+      openingBalanceFromInput(WalletKind.credit, 45000000),
+      Money.units(-450000),
+    );
+    expect(
+      openingBalanceFromInput(WalletKind.credit, -45000000),
+      Money.units(-450000),
+    );
+    for (final kind in WalletKind.values.where((k) => k != WalletKind.credit)) {
+      expect(
+        openingBalanceFromInput(kind, 45000000),
+        Money.units(450000),
+        reason: kind.name,
+      );
+    }
+    expect(openingBalanceFromInput(WalletKind.credit, 0), Money.zero);
+  });
+
   test('mata uang / jenis tidak dikenal ditolak', () {
     expect(
       () => walletFromRow({...walletRow, 'currency': 'USD'}),

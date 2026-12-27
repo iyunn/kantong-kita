@@ -1186,6 +1186,138 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cokelat'**
   String get colorBrown;
+
+  /// Tombol ＋ di layar Kantong & aksi tampilan kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kantong'**
+  String get pocketAdd;
+
+  /// Judul form tambah kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong baru'**
+  String get pocketNewTitle;
+
+  /// Judul form ubah kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah kantong'**
+  String get pocketEditTitle;
+
+  /// Tombol di samping penanda di form kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah penanda'**
+  String get pocketMarkerChange;
+
+  /// Label pilihan jenis kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis'**
+  String get pocketKindLabel;
+
+  /// Pertanyaan pilihan grup di form kantong (wajib dipilih, termasuk Tanpa grup).
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk grup mana?'**
+  String get pocketGroupQuestion;
+
+  /// Error bila grup belum dipilih.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih grup dulu'**
+  String get pocketGroupRequired;
+
+  /// Label saldo awal untuk kartu kredit (disimpan minus).
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan awal'**
+  String get creditOpeningLabel;
+
+  /// Penjelasan di bawah kolom tagihan awal.
+  ///
+  /// In id, this message translates to:
+  /// **'Utang kartu saat ini, disimpan sebagai minus'**
+  String get creditOpeningHelper;
+
+  /// Saklar ikut dijumlah (D-40).
+  ///
+  /// In id, this message translates to:
+  /// **'Ikut dijumlah ke total'**
+  String get includeInTotalLabel;
+
+  /// Penjelasan saklar ikut dijumlah.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau dimatikan, saldonya tidak masuk total grup & total'**
+  String get includeInTotalHelper;
+
+  /// Tombol simpan umum.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get save;
+
+  /// Tombol batal umum.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get cancel;
+
+  /// Aksi mengarsipkan kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsipkan'**
+  String get archiveAction;
+
+  /// Aksi mengeluarkan kantong dari arsip.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan dari arsip'**
+  String get unarchiveAction;
+
+  /// Tombol hapus (merah) di form ubah kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kantong'**
+  String get pocketDelete;
+
+  /// Tombol konfirmasi hapus.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get deleteAction;
+
+  /// Judul dialog konfirmasi hapus kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kantong?'**
+  String get pocketDeleteTitle;
+
+  /// Isi dialog konfirmasi hapus kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'\"{name}\" akan dihapus dari daftar.'**
+  String pocketDeleteBody(String name);
+
+  /// Judul dialog saat hapus ditolak karena ada transaksi (D-43).
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong ini sudah punya transaksi'**
+  String get pocketHasTransactionsTitle;
+
+  /// Isi dialog saat hapus ditolak.
+  ///
+  /// In id, this message translates to:
+  /// **'Supaya riwayat dan laporan tidak berubah, kantong ini tidak bisa dihapus. Arsipkan saja?'**
+  String get pocketHasTransactionsBody;
+
+  /// Form ubah dibuka untuk kantong yang sudah tidak ada.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong tidak ditemukan'**
+  String get pocketNotFound;
 }
 
 class _AppLocalizationsDelegate

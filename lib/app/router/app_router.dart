@@ -15,6 +15,7 @@ import 'package:kantong_kita/features/onboarding/application/onboarding_controll
 import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.pocketNew,
+        builder: (_, _) => const WalletFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.pocketEditPattern,
+        builder: (_, state) =>
+            WalletFormScreen(walletId: state.pathParameters['id']),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, navigationShell) =>

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kantong_kita/app/l10n/l10n.dart';
+import 'package:kantong_kita/app/router/app_routes.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
 import 'package:kantong_kita/core/marker/marker_color.dart';
@@ -15,11 +17,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lainnya › Kantong (Tahap 2c-3a, keputusan Fillian 27 Des): total, lalu
 /// kantong per grup dengan total grup, "Tanpa grup", dan bagian "Diarsipkan"
-/// yang terlipat. Tambah/ubah kantong (2c-3b) & kelola grup (2c-3c) menyusul.
+/// yang terlipat. ＋ di pojok kanan atas = tambah, ketuk kantong = ubah
+/// (2c-3b); kelola grup (2c-3c) menyusul.
 class WalletsScreen extends ConsumerWidget {
   const WalletsScreen({super.key});
 
   static const archivedKey = Key('pockets.archived');
+  static const addKey = Key('pockets.add');
   static Key walletKey(String id) => Key('pockets.wallet.$id');
 
   @override
@@ -30,7 +34,17 @@ class WalletsScreen extends ConsumerWidget {
     Future<void> refresh() => ref.refresh(walletOverviewProvider.future);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.pocketsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.pocketsTitle),
+        actions: [
+          IconButton(
+            key: WalletsScreen.addKey,
+            tooltip: l10n.pocketAdd,
+            onPressed: () => context.push(AppRoutes.pocketNew),
+            icon: const TokenIcon(AppIcon.add),
+          ),
+        ],
+      ),
       body: PullToRefresh(
         onRefresh: refresh,
         child: switch (overview) {
@@ -63,7 +77,12 @@ class _Content extends StatelessWidget {
 
     if (overview.isEmpty) {
       return Center(
-        child: EmptyState(icon: AppIcon.wallet, message: l10n.pocketsEmpty),
+        child: EmptyState(
+          icon: AppIcon.wallet,
+          message: l10n.pocketsEmpty,
+          actionLabel: l10n.pocketAdd,
+          onAction: () => context.push(AppRoutes.pocketNew),
+        ),
       );
     }
 
@@ -229,6 +248,7 @@ class _WalletTile extends StatelessWidget {
       title: Text(wallet.name, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle),
       trailing: AmountText(overview.balanceOf(wallet).minor),
+      onTap: () => context.push(AppRoutes.pocketEdit(wallet.id)),
     );
   }
 }

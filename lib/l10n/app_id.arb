@@ -514,5 +514,98 @@
   "colorRed": "Merah",
   "colorPink": "Merah muda",
   "colorOrchid": "Lembayung",
-  "colorBrown": "Cokelat"
+  "colorBrown": "Cokelat",
+  "pocketAdd": "Tambah kantong",
+  "@pocketAdd": {
+    "description": "Tombol ＋ di layar Kantong & aksi tampilan kosong."
+  },
+  "pocketNewTitle": "Kantong baru",
+  "@pocketNewTitle": {
+    "description": "Judul form tambah kantong."
+  },
+  "pocketEditTitle": "Ubah kantong",
+  "@pocketEditTitle": {
+    "description": "Judul form ubah kantong."
+  },
+  "pocketMarkerChange": "Ubah penanda",
+  "@pocketMarkerChange": {
+    "description": "Tombol di samping penanda di form kantong."
+  },
+  "pocketKindLabel": "Jenis",
+  "@pocketKindLabel": {
+    "description": "Label pilihan jenis kantong."
+  },
+  "pocketGroupQuestion": "Masuk grup mana?",
+  "@pocketGroupQuestion": {
+    "description": "Pertanyaan pilihan grup di form kantong (wajib dipilih, termasuk Tanpa grup)."
+  },
+  "pocketGroupRequired": "Pilih grup dulu",
+  "@pocketGroupRequired": {
+    "description": "Error bila grup belum dipilih."
+  },
+  "creditOpeningLabel": "Tagihan awal",
+  "@creditOpeningLabel": {
+    "description": "Label saldo awal untuk kartu kredit (disimpan minus)."
+  },
+  "creditOpeningHelper": "Utang kartu saat ini, disimpan sebagai minus",
+  "@creditOpeningHelper": {
+    "description": "Penjelasan di bawah kolom tagihan awal."
+  },
+  "includeInTotalLabel": "Ikut dijumlah ke total",
+  "@includeInTotalLabel": {
+    "description": "Saklar ikut dijumlah (D-40)."
+  },
+  "includeInTotalHelper": "Kalau dimatikan, saldonya tidak masuk total grup & total",
+  "@includeInTotalHelper": {
+    "description": "Penjelasan saklar ikut dijumlah."
+  },
+  "save": "Simpan",
+  "@save": {
+    "description": "Tombol simpan umum."
+  },
+  "cancel": "Batal",
+  "@cancel": {
+    "description": "Tombol batal umum."
+  },
+  "archiveAction": "Arsipkan",
+  "@archiveAction": {
+    "description": "Aksi mengarsipkan kantong."
+  },
+  "unarchiveAction": "Keluarkan dari arsip",
+  "@unarchiveAction": {
+    "description": "Aksi mengeluarkan kantong dari arsip."
+  },
+  "pocketDelete": "Hapus kantong",
+  "@pocketDelete": {
+    "description": "Tombol hapus (merah) di form ubah kantong."
+  },
+  "deleteAction": "Hapus",
+  "@deleteAction": {
+    "description": "Tombol konfirmasi hapus."
+  },
+  "pocketDeleteTitle": "Hapus kantong?",
+  "@pocketDeleteTitle": {
+    "description": "Judul dialog konfirmasi hapus kantong."
+  },
+  "pocketDeleteBody": "\"{name}\" akan dihapus dari daftar.",
+  "@pocketDeleteBody": {
+    "description": "Isi dialog konfirmasi hapus kantong.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pocketHasTransactionsTitle": "Kantong ini sudah punya transaksi",
+  "@pocketHasTransactionsTitle": {
+    "description": "Judul dialog saat hapus ditolak karena ada transaksi (D-43)."
+  },
+  "pocketHasTransactionsBody": "Supaya riwayat dan laporan tidak berubah, kantong ini tidak bisa dihapus. Arsipkan saja?",
+  "@pocketHasTransactionsBody": {
+    "description": "Isi dialog saat hapus ditolak."
+  },
+  "pocketNotFound": "Kantong tidak ditemukan",
+  "@pocketNotFound": {
+    "description": "Form ubah dibuka untuk kantong yang sudah tidak ada."
+  }
 }

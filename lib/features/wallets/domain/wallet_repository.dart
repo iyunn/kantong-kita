@@ -33,7 +33,13 @@ abstract interface class WalletRepository {
 
   Future<void> setIncludeInTotal(String id, {required bool include});
 
+  /// Soft delete. Database menolak (`RepositoryFailure.invalid`) bila dompet
+  /// masih dipakai transaksi aktif (D-43) — tawarkan arsip sebagai gantinya.
   Future<void> deleteWallet(String id);
+
+  /// Apakah dompet dipakai transaksi yang belum dihapus (sebagai asal atau
+  /// tujuan transfer). Satu baris saja yang dibaca.
+  Future<bool> hasTransactions(String id);
 
   /// Saldo per dompet (id → saldo), dihitung database.
   Future<WalletBalances> walletBalances();

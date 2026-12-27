@@ -323,4 +323,15 @@ regresi memakai `ProviderContainer` sungguhan untuk membentuk keadaan "dimuat ul
 **Keputusan:** katalog 63 ikon disetujui; warna 12 + tanpa warna (pratinjau di dua tema, kontras ≥ 4,2:1 di latar
 kotak); ＋ di pojok kanan atas; hapus hanya bila belum ada transaksi. 2c-3b dipecah 3b-1 (fondasi) & 3b-2 (form).
 analyze + test lolos, deploy; kilasan onboarding hilang. **2c-3b-1 selesai.** Catatan PWA: app web sudah bisa dipasang ke layar utama (manifest, `standalone`, ikon), tapi tanpa service worker — loader service worker Flutter sudah dihapus — jadi tidak bisa dibuka tanpa internet; offline direncanakan di Fase 2 (drift + APK).
+Fillian 27 Des: offline versi web nanti saja; fokus membangun dengan prinsip **performance first** (dicatat di PRD §6).
+
+---
+
+## 2026-12-27 — Tahap 2c-3b-2: form kantong
+
+Fillian di HP (laptop mati): kode disiapkan dulu, kirim + analyze/test + deploy + push digabung satu langkah saat
+laptop menyala. Keputusan: tagihan awal kartu kredit (minus), grup wajib ditanya tanpa pilihan otomatis (ada Tanpa
+grup), Arsipkan/Hapus di bawah form. Hapus kantong bertransaksi dijaga dua lapis: cek di app (tawarkan arsip) +
+trigger database (D-43), diuji di PostgreSQL lokal bersama tes lama (saldo, onboarding, RLS) — semua lulus. Form
+dipasang di atas shell (bukan di cabang Lainnya) supaya tombol ＋ transaksi & bilah navigasi tidak menutupi Simpan.
 

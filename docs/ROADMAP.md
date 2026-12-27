@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); berikutnya 2c-3b-2 (form kantong); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3b-2 dikerjakan (form kantong); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -35,7 +35,7 @@ Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
 | 2c-2 | Layar onboarding (kantong pertama, bisa dilewati) + titik ribuan saat mengetik | ✅ 27 Des 2026 |
 | 2c-3a | Layar Kantong: daftar per grup, total, arsip terlipat | ✅ 27 Des 2026 |
 | 2c-3b-1 | Palet 12 warna, katalog 63 ikon, pemilih penanda & warna; perbaikan kilasan onboarding | ✅ 27 Des 2026 |
-| 2c-3b-2 | Form tambah/ubah kantong (halaman penuh) + tombol ＋, arsip/hapus | ⬜ |
+| 2c-3b-2 | Form tambah/ubah kantong (halaman penuh) + tombol ＋, arsip/hapus | 🚧 menunggu analyze/test Fillian |
 | 2c-3c | Kelola grup | ⬜ |
 | 2c-4 | Layar Kategori + pemilih emoji/ikon (Lainnya) | ⬜ |
 | 2d | Transaksi: catat, daftar, cari, saldo | ⬜ |
@@ -233,10 +233,15 @@ Keputusan Fillian 27 Des: katalog 63 ikon oke; warna **12 + "Tanpa warna"** (baw
 - **Bug:** layar onboarding muncul sekilas saat app dibuka ulang (status onboarding dimuat ulang dengan nilai lama `false`) → router tetap di tempat selama dimuat ulang; test regresi
 **STOP**
 
-##### 2c-3b-2 — Form kantong ⬜
-- ＋ di pojok kanan atas layar Kantong → form halaman penuh; ketuk kantong → ubah
-- Isian: penanda, nama, jenis, grup, saldo awal (`RupiahInputFormatter`), warna, ikut dijumlah
-- Arsipkan / keluarkan dari arsip (aksi terpisah — D-40); hapus hanya bila belum ada transaksi
+##### 2c-3b-2 — Form kantong 🚧
+Keputusan Fillian 27 Des: kartu kredit diisi **"Tagihan awal"** (tersimpan minus); grup **ditanya "Masuk grup
+mana?"** tanpa pilihan otomatis, termasuk opsi **Tanpa grup**, wajib dijawab; Arsipkan & Hapus **di bawah form**,
+terpisah dari Simpan.
+- ＋ di pojok kanan atas layar Kantong (dan aksi tampilan kosong) → form halaman penuh di atas shell; ketuk kantong → ubah
+- Isian: penanda (pemilih 2c-3b-1), nama (maks. 40), jenis, grup, saldo awal/tagihan awal, warna, ikut dijumlah
+- Arsipkan / keluarkan dari arsip; hapus dengan konfirmasi, bila ada transaksi → tawarkan Arsipkan
+- Database: migrasi `000600_wallet_delete_guard` + `supabase/tests/wallet_delete.sql` (lulus di PostgreSQL lokal)
+- Test: wajib nama & grup, simpan baru (grup, warna, nominal), kartu kredit minus + tanpa grup + tidak dijumlah, ubah, hapus, hapus ditolak → arsip, arsip/keluar arsip
 **STOP**
 
 #### 2c-3c — Kelola grup ⬜

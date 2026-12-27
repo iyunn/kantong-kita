@@ -116,6 +116,17 @@ class SupabaseWalletRepository implements WalletRepository {
   Future<void> deleteWallet(String id) =>
       _updateWallet(id, {'deleted_at': _now()});
 
+  @override
+  Future<bool> hasTransactions(String id) => guardRepository(() async {
+    final rows = await _client
+        .from('transactions')
+        .select('id')
+        .isFilter('deleted_at', null)
+        .or('wallet_id.eq.$id,to_wallet_id.eq.$id')
+        .limit(1);
+    return rows.isNotEmpty;
+  });
+
   Future<void> _updateWallet(String id, Map<String, Object?> values) =>
       guardRepository(() async {
         await _wallets.update(values).eq('id', id).select('id').single();

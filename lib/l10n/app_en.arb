@@ -181,5 +181,34 @@
   "colorRed": "Red",
   "colorPink": "Pink",
   "colorOrchid": "Orchid",
-  "colorBrown": "Brown"
+  "colorBrown": "Brown",
+  "pocketAdd": "Add pocket",
+  "pocketNewTitle": "New pocket",
+  "pocketEditTitle": "Edit pocket",
+  "pocketMarkerChange": "Change marker",
+  "pocketKindLabel": "Type",
+  "pocketGroupQuestion": "Which group?",
+  "pocketGroupRequired": "Choose a group first",
+  "creditOpeningLabel": "Starting bill",
+  "creditOpeningHelper": "Current card debt, saved as a negative balance",
+  "includeInTotalLabel": "Count in total",
+  "includeInTotalHelper": "When off, its balance is left out of group and overall totals",
+  "save": "Save",
+  "cancel": "Cancel",
+  "archiveAction": "Archive",
+  "unarchiveAction": "Unarchive",
+  "pocketDelete": "Delete pocket",
+  "deleteAction": "Delete",
+  "pocketDeleteTitle": "Delete pocket?",
+  "pocketDeleteBody": "\"{name}\" will be removed from the list.",
+  "@pocketDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pocketHasTransactionsTitle": "This pocket has transactions",
+  "pocketHasTransactionsBody": "To keep your history and reports intact, it can't be deleted. Archive it instead?",
+  "pocketNotFound": "Pocket not found"
 }

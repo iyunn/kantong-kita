@@ -566,4 +566,75 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get colorBrown => 'Cokelat';
+
+  @override
+  String get pocketAdd => 'Tambah kantong';
+
+  @override
+  String get pocketNewTitle => 'Kantong baru';
+
+  @override
+  String get pocketEditTitle => 'Ubah kantong';
+
+  @override
+  String get pocketMarkerChange => 'Ubah penanda';
+
+  @override
+  String get pocketKindLabel => 'Jenis';
+
+  @override
+  String get pocketGroupQuestion => 'Masuk grup mana?';
+
+  @override
+  String get pocketGroupRequired => 'Pilih grup dulu';
+
+  @override
+  String get creditOpeningLabel => 'Tagihan awal';
+
+  @override
+  String get creditOpeningHelper =>
+      'Utang kartu saat ini, disimpan sebagai minus';
+
+  @override
+  String get includeInTotalLabel => 'Ikut dijumlah ke total';
+
+  @override
+  String get includeInTotalHelper =>
+      'Kalau dimatikan, saldonya tidak masuk total grup & total';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get archiveAction => 'Arsipkan';
+
+  @override
+  String get unarchiveAction => 'Keluarkan dari arsip';
+
+  @override
+  String get pocketDelete => 'Hapus kantong';
+
+  @override
+  String get deleteAction => 'Hapus';
+
+  @override
+  String get pocketDeleteTitle => 'Hapus kantong?';
+
+  @override
+  String pocketDeleteBody(String name) {
+    return '\"$name\" akan dihapus dari daftar.';
+  }
+
+  @override
+  String get pocketHasTransactionsTitle => 'Kantong ini sudah punya transaksi';
+
+  @override
+  String get pocketHasTransactionsBody =>
+      'Supaya riwayat dan laporan tidak berubah, kantong ini tidak bisa dihapus. Arsipkan saja?';
+
+  @override
+  String get pocketNotFound => 'Kantong tidak ditemukan';
 }

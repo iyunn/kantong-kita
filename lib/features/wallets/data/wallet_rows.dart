@@ -61,6 +61,7 @@ Map<String, Object?> walletInputToRow(WalletInput input) => {
   'opening_balance': input.openingBalance.minor,
   'icon': input.marker?.stored,
   'color_token': input.colorToken,
+  'include_in_total': ?input.includeInTotal,
 };
 
 /// Baris view `wallet_balances` → id dompet → saldo.

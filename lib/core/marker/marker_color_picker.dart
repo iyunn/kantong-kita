@@ -65,6 +65,8 @@ class _ColorDot extends StatelessWidget {
       button: true,
       selected: selected,
       label: markerColorLabel(role, context.l10n),
+      // Isi dibuang dari pohon aksesibilitas, jadi aksi ketuk diberikan di sini.
+      onTap: onTap,
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,

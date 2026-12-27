@@ -44,6 +44,9 @@ class FakeWalletRepository implements WalletRepository {
   final List<WalletGroup> storedGroups = [];
   final List<Wallet> storedWallets = [];
   final Set<String> _deleted = {};
+
+  /// Dompet yang dianggap punya transaksi (meniru guard database D-43).
+  final Set<String> walletsWithTransactions = {};
   var _nextId = 0;
 
   String _id(String prefix) => '$prefix${_nextId++}';
@@ -99,6 +102,7 @@ class FakeWalletRepository implements WalletRepository {
       openingBalance: input.openingBalance,
       marker: input.marker,
       colorToken: input.colorToken,
+      includeInTotal: input.includeInTotal ?? true,
       sortOrder: storedWallets.length,
     );
     storedWallets.add(wallet);
@@ -119,7 +123,7 @@ class FakeWalletRepository implements WalletRepository {
       marker: input.marker,
       colorToken: input.colorToken,
       archived: old.archived,
-      includeInTotal: old.includeInTotal,
+      includeInTotal: input.includeInTotal ?? old.includeInTotal,
       sortOrder: old.sortOrder,
     );
     storedWallets[index] = wallet;
@@ -144,7 +148,16 @@ class FakeWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<void> deleteWallet(String id) async => _deleted.add(id);
+  Future<void> deleteWallet(String id) async {
+    if (walletsWithTransactions.contains(id)) {
+      throw const RepositoryException(RepositoryFailure.invalid);
+    }
+    _deleted.add(id);
+  }
+
+  @override
+  Future<bool> hasTransactions(String id) async =>
+      walletsWithTransactions.contains(id);
 
   @override
   Future<WalletBalances> walletBalances() async => {
