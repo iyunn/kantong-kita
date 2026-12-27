@@ -1745,12 +1745,6 @@ abstract class AppLocalizations {
   /// **'Pekan {date}'**
   String transactionWeekOf(DateTime date);
 
-  /// Tombol ⚡ keypad (input cepat): simpan tanpa menutup halaman.
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan & catat lagi'**
-  String get transactionQuickSave;
-
   /// Judul panel sub-kategori di form transaksi.
   ///
   /// In id, this message translates to:

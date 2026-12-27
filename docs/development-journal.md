@@ -436,13 +436,3 @@ tema) dan tertutup keyboard. Tafsiran Claude: baris kolom = PageView vertikal (s
 memilih kolom itu, ditambah titik penanda yang bisa diketuk; judul tanggal "Pekan 21 Des" (terjemahan "Week of May
 18" dari referensi).
 
-Hasil: perbaikan kolom Catatan (jarak dalam tema 16dp membuat baris 64dp meluap) → lolos, deploy & push (`2d1824d`).
-
-## 2026-12-27 — Tahap 2d-1f: tata letak ala referensi
-
-Fillian: hasil 2d-1e "malah pusing"; mengirim screenshot app lain sebagai acuan tata letak: kartu kategori 3 kolom
-berukuran & berhuruf seragam (nama panjang turun baris), keypad tanpa kalkulator penuh (sisakan + dan −), dan
-tombol input cepat di kiri ✓ untuk mencatat beberapa transaksi tanpa pindah halaman. Jawaban: nama kategori panjang
-dibiarkan dulu ("biar aku lihat"); tanggal = tombol di kolom kanan; kantong = 1 tombol → sheet, kantong terakhir
-diingat; input cepat mengosongkan nominal, kategori, catatan. Baris kolom isian bergeser (2d-1e) dibuang.
-
