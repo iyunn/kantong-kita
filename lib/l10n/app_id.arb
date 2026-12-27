@@ -874,6 +874,10 @@
       }
     }
   },
+  "transactionQuickSave": "Simpan & catat lagi",
+  "@transactionQuickSave": {
+    "description": "Tombol ⚡ keypad (input cepat): simpan tanpa menutup halaman."
+  },
   "@transactionNoteHint": {
     "description": "Petunjuk kolom catatan (opsional)."
   },

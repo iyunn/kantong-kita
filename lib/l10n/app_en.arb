@@ -338,6 +338,7 @@
       }
     }
   },
+  "transactionQuickSave": "Save & add another",
   "transactionSubCategoryLabel": "Subcategory",
   "transactionPickCategoryFirst": "Pick a category on the left",
   "transactionNoSubCategories": "No subcategories",

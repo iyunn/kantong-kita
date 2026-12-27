@@ -903,6 +903,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactionQuickSave => 'Save & add another';
+
+  @override
   String get transactionSubCategoryLabel => 'Subcategory';
 
   @override

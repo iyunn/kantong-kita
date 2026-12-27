@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1e: form catat dengan satu baris kolom isian + area input besar (menunggu analyze/test); berikutnya 2c-4b halaman Kategori; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1f: form catat ala referensi (kartu kategori 3 kolom, keypad + − ⚡ ✓, kolom kanan Tanggal/Kantong/Tag; menunggu analyze/test); berikutnya 2c-4b halaman Kategori; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -26,7 +26,7 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 ## 2. Features Completed
 
 - **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks dari ARB id/en (2a-3); tampilan dari token tema (2a-1).
-- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan masih "Segera hadir"; ＋ membuka halaman penuh **Catat transaksi** (2d-1e: baris tanggal mingguan SEN…MIN bergaya kartu berpita, Keluar/Masuk/Transfer, lalu satu baris kolom isian yang menampilkan kolom aktif saja — Nominal, Kategori | Tag nonaktif, Kantong, Catatan — digeser/titik penanda untuk pindah; area input bawah mengikuti kolom aktif — keypad kalkulator yang mengisi ruang, kartu kategori → kartu sub, kartu kantong, tombol Simpan untuk Catatan). Penyesuaian saldo belum punya pintu masuk (nanti di halaman per kantong).
+- **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan masih "Segera hadir"; ＋ membuka halaman penuh **Catat transaksi** (2d-1f: ← + Keluar/Masuk/Transfer, kartu kategori 3 kolom, Nominal + Catatan, keypad `+ −` ⌫ ⚡ ✓ dengan kolom kanan Tanggal (sheet baris mingguan SEN…MIN) · Kantong (sheet; kantong terakhir diingat per HP) · Biaya admin (transfer) · Tag (segera hadir); area input bawah mengikuti kolom aktif — keypad kalkulator yang mengisi ruang, kartu kategori → kartu sub, kartu kantong, tombol Simpan untuk Catatan). Penyesuaian saldo belum punya pintu masuk (nanti di halaman per kantong).
 - **Lainnya** (Tahap 2a-4b): kotak Anggaran/Berulang/Utang/Target ("Segera hadir") + Pengaturan (bahasa, email, Keluar) + Tentang (versi, Lisensi).
 - Layar sementara "Beranda" (nama app + email) — Beranda asli di Tahap 2d.
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).

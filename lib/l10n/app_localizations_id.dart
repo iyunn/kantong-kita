@@ -901,6 +901,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get transactionQuickSave => 'Simpan & catat lagi';
+
+  @override
   String get transactionSubCategoryLabel => 'Sub Kategori';
 
   @override

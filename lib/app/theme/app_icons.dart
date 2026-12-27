@@ -136,6 +136,42 @@ enum AppIcon {
     IconData(0xe538, fontFamily: _fill),
   ),
 
+  /// Phosphor `minus`.
+  minus(
+    IconData(0xe32a, fontFamily: _thin),
+    IconData(0xe32a, fontFamily: _light),
+    IconData(0xe32a, fontFamily: _regular),
+    IconData(0xe32a, fontFamily: _bold),
+    IconData(0xe32a, fontFamily: _fill),
+  ),
+
+  /// Phosphor `backspace`.
+  backspace(
+    IconData(0xe0ae, fontFamily: _thin),
+    IconData(0xe0ae, fontFamily: _light),
+    IconData(0xe0ae, fontFamily: _regular),
+    IconData(0xe0ae, fontFamily: _bold),
+    IconData(0xe0ae, fontFamily: _fill),
+  ),
+
+  /// Phosphor `checks` — simpan & catat lagi (input cepat`.
+  checks(
+    IconData(0xe53a, fontFamily: _thin),
+    IconData(0xe53a, fontFamily: _light),
+    IconData(0xe53a, fontFamily: _regular),
+    IconData(0xe53a, fontFamily: _bold),
+    IconData(0xe53a, fontFamily: _fill),
+  ),
+
+  /// Phosphor `hash` — tag`.
+  tag(
+    IconData(0xe2a2, fontFamily: _thin),
+    IconData(0xe2a2, fontFamily: _light),
+    IconData(0xe2a2, fontFamily: _regular),
+    IconData(0xe2a2, fontFamily: _bold),
+    IconData(0xe2a2, fontFamily: _fill),
+  ),
+
   /// Phosphor `calendarBlank`.
   calendar(
     IconData(0xe10a, fontFamily: _thin),
