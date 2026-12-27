@@ -1376,10 +1376,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> openForm(WidgetTester tester) async {
-      tester.view
-        ..physicalSize = const Size(800, 2400)
-        ..devicePixelRatio = 1;
+    /// [phone] = layar HP Fillian (360×800dp, status bar & garis navigasi).
+    Future<void> openForm(WidgetTester tester, {bool phone = false}) async {
+      if (phone) {
+        tester.view
+          ..physicalSize = const Size(1080, 2400)
+          ..devicePixelRatio = 3
+          ..padding = const FakeViewPadding(top: 108, bottom: 45)
+          ..viewPadding = const FakeViewPadding(top: 108, bottom: 45);
+      } else {
+        tester.view
+          ..physicalSize = const Size(800, 2400)
+          ..devicePixelRatio = 1;
+      }
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
@@ -1531,6 +1540,43 @@ void main() {
       expect(find.text('Pilih kantong dulu'), findsOneWidget);
       expect(from('w1'), findsOneWidget);
       expect(transactions.created, isEmpty);
+    });
+
+    testWidgets('HP 360×800: keypad utuh; pesan di kolom tidak menggeser', (
+      tester,
+    ) async {
+      await openForm(tester, phone: true);
+      final one = find.byKey(AmountPad.digitKey('1'));
+      // Keypad tidak perlu digulir dan tidak terpotong pegangan laci.
+      expect(
+        find.ancestor(of: one, matching: find.byType(SingleChildScrollView)),
+        findsNothing,
+      );
+      final handle = tester.getRect(
+        find.byKey(TransactionFormKeys.drawerHandle),
+      );
+      final before = tester.getRect(one);
+      expect(before.top, greaterThanOrEqualTo(handle.bottom - 0.5));
+      expect(
+        tester.getRect(find.byKey(AmountPad.digitKey('0'))).bottom,
+        lessThanOrEqualTo(800 - 15 + 0.5),
+      );
+      // Semua kolom tetap terlihat.
+      expect(visible(TransactionFormKeys.note), findsOneWidget);
+
+      // Isi Catatan dulu lalu ✓ → kembali ke Nominal + pesan di kolomnya.
+      await goTo(tester, TransactionField.note);
+      await tester.enterText(find.byKey(TransactionFormKeys.note), 'Parkir');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(TransactionFormKeys.amountField),
+          matching: find.text('Isi nominal dulu'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.getRect(one), before);
     });
 
     testWidgets('bawaan semua kolom terlihat; Perbesar = satu kolom aktif', (

@@ -481,3 +481,7 @@ tertutup keyboard saat semua kolom terlihat. Pilihan Claude: saat Catatan difoku
 input membesar sementara lalu kembali; ✓ keypad tetap "selesai isi nominal" (ke kolom berikutnya), simpan tetap dari
 Catatan.
 
+Revisi 2d-1i (screenshot HP Fillian): baris atas keypad terpotong ~13–19dp (keypad jatuh ke mode gulir), makin parah
+saat pesan merah muncul di bawah kolom. Keputusan Fillian: pesan di dalam kolom bermasalah; ruang diambil dari tinggi
+kolom isian (otomatis, hanya di layar sempit). Ditambah tes ukuran HP 360×800 (keypad utuh, pesan tidak menggeser).
+

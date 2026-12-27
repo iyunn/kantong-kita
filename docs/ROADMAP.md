@@ -385,6 +385,9 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
   tidak tertutup keyboard), kembali setelah selesai
 - Teknis: semua kolom selalu dibangun bertumpuk lalu dipotong (bukan `PageView`) agar kolom Catatan tidak dibangun
   ulang saat berpindah mode (fokus & keyboard tetap)
+- Revisi (Fillian 27 Des, HP 360×800): pesan masalah tampil **di dalam kolom bermasalah** (garis merah + "Nominal ·
+  Isi nominal dulu"; gagal menyimpan → kolom Catatan) — tidak lagi mendorong keypad; baris kolom isian otomatis
+  memendek (64 → min 52dp) di layar sempit agar keypad selalu utuh tanpa digulir; tinggi pegangan laci tetap 32dp
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜

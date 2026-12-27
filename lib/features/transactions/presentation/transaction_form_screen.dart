@@ -40,8 +40,13 @@ const formTransactionTypes = [
 /// Kolom isian form. Urutan tampil = urutan tombol ">" (seperti Tab).
 enum TransactionField { amount, category, wallet, toWallet, fee, note }
 
-/// Tinggi satu baris kolom isian (yang tampil hanya baris aktif).
+/// Tinggi satu baris kolom isian. Di layar sempit mengecil sampai
+/// [_minFieldRowHeight] agar keypad selalu utuh (revisi Fillian 27 Des).
 const double _fieldRowHeight = 64;
+const double _minFieldRowHeight = 52;
+
+/// Tinggi tetap pegangan laci (garis + "Perbesar"/"Perkecil").
+const double _handleHeight = 32;
 
 /// Jarak antar-kolom saat laci diturunkan.
 const double _rowGap = 8;
@@ -137,7 +142,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   final _noteFocus = FocusNode();
 
   bool _busy = false;
-  String? _error;
+
+  /// Pesan masalah, tampil **di dalam kolom bermasalah** (garis merah) agar
+  /// tidak mendorong keypad (revisi Fillian 27 Des). Gagal menyimpan →
+  /// kolom Catatan (tempat tombol Simpan).
+  ({TransactionField field, String message})? _error;
+
+  /// Tinggi baris kolom isian saat ini (lihat [_fieldRowHeight]); diatur
+  /// ulang tiap tata letak.
+  double _rowHeight = _fieldRowHeight;
 
   @override
   void initState() {
@@ -265,14 +278,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
 
   /// Tinggi semua kolom bertumpuk (laci turun penuh).
   double get _allRowsHeight =>
-      _rows.length * _fieldRowHeight + (_rows.length - 1) * _rowGap;
+      _rows.length * _rowHeight + (_rows.length - 1) * _rowGap;
 
   /// Tarik pegangan: laci mengikuti jari.
   void _dragDrawer(double delta) {
     if (_busy) return;
     if (_noteFocus.hasFocus) _noteFocus.unfocus();
     _compactForNote = false;
-    final travel = _allRowsHeight - _fieldRowHeight;
+    final travel = _allRowsHeight - _rowHeight;
     _drawer.value = (_drawer.value + delta / travel).clamp(0.0, 1.0);
   }
 
@@ -335,7 +348,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
     }
     final first = order.firstWhere((f) => _problemFor(f, l10n) != null);
     _go(first);
-    setState(() => _error = _problemFor(first, l10n));
+    setState(() => _error = (field: first, message: _problemFor(first, l10n)!));
   }
 
   void _setType(TransactionType type) {
@@ -350,13 +363,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
 
   Future<void> _save() async {
     final l10n = context.l10n;
-    final problem = _order
-        .map((field) => _problemFor(field, l10n))
-        .nonNulls
-        .firstOrNull;
-    if (problem != null) {
-      setState(() => _error = problem);
-      return;
+    for (final field in _order) {
+      final message = _problemFor(field, l10n);
+      if (message != null) {
+        setState(() => _error = (field: field, message: message));
+        return;
+      }
     }
     final input = TransactionInput(
       type: _type,
@@ -381,9 +393,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = error.failure == RepositoryFailure.network
-              ? l10n.errorNetwork
-              : l10n.errorSaveFailed;
+          _error = (
+            field: TransactionField.note,
+            message: error.failure == RepositoryFailure.network
+                ? l10n.errorNetwork
+                : l10n.errorSaveFailed,
+          );
         });
       }
       return;
@@ -467,8 +482,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
     final wallets = _wallets;
 
     return Scaffold(
@@ -489,7 +502,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -507,43 +520,56 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
                         selected: _type,
                         onSelected: _busy ? null : _setType,
                       ),
-                      const SizedBox(height: 12),
-                      AnimatedBuilder(
-                        animation: _drawer,
-                        builder: (context, _) => _fieldRows(l10n),
-                      ),
-                      if (_error case final error?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(
-                            error,
-                            key: TransactionFormKeys.error,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: tokens.colors.danger,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),
-                AnimatedBuilder(
-                  animation: _drawer,
-                  builder: (context, _) => _DrawerHandle(
-                    progress: _drawer.value,
-                    onTap: () => _settleDrawer(open: !_drawerOpen),
-                    onDragUpdate: _dragDrawer,
-                    onDragEnd: _releaseDrawer,
-                  ),
-                ),
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
-                    child: _inputArea(l10n),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      _rowHeight = _fitRowHeight(constraints.maxHeight);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: AnimatedBuilder(
+                              animation: _drawer,
+                              builder: (context, _) => _fieldRows(l10n),
+                            ),
+                          ),
+                          AnimatedBuilder(
+                            animation: _drawer,
+                            builder: (context, _) => _DrawerHandle(
+                              progress: _drawer.value,
+                              onTap: () => _settleDrawer(open: !_drawerOpen),
+                              onDragUpdate: _dragDrawer,
+                              onDragEnd: _releaseDrawer,
+                            ),
+                          ),
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 160),
+                              child: _inputArea(l10n),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
             ),
     );
+  }
+
+  /// Tinggi baris kolom isian agar semua kolom + pegangan + keypad (ukuran
+  /// tombol minimum) muat di [space] tanpa digulir; 52–64dp.
+  double _fitRowHeight(double space) {
+    final rows = _rows.length;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final forRows = space - _handleHeight - AmountPad.minHeight - bottomInset;
+    final fit = (forRows - (rows - 1) * _rowGap) / rows;
+    return fit.clamp(_minFieldRowHeight, _fieldRowHeight).toDouble();
   }
 
   /// Kolom isian + titik penanda. Area input kecil (bawaan) → semua kolom
@@ -555,7 +581,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
     final active = _rowOf(_field);
     final t = _drawer.value;
     final full = _allRowsHeight;
-    final height = _fieldRowHeight + (full - _fieldRowHeight) * t;
+    final rowHeight = _rowHeight;
+    final height = rowHeight + (full - rowHeight) * t;
     // Semua kolom selalu dibangun bertumpuk (kolom Catatan tidak dibangun
     // ulang → fokus & keyboard tetap), dipotong setinggi posisi laci; saat
     // area input besar, kolom aktif digeser ke atas.
@@ -577,7 +604,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
                   minHeight: full,
                   maxHeight: full,
                   child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: active * (_fieldRowHeight + _rowGap)),
+                    tween: Tween(end: active * (rowHeight + _rowGap)),
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     builder: (context, offset, child) => Transform.translate(
@@ -590,7 +617,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
                         for (var i = 0; i < rows.length; i++) ...[
                           if (i > 0) const SizedBox(height: _rowGap),
                           SizedBox(
-                            height: _fieldRowHeight,
+                            height: rowHeight,
                             child: _fieldRow(rows[i], l10n),
                           ),
                         ],
@@ -657,8 +684,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
             );
     }
 
+    String? errorOf(TransactionField field) =>
+        _error?.field == field ? _error?.message : null;
+
     Widget walletBox() => _FieldBox(
       key: TransactionFormKeys.walletField,
+      error: errorOf(TransactionField.wallet),
       label: _isTransfer
           ? l10n.transactionFromLabel
           : l10n.transactionWalletLabel,
@@ -676,6 +707,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
         final value = units != null && units >= 0 ? units : 0;
         return _FieldBox(
           key: TransactionFormKeys.amountField,
+          error: errorOf(TransactionField.amount),
           label: l10n.transactionAmountLabel,
           active: _field == TransactionField.amount,
           empty: false,
@@ -723,6 +755,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
               flex: 3,
               child: _FieldBox(
                 key: TransactionFormKeys.categoryField,
+                error: errorOf(TransactionField.category),
                 label: l10n.transactionCategoryLabel,
                 hint: l10n.transactionPickCategoryHint,
                 active: _field == TransactionField.category,
@@ -769,6 +802,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
             Expanded(
               child: _FieldBox(
                 key: TransactionFormKeys.toWalletField,
+                error: errorOf(TransactionField.toWallet),
                 label: l10n.transactionToLabel,
                 hint: l10n.transactionPickWalletHint,
                 active: _field == TransactionField.toWallet,
@@ -783,6 +817,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
         final feeUnits = _fee.evaluate() ?? 0;
         return _FieldBox(
           key: TransactionFormKeys.feeField,
+          error: errorOf(TransactionField.fee),
           label: l10n.transactionFeeLabel,
           active: _field == TransactionField.fee,
           empty: false,
@@ -796,6 +831,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       case TransactionField.note:
         return _FieldBox(
           label: l10n.transactionNoteOptionalLabel,
+          error: errorOf(TransactionField.note),
           active: _field == TransactionField.note,
           empty: false,
           onTap: () => _go(TransactionField.note),
@@ -1403,6 +1439,7 @@ class _FieldBox extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.hint,
+    this.error,
     this.trailing,
     this.enabled = true,
     super.key,
@@ -1410,6 +1447,9 @@ class _FieldBox extends StatelessWidget {
 
   final String label;
   final String? hint;
+
+  /// Pesan masalah: garis merah + pesan di samping label.
+  final String? error;
   final bool active;
   final bool empty;
   final bool enabled;
@@ -1424,12 +1464,28 @@ class _FieldBox extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final hint = this.hint;
+    final error = this.error;
     final trailing = this.trailing;
+    final labelColor = error != null
+        ? tokens.colors.danger
+        : active
+        ? tokens.colors.accent
+        : tokens.colors.textSecondary;
+    final labelStyle = textTheme.labelSmall?.copyWith(
+      color: labelColor,
+      fontWeight: FontWeight.w600,
+    );
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: labelStyle,
+    );
     return Semantics(
       button: true,
       selected: active,
       enabled: enabled,
-      label: label,
+      label: error == null ? label : '$label, $error',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -1444,8 +1500,12 @@ class _FieldBox extends StatelessWidget {
                   : tokens.colors.surfaceAlt,
               borderRadius: BorderRadius.circular(tokens.shape.radiusMd),
               border: Border.all(
-                color: active ? tokens.colors.accent : tokens.colors.line,
-                width: active ? 1.5 : 1,
+                color: error != null
+                    ? tokens.colors.danger
+                    : active
+                    ? tokens.colors.accent
+                    : tokens.colors.line,
+                width: active || error != null ? 1.5 : 1,
               ),
             ),
             child: Column(
@@ -1454,19 +1514,22 @@ class _FieldBox extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: active
-                              ? tokens.colors.accent
-                              : tokens.colors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                    if (error == null)
+                      Expanded(child: labelText)
+                    else ...[
+                      Flexible(child: labelText),
+                      Text(' · ', style: labelStyle),
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          error,
+                          key: TransactionFormKeys.error,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: labelStyle,
                         ),
                       ),
-                    ),
+                    ],
                     ?trailing,
                   ],
                 ),
@@ -1552,10 +1615,10 @@ class _DrawerHandle extends StatelessWidget {
         onVerticalDragUpdate: (details) =>
             onDragUpdate(details.primaryDelta ?? 0),
         onVerticalDragEnd: (details) => onDragEnd(details.primaryVelocity ?? 0),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+        child: SizedBox(
+          height: _handleHeight,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
                 width: 40,
@@ -1566,24 +1629,28 @@ class _DrawerHandle extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: tokens.colors.textSecondary),
-                  ),
-                  const SizedBox(width: 2),
-                  Transform.rotate(
-                    angle: progress * 3.14159265,
-                    child: TokenIcon(
-                      AppIcon.chevronDown,
-                      size: 14,
-                      color: tokens.colors.textSecondary,
+              // Tinggi pegangan tetap: tulisan mengecil bila huruf HP besar.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: tokens.colors.textSecondary),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 2),
+                    Transform.rotate(
+                      angle: progress * 3.14159265,
+                      child: TokenIcon(
+                        AppIcon.chevronDown,
+                        size: 14,
+                        color: tokens.colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -40,6 +40,11 @@ class AmountPad extends StatelessWidget {
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(12, 4, 12, 12);
   static const int _rows = 4;
 
+  /// Tinggi keypad dengan tombol ukuran minimum (tanpa jarak aman bawah):
+  /// pemanggil menyisakan ruang ini agar keypad tidak perlu digulir.
+  static const double minHeight =
+      minKeyHeight * _rows + _gap * (_rows - 1) + 16;
+
   static Key digitKey(String digits) => Key('amountPad.$digits');
   static Key operatorKey(CalcOp op) => Key('amountPad.op.${op.name}');
   static const backspaceKey = Key('amountPad.backspace');
