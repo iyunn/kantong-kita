@@ -284,6 +284,7 @@
   "transactionDateToday": "Today",
   "transactionDateYesterday": "Yesterday",
   "transactionDatePick": "Pick a date",
+  "transactionTimeLabel": "Time",
   "transactionAffectsBalanceLabel": "Count toward balance",
   "transactionAffectsBalanceHelper": "When off, it's only recorded — the pocket balance stays the same",
   "transactionActualBalanceLabel": "Actual balance",

@@ -112,6 +112,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// Induk yang sedang dibuka di area input (menampilkan kartu sub-nya).
   String? _browseParentId;
   CalendarDate _date = CalendarDate.today();
+
+  /// Jam transaksi (bawaan = saat form dibuka; bisa diubah) — menentukan
+  /// urutan transaksi dalam sehari (Tahap 2d-1g).
+  TimeOfDay _time = TimeOfDay.now();
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
 
@@ -345,7 +349,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       fee: _isTransfer ? Money.units(_fee.evaluate()!) : Money.zero,
       categoryId: _isTransfer ? null : _categoryId,
       occurredOn: _date,
-      occurredAt: occurredAtFor(_date),
+      occurredAt: occurredAtWithTime(_date, _time.hour, _time.minute),
       note: _note.text,
     );
 
@@ -392,6 +396,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     if (picked != null && mounted) {
       setState(() => _date = CalendarDate.fromDateTime(picked));
     }
+  }
+
+  Future<void> _pickTime() async {
+    if (_busy) return;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _time,
+      // Format 24 jam seperti jam di HP Indonesia pada umumnya.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
   void _manageCategories() => context.push(AppRoutes.categoriesManage).ignore();
@@ -467,6 +485,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                             ? null
                             : (date) => setState(() => _date = date),
                         onPickCalendar: _busy ? null : _pickDate,
+                        time: _time,
+                        onPickTime: _busy ? null : _pickTime,
                       ),
                       const SizedBox(height: 12),
                       _TypeSelector(
@@ -878,6 +898,8 @@ abstract final class TransactionFormKeys {
   static const fee = Key('txForm.fee');
   static const note = Key('txForm.note');
   static const weekTitle = Key('txForm.weekTitle');
+  static const timeChip = Key('txForm.timeChip');
+  static const time = Key('txForm.time');
   static const calendar = Key('txForm.calendar');
   static const save = Key('txForm.save');
   static const error = Key('txForm.error');
@@ -892,24 +914,33 @@ String transactionTypeLabel(TransactionType type, AppLocalizations l10n) =>
       TransactionType.adjustment => l10n.transactionTypeAdjustment,
     };
 
+/// Jam 24 jam, mis. "07:05".
+String formatTime24(TimeOfDay time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
+
 /// Senin pada pekan [date] (pekan Senin–Minggu).
 CalendarDate _weekStart(CalendarDate date) => date.addDays(1 - date.weekday);
 
-/// Baris tanggal mingguan, gaya referensi Fillian: judul "Pekan 21 Des" di
-/// tengah + ikon kalender, kartu hari dengan pita nama hari di atas dan
-/// angka di bawah. Geser ke kanan = pekan sebelumnya (tak terbatas, tanpa
-/// scroll bar); tanggal depan abu-abu & tidak bisa dipilih; Sabtu & Minggu
-/// merah.
+/// Baris tanggal mingguan, gaya referensi Fillian: judul bulan di kiri
+/// ("Desember 2026"), jam transaksi + ikon kalender di kanan, kartu hari
+/// dengan pita nama hari di atas dan angka di bawah. Geser ke kanan = pekan
+/// sebelumnya (tak terbatas, tanpa scroll bar); tanggal depan abu-abu &
+/// tidak bisa dipilih; Sabtu & Minggu merah.
 class _WeekStrip extends StatefulWidget {
   const _WeekStrip({
     required this.selected,
     required this.onSelected,
     required this.onPickCalendar,
+    required this.time,
+    required this.onPickTime,
   });
 
   final CalendarDate selected;
   final ValueChanged<CalendarDate>? onSelected;
   final VoidCallback? onPickCalendar;
+  final TimeOfDay time;
+  final VoidCallback? onPickTime;
 
   @override
   State<_WeekStrip> createState() => _WeekStripState();
@@ -952,39 +983,79 @@ class _WeekStripState extends State<_WeekStrip> {
     super.dispose();
   }
 
+  /// Bulan pekan yang tampil: "Desember 2026", atau "Nov – Des 2026" bila
+  /// pekannya melewati pergantian bulan.
+  String _title(String locale) {
+    final start = _thisWeek.addDays(-7 * _page);
+    final end = start.addDays(6);
+    DateTime dt(CalendarDate d) => DateTime(d.year, d.month, d.day);
+    if (start.month == end.month) {
+      return DateFormat.yMMMM(locale).format(dt(start));
+    }
+    final from = start.year == end.year
+        ? DateFormat.MMM(locale).format(dt(start))
+        : DateFormat.yMMM(locale).format(dt(start));
+    return '$from – ${DateFormat.yMMM(locale).format(dt(end))}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final start = _thisWeek.addDays(-7 * _page);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
           height: 40,
-          child: Stack(
-            alignment: Alignment.center,
+          child: Row(
             children: [
-              Text(
-                l10n.transactionWeekOf(
-                  DateTime(start.year, start.month, start.day),
-                ),
-                key: TransactionFormKeys.weekTitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: tokens.colors.textSecondary,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  _title(locale),
+                  key: TransactionFormKeys.weekTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  key: TransactionFormKeys.calendar,
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.transactionDatePick,
-                  onPressed: widget.onPickCalendar,
-                  icon: const TokenIcon(AppIcon.calendar, size: 22),
+              Semantics(
+                button: true,
+                label: l10n.transactionTimeLabel,
+                child: InkWell(
+                  key: TransactionFormKeys.timeChip,
+                  borderRadius: BorderRadius.circular(tokens.shape.radiusSm),
+                  onTap: widget.onPickTime,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TokenIcon(
+                          AppIcon.clock,
+                          size: 20,
+                          color: tokens.colors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          formatTime24(widget.time),
+                          key: TransactionFormKeys.time,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+              ),
+              IconButton(
+                key: TransactionFormKeys.calendar,
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.transactionDatePick,
+                onPressed: widget.onPickCalendar,
+                icon: const TokenIcon(AppIcon.calendar, size: 22),
               ),
             ],
           ),

@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1e: form catat dengan satu baris kolom isian + area input besar (menunggu analyze/test); berikutnya 2c-4b halaman Kategori; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1g: jam transaksi bisa diubah + judul bulan di kiri (menunggu analyze/test; 2d-1f dibatalkan); berikutnya 2c-4b halaman Kategori; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 

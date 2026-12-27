@@ -136,6 +136,15 @@ enum AppIcon {
     IconData(0xe538, fontFamily: _fill),
   ),
 
+  /// Phosphor `clock` — jam transaksi.
+  clock(
+    IconData(0xe19a, fontFamily: _thin),
+    IconData(0xe19a, fontFamily: _light),
+    IconData(0xe19a, fontFamily: _regular),
+    IconData(0xe19a, fontFamily: _bold),
+    IconData(0xe19a, fontFamily: _fill),
+  ),
+
   /// Phosphor `calendarBlank`.
   calendar(
     IconData(0xe10a, fontFamily: _thin),

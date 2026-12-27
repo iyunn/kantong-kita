@@ -121,6 +121,11 @@ DateTime occurredAtFor(CalendarDate day, [DateTime? now]) {
   return DateTime(day.year, day.month, day.day, 12).toUtc();
 }
 
+/// Waktu transaksi dari tanggal + jam pilihan user (waktu HP), untuk urutan
+/// transaksi dalam sehari (Tahap 2d-1g — jam bisa diubah di form).
+DateTime occurredAtWithTime(CalendarDate day, int hour, int minute) =>
+    DateTime(day.year, day.month, day.day, hour, minute).toUtc();
+
 /// Selisih penyesuaian: saldo sebenarnya − saldo di app.
 Money adjustmentDifference({required Money actual, required Money current}) =>
     actual - current;

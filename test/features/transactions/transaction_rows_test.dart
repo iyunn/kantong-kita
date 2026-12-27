@@ -62,6 +62,14 @@ void main() {
     );
   });
 
+  test('waktu transaksi dari tanggal + jam pilihan', () {
+    expect(
+      occurredAtWithTime(CalendarDate(2026, 12, 25), 21, 42).toLocal(),
+      DateTime(2026, 12, 25, 21, 42),
+    );
+    expect(occurredAtWithTime(CalendarDate(2026, 12, 25), 7, 5).isUtc, isTrue);
+  });
+
   test('selisih penyesuaian & jenis kategori per tipe', () {
     expect(
       adjustmentDifference(

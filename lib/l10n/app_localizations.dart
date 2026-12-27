@@ -1589,6 +1589,12 @@ abstract class AppLocalizations {
   /// **'Pilih tanggal'**
   String get transactionDatePick;
 
+  /// Tombol jam transaksi di form catat (ketuk = ubah jam).
+  ///
+  /// In id, this message translates to:
+  /// **'Jam'**
+  String get transactionTimeLabel;
+
   /// Saklar penyesuaian: dihitung atau hanya catatan (D-46).
   ///
   /// In id, this message translates to:

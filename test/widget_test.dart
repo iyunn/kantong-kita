@@ -1669,12 +1669,57 @@ void main() {
         );
 
         await fillExpense(tester);
+        // Jam = jam yang tampil di form (bawaan: saat form dibuka).
+        final shown = tester
+            .widget<Text>(find.byKey(TransactionFormKeys.time))
+            .data!;
         await submit(tester);
         final input = transactions.created.single;
         expect(input.occurredOn, lastWeek);
-        expect(input.occurredAt.toLocal().hour, 12);
+        final local = input.occurredAt.toLocal();
+        expect(
+          '${local.hour.toString().padLeft(2, '0')}:'
+          '${local.minute.toString().padLeft(2, '0')}',
+          shown,
+        );
       },
     );
+
+    testWidgets('jam transaksi bisa diubah', (tester) async {
+      await openForm(tester);
+      // Judul bulan di kiri, jam & kalender di kanan.
+      final title = tester.getRect(find.byKey(TransactionFormKeys.weekTitle));
+      final clock = tester.getRect(find.byKey(TransactionFormKeys.timeChip));
+      expect(title.left, lessThan(clock.left));
+      expect(title.left, lessThan(40));
+      await tapAndSettle(tester, find.byKey(TransactionFormKeys.timeChip));
+      final dialog = find.byType(TimePickerDialog);
+      expect(dialog, findsOneWidget);
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: dialog,
+          matching: find.byIcon(Icons.keyboard_outlined),
+        ),
+      );
+      final fields = find.descendant(
+        of: dialog,
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.at(0), '07');
+      await tester.enterText(fields.at(1), '05');
+      await tapAndSettle(
+        tester,
+        find.descendant(of: dialog, matching: find.byType(TextButton)).last,
+      );
+      expect(find.text('07:05'), findsOneWidget);
+
+      await fillExpense(tester);
+      await submit(tester);
+      final local = transactions.created.single.occurredAt.toLocal();
+      expect((local.hour, local.minute), (7, 5));
+      expect(transactions.created.single.occurredOn, CalendarDate.today());
+    });
 
     testWidgets('tanggal dari kalender; tanggal depan tidak tersedia', (
       tester,

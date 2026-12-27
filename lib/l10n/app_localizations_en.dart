@@ -805,6 +805,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDatePick => 'Pick a date';
 
   @override
+  String get transactionTimeLabel => 'Time';
+
+  @override
   String get transactionAffectsBalanceLabel => 'Count toward balance';
 
   @override

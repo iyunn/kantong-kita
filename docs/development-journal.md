@@ -436,3 +436,12 @@ tema) dan tertutup keyboard. Tafsiran Claude: baris kolom = PageView vertikal (s
 memilih kolom itu, ditambah titik penanda yang bisa diketuk; judul tanggal "Pekan 21 Des" (terjemahan "Week of May
 18" dari referensi).
 
+Hasil: lolos (sesudah perbaikan jarak dalam kolom Catatan), deploy & push (`2d1824d`).
+
+## 2026-12-27 — Tahap 2d-1f dibatalkan; 2d-1g: jam transaksi
+
+2d-1f (tata letak meniru screenshot app lain) sempat ter-push (`17da766`); Fillian: "gajadi bro, balikin" → `git
+revert` (`1a817a4`), kembali ke 2d-1e. Lalu: judul "Desember 2026" kembali ke kiri, dan **jam transaksi** bisa
+diinput & diubah "buat urutan data nanti". Pilihan Claude: jam ada di baris judul tanggal (sebelum ikon kalender),
+bawaan jam saat form dibuka, pemilih 24 jam; berlaku juga untuk tanggal lampau (aturan lama pukul 12.00 dibuang).
+

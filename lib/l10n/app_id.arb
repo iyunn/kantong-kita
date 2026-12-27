@@ -787,6 +787,10 @@
   "transactionDateToday": "Hari ini",
   "transactionDateYesterday": "Kemarin",
   "transactionDatePick": "Pilih tanggal",
+  "transactionTimeLabel": "Jam",
+  "@transactionTimeLabel": {
+    "description": "Tombol jam transaksi di form catat (ketuk = ubah jam)."
+  },
   "@transactionDatePick": {
     "description": "Chip pembuka kalender; diganti tanggal terpilih."
   },

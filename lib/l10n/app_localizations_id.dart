@@ -804,6 +804,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionDatePick => 'Pilih tanggal';
 
   @override
+  String get transactionTimeLabel => 'Jam';
+
+  @override
   String get transactionAffectsBalanceLabel => 'Hitung ke saldo';
 
   @override
