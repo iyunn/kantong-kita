@@ -686,5 +686,74 @@
   "dragHandleLabel": "Geser untuk mengubah urutan",
   "@dragHandleLabel": {
     "description": "Label pembaca layar pegangan geser."
+  },
+  "categoryKindExpense": "Pengeluaran",
+  "@categoryKindExpense": {
+    "description": "Tab & label jenis kategori pengeluaran."
+  },
+  "categoryKindIncome": "Pemasukan",
+  "@categoryKindIncome": {
+    "description": "Tab & label jenis kategori pemasukan."
+  },
+  "categoryAdd": "Tambah kategori",
+  "@categoryAdd": {
+    "description": "Tombol ＋ di layar Kategori & aksi tampilan kosong."
+  },
+  "categoryNewTitle": "Kategori baru",
+  "@categoryNewTitle": {
+    "description": "Judul form tambah kategori."
+  },
+  "categoryEditTitle": "Ubah kategori",
+  "@categoryEditTitle": {
+    "description": "Judul form ubah kategori."
+  },
+  "categoryNameLabel": "Nama kategori",
+  "@categoryNameLabel": {
+    "description": "Kolom nama kategori."
+  },
+  "categoryNameRequired": "Nama kategori belum diisi",
+  "@categoryNameRequired": {
+    "description": "Error nama kategori kosong."
+  },
+  "categoryParentLabel": "Sub dari",
+  "@categoryParentLabel": {
+    "description": "Dropdown induk di form kategori."
+  },
+  "categoryParentNone": "Tidak ada (kategori utama)",
+  "@categoryParentNone": {
+    "description": "Pilihan dropdown induk: bukan sub-kategori."
+  },
+  "categoryParentLocked": "Punya sub-kategori, jadi tetap kategori utama",
+  "@categoryParentLocked": {
+    "description": "Penjelasan saat dropdown induk dikunci."
+  },
+  "categoryDelete": "Hapus kategori",
+  "@categoryDelete": {
+    "description": "Tombol hapus (merah) di form ubah kategori."
+  },
+  "categoryDeleteTitle": "Hapus kategori?",
+  "@categoryDeleteTitle": {
+    "description": "Judul dialog konfirmasi hapus kategori."
+  },
+  "categoryDeleteBody": "{count, plural, =0{Transaksi lama tetap memakai kategori ini.} other{{count} sub-kategorinya jadi kategori utama. Transaksi lama tetap memakai kategori ini.}}",
+  "@categoryDeleteBody": {
+    "description": "Isi dialog hapus kategori; count = jumlah sub-kategori.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryArchiveHelper": "Kategori yang diarsipkan tidak muncul saat mencatat transaksi",
+  "@categoryArchiveHelper": {
+    "description": "Penjelasan di bawah tombol Arsipkan kategori."
+  },
+  "categoriesEmpty": "Belum ada kategori",
+  "@categoriesEmpty": {
+    "description": "Tampilan kosong tab kategori."
+  },
+  "categoryNotFound": "Kategori tidak ditemukan",
+  "@categoryNotFound": {
+    "description": "Form ubah dibuka untuk kategori yang sudah tidak ada."
   }
 }

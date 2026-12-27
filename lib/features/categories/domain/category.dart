@@ -71,6 +71,7 @@ class CategoryInput {
     this.marker,
     this.colorToken,
     this.systemKey,
+    this.sortOrder,
   });
 
   final CategoryKind kind;
@@ -81,4 +82,8 @@ class CategoryInput {
 
   /// Hanya untuk kategori bawaan (Tahap 2c).
   final String? systemKey;
+
+  /// `null` = tidak diubah (kategori baru: bawaan database 0). Form mengisi
+  /// urutan terakhir agar kategori baru tampil paling bawah.
+  final int? sortOrder;
 }

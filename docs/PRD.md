@@ -215,6 +215,7 @@ Rincian & status: [`ROADMAP.md`](./ROADMAP.md).
 | Isian form kantong | 27 Des: kartu kredit diisi "Tagihan awal" (tersimpan minus); grup ditanya "Masuk grup mana?" tanpa pilihan otomatis, ada "Tanpa grup", wajib dijawab; Arsipkan & Hapus di bawah form, terpisah dari Simpan |
 | Revisi form & daftar | 27 Des (uji HP): kartu Total bergaris tepi seperti kartu kantong; penanda + nama sejajar 1:5; Jenis & grup jadi dropdown |
 | Kelola grup | 27 Des: dibuka dari judul grup **dan** layar Kelola grup; urutan tahan & geser; hapus grup → kantong ke Tanpa grup; isian penanda + nama + warna |
+| Kategori | 27 Des: tab Pengeluaran / Pemasukan; sub-kategori menjorok di bawah induk; isian penanda + nama + "Sub dari" + warna; hapus selalu boleh (transaksi lama tetap memakai kategorinya) |
 | Fitur v1 | Anggaran, berulang, utang-piutang, target tabungan (+ catat & laporan) |
 | Perangkat | Android + iPhone, keduanya lewat web di Vercel pada Fase 1 |
 | Tampilan | Futuristik, clean, premium, gaya Gen Z, teks minim; kustom warna semua elemen + bentuk + font; flat tanpa efek; performa diutamakan |

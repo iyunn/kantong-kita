@@ -1,6 +1,8 @@
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/features/categories/domain/category.dart';
+import 'package:kantong_kita/features/categories/domain/category_repository.dart';
 import 'package:kantong_kita/features/onboarding/domain/onboarding_repository.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
@@ -227,6 +229,95 @@ class FakeWalletRepository implements WalletRepository {
     includeInTotal: includeInTotal ?? wallet.includeInTotal,
     sortOrder: wallet.sortOrder,
   );
+
+  static const _keep = Object();
+}
+
+/// [CategoryRepository] di memori, meniru RPC kategori (D-45): arsip induk
+/// ikut mengarsipkan sub-kategorinya, sub yang dikeluarkan dari arsip ikut
+/// mengeluarkan induknya, hapus induk → sub-kategorinya jadi kategori utama.
+class FakeCategoryRepository implements CategoryRepository {
+  final List<Category> stored = [];
+  int _seq = 0;
+
+  Category byId(String id) => stored.singleWhere((c) => c.id == id);
+
+  @override
+  Future<List<Category>> categories() async => List.of(stored);
+
+  @override
+  Future<Category> createCategory(CategoryInput input) async {
+    final category = Category(
+      id: 'c-new-${_seq++}',
+      kind: input.kind,
+      name: input.name.trim(),
+      systemKey: input.systemKey,
+      parentId: input.parentId,
+      marker: input.marker,
+      colorToken: input.colorToken,
+      sortOrder: input.sortOrder ?? 0,
+    );
+    stored.add(category);
+    return category;
+  }
+
+  @override
+  Future<Category> updateCategory(String id, CategoryInput input) async {
+    final old = byId(id);
+    final updated = Category(
+      id: id,
+      kind: input.kind,
+      name: input.name.trim(),
+      systemKey: input.systemKey,
+      parentId: input.parentId,
+      marker: input.marker,
+      colorToken: input.colorToken,
+      archived: old.archived,
+      sortOrder: input.sortOrder ?? old.sortOrder,
+    );
+    stored[stored.indexOf(old)] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> setArchived(String id, {required bool archived}) async {
+    final target = byId(id);
+    _set(id, archived: archived);
+    if (target.parentId == null) {
+      for (final child in stored.where((c) => c.parentId == id).toList()) {
+        _set(child.id, archived: archived);
+      }
+    } else if (!archived) {
+      _set(target.parentId!, archived: false);
+    }
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    byId(id);
+    stored.removeWhere((c) => c.id == id);
+    for (final child in stored.where((c) => c.parentId == id).toList()) {
+      stored[stored.indexOf(child)] = _copy(child, parentId: null);
+    }
+  }
+
+  void _set(String id, {required bool archived}) {
+    final old = byId(id);
+    stored[stored.indexOf(old)] = _copy(old, archived: archived);
+  }
+
+  Category _copy(Category c, {Object? parentId = _keep, bool? archived}) =>
+      Category(
+        id: c.id,
+        kind: c.kind,
+        name: c.name,
+        systemKey: c.systemKey,
+        parentId: identical(parentId, _keep) ? c.parentId : parentId as String?,
+        marker: c.marker,
+        colorToken: c.colorToken,
+        archived: archived ?? c.archived,
+        sortOrder: c.sortOrder,
+      );
 
   static const _keep = Object();
 }

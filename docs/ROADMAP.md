@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); berikutnya 2c-4 (Kategori); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 (Kategori) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -262,8 +262,15 @@ grup** (konfirmasi menyebut jumlahnya); isian **penanda + nama + warna**.
 - Perbaikan dari uji HP: total per grup kini selalu rata kanan (+ test posisi)
 **STOP**
 
-### 2c-4 — Kategori ⬜
+### 2c-4 — Kategori 🚧 menunggu analyze/test Fillian
+Keputusan Fillian 27 Des: **tab Pengeluaran | Pemasukan**; sub-kategori **menjorok di bawah induknya**; isian
+**penanda + nama + "Sub dari" + warna**; hapus **selalu boleh** (transaksi lama tetap memakai kategorinya). Bacaan
+Claude (belum ditanyakan, bisa diubah): hapus induk → sub-kategorinya naik jadi kategori utama; arsip induk ikut
+mengarsipkan sub-kategorinya.
 - Lainnya › Kategori: per jenis, sub-kategori 1 tingkat, tambah/ubah (emoji dari keyboard / ikon dari katalog — D-39), arsip; ganti nama kategori bawaan = hapus `system_key` agar nama user yang tampil
+- Form halaman penuh: penanda + nama (1:5), "Sub dari" (dropdown, dikunci bila punya sub-kategori), warna; Arsipkan & Hapus di bawah
+- Database: migrasi `000800_category_management` — `delete_category`, `set_category_archived` (satu transaksi), `validate_category` mengabaikan baris terhapus + `supabase/tests/category_management.sql` (lulus di PostgreSQL lokal)
+- Catatan untuk 2d: daftar transaksi harus tetap menampilkan nama kategori yang sudah dihapus
 **Selesai bila (2c utuh):** semua bisa dikelola di kedua HP; data sama di keduanya setelah dimuat ulang.
 **STOP**
 

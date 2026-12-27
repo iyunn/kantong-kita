@@ -704,4 +704,63 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dragHandleLabel => 'Geser untuk mengubah urutan';
+
+  @override
+  String get categoryKindExpense => 'Pengeluaran';
+
+  @override
+  String get categoryKindIncome => 'Pemasukan';
+
+  @override
+  String get categoryAdd => 'Tambah kategori';
+
+  @override
+  String get categoryNewTitle => 'Kategori baru';
+
+  @override
+  String get categoryEditTitle => 'Ubah kategori';
+
+  @override
+  String get categoryNameLabel => 'Nama kategori';
+
+  @override
+  String get categoryNameRequired => 'Nama kategori belum diisi';
+
+  @override
+  String get categoryParentLabel => 'Sub dari';
+
+  @override
+  String get categoryParentNone => 'Tidak ada (kategori utama)';
+
+  @override
+  String get categoryParentLocked =>
+      'Punya sub-kategori, jadi tetap kategori utama';
+
+  @override
+  String get categoryDelete => 'Hapus kategori';
+
+  @override
+  String get categoryDeleteTitle => 'Hapus kategori?';
+
+  @override
+  String categoryDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count sub-kategorinya jadi kategori utama. Transaksi lama tetap memakai kategori ini.',
+      zero: 'Transaksi lama tetap memakai kategori ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryArchiveHelper =>
+      'Kategori yang diarsipkan tidak muncul saat mencatat transaksi';
+
+  @override
+  String get categoriesEmpty => 'Belum ada kategori';
+
+  @override
+  String get categoryNotFound => 'Kategori tidak ditemukan';
 }

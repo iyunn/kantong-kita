@@ -8,6 +8,9 @@ import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/splash_screen.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
+import 'package:kantong_kita/features/categories/domain/category.dart';
+import 'package:kantong_kita/features/categories/presentation/categories_screen.dart';
+import 'package:kantong_kita/features/categories/presentation/category_form_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
@@ -47,6 +50,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.pocketNew,
         builder: (_, _) => const WalletFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryNew,
+        builder: (_, state) => CategoryFormScreen(
+          kind:
+              CategoryKind.values
+                  .asNameMap()[state.uri.queryParameters['kind']] ??
+              CategoryKind.expense,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryEditPattern,
+        builder: (_, state) =>
+            CategoryFormScreen(categoryId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AppRoutes.groups,
@@ -106,8 +123,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: MoreFeature.pockets.segment,
                     builder: (_, _) => const WalletsScreen(),
                   ),
+                  GoRoute(
+                    path: MoreFeature.categories.segment,
+                    builder: (_, _) => const CategoriesScreen(),
+                  ),
                   for (final feature in MoreFeature.values)
-                    if (feature != MoreFeature.pockets)
+                    if (feature != MoreFeature.pockets &&
+                        feature != MoreFeature.categories)
                       GoRoute(
                         path: feature.segment,
                         builder: (_, _) => ComingSoonScreen(feature: feature),

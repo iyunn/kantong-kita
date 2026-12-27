@@ -1414,6 +1414,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Geser untuk mengubah urutan'**
   String get dragHandleLabel;
+
+  /// Tab & label jenis kategori pengeluaran.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran'**
+  String get categoryKindExpense;
+
+  /// Tab & label jenis kategori pemasukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan'**
+  String get categoryKindIncome;
+
+  /// Tombol ＋ di layar Kategori & aksi tampilan kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kategori'**
+  String get categoryAdd;
+
+  /// Judul form tambah kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori baru'**
+  String get categoryNewTitle;
+
+  /// Judul form ubah kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah kategori'**
+  String get categoryEditTitle;
+
+  /// Kolom nama kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kategori'**
+  String get categoryNameLabel;
+
+  /// Error nama kategori kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kategori belum diisi'**
+  String get categoryNameRequired;
+
+  /// Dropdown induk di form kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Sub dari'**
+  String get categoryParentLabel;
+
+  /// Pilihan dropdown induk: bukan sub-kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada (kategori utama)'**
+  String get categoryParentNone;
+
+  /// Penjelasan saat dropdown induk dikunci.
+  ///
+  /// In id, this message translates to:
+  /// **'Punya sub-kategori, jadi tetap kategori utama'**
+  String get categoryParentLocked;
+
+  /// Tombol hapus (merah) di form ubah kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kategori'**
+  String get categoryDelete;
+
+  /// Judul dialog konfirmasi hapus kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kategori?'**
+  String get categoryDeleteTitle;
+
+  /// Isi dialog hapus kategori; count = jumlah sub-kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Transaksi lama tetap memakai kategori ini.} other{{count} sub-kategorinya jadi kategori utama. Transaksi lama tetap memakai kategori ini.}}'**
+  String categoryDeleteBody(int count);
+
+  /// Penjelasan di bawah tombol Arsipkan kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori yang diarsipkan tidak muncul saat mencatat transaksi'**
+  String get categoryArchiveHelper;
+
+  /// Tampilan kosong tab kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kategori'**
+  String get categoriesEmpty;
+
+  /// Form ubah dibuka untuk kategori yang sudah tidak ada.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori tidak ditemukan'**
+  String get categoryNotFound;
 }
 
 class _AppLocalizationsDelegate

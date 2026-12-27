@@ -19,6 +19,13 @@ abstract final class AppRoutes {
   static const pocketEditPattern = '/pocket/:id';
   static String pocketEdit(String id) => '/pocket/$id';
 
+  /// Form kategori — halaman penuh di atas shell (Tahap 2c-4). Kategori baru
+  /// membawa jenisnya: `/category/new?kind=income`.
+  static const categoryNew = '/category/new';
+  static const categoryEditPattern = '/category/:id';
+  static String categoryNewOf(String kind) => '$categoryNew?kind=$kind';
+  static String categoryEdit(String id) => '/category/$id';
+
   /// Kelola grup & form grup — halaman penuh di atas shell (Tahap 2c-3c).
   static const groups = '/groups';
   static const groupNew = '/group/new';

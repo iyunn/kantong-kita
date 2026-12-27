@@ -12,13 +12,19 @@ import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/theme/color_role.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
+import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/marker/marker_color_picker.dart';
+import 'package:kantong_kita/core/marker/marker_view.dart';
 import 'package:kantong_kita/core/money/money.dart';
 import 'package:kantong_kita/core/widgets/amount_text.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/domain/app_user.dart';
 import 'package:kantong_kita/features/auth/domain/auth_repository.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
+import 'package:kantong_kita/features/categories/application/category_providers.dart';
+import 'package:kantong_kita/features/categories/domain/category.dart';
+import 'package:kantong_kita/features/categories/presentation/categories_screen.dart';
+import 'package:kantong_kita/features/categories/presentation/category_form_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
@@ -96,6 +102,7 @@ Widget _app(
   LanguageStore? languageStore,
   FakeOnboardingRepository? onboarding,
   FakeWalletRepository? wallets,
+  FakeCategoryRepository? categories,
 }) => ProviderScope(
   overrides: [
     authRepositoryProvider.overrideWithValue(repo),
@@ -105,6 +112,9 @@ Widget _app(
     ),
     walletRepositoryProvider.overrideWithValue(
       wallets ?? FakeWalletRepository(),
+    ),
+    categoryRepositoryProvider.overrideWithValue(
+      categories ?? FakeCategoryRepository(),
     ),
     initialLanguageProvider.overrideWithValue(language),
     languageStoreProvider.overrideWithValue(
@@ -950,6 +960,253 @@ void main() {
       await tester.pumpAndSettle();
       await tapAndSettle(tester, find.byKey(ManageGroupsScreen.addKey));
       expect(find.text('Grup baru'), findsOneWidget);
+    });
+  });
+
+  group('Kategori', () {
+    late FakeCategoryRepository categories;
+
+    setUp(() {
+      repo = FakeAuthRepository(
+        signedIn: const AppUser(id: 'user-1', email: 'uji@kantongkita.test'),
+      );
+      categories = FakeCategoryRepository()
+        ..stored.addAll([
+          // Bawaan: nama tampil dari system_key (terjemahan), bukan `name`.
+          Category(
+            id: 'food',
+            kind: CategoryKind.expense,
+            name: 'Makan & Minum',
+            systemKey: 'food',
+            marker: EmojiMarker.tryCreate('🍜'),
+          ),
+          const Category(
+            id: 'car',
+            kind: CategoryKind.expense,
+            name: 'Mobil',
+            sortOrder: 1,
+          ),
+          const Category(
+            id: 'fuel',
+            kind: CategoryKind.expense,
+            name: 'Bensin',
+            parentId: 'car',
+            sortOrder: 2,
+          ),
+          const Category(
+            id: 'service',
+            kind: CategoryKind.expense,
+            name: 'Servis',
+            parentId: 'car',
+            sortOrder: 3,
+          ),
+          const Category(
+            id: 'old',
+            kind: CategoryKind.expense,
+            name: 'Rokok',
+            archived: true,
+            sortOrder: 4,
+          ),
+          const Category(
+            id: 'salary',
+            kind: CategoryKind.income,
+            name: 'Gaji',
+            systemKey: 'salary',
+          ),
+        ]);
+    });
+
+    void tallScreen(WidgetTester tester) {
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openCategories(WidgetTester tester) async {
+      tallScreen(tester);
+      await tester.pumpWidget(_app(repo, categories: categories));
+      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(AppShell.destinationKey(ShellTab.more)),
+      );
+      await tapAndSettle(
+        tester,
+        find.byKey(MoreScreen.featureKey(MoreFeature.categories)),
+      );
+      expect(find.byType(CategoriesScreen), findsOneWidget);
+    }
+
+    double left(WidgetTester tester, String id) => tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byKey(CategoriesScreen.rowKey(id)),
+            matching: find.byType(MarkerView),
+          ),
+        )
+        .dx;
+
+    testWidgets('tab Pengeluaran: sub-kategori menjorok, arsip terlipat', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      expect(find.text('Pengeluaran'), findsOneWidget);
+      expect(find.text('Pemasukan'), findsOneWidget);
+      expect(find.text('Makan & Minum'), findsOneWidget);
+      expect(find.text('Bensin'), findsOneWidget);
+      expect(left(tester, 'fuel'), greaterThan(left(tester, 'car')));
+      expect(
+        tester.getTopLeft(find.text('Mobil')).dy,
+        lessThan(tester.getTopLeft(find.text('Bensin')).dy),
+      );
+      expect(find.text('Gaji'), findsNothing);
+
+      expect(find.text('Diarsipkan · 1'), findsOneWidget);
+      expect(find.text('Rokok'), findsNothing);
+      await tapAndSettle(tester, find.text('Diarsipkan · 1'));
+      expect(find.text('Rokok'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Pemasukan'));
+      expect(find.text('Gaji'), findsOneWidget);
+    });
+
+    testWidgets('＋ di tab Pemasukan → kategori pemasukan baru, paling bawah', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Pemasukan'));
+      await tapAndSettle(tester, find.byKey(CategoriesScreen.addKey));
+      expect(find.byType(CategoryFormScreen), findsOneWidget);
+      expect(find.text('Kategori baru · Pemasukan'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+      expect(find.text('Nama kategori belum diisi'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(CategoryFormScreen.nameKey),
+        'Freelance',
+      );
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+
+      final created = categories.stored.singleWhere(
+        (c) => c.name == 'Freelance',
+      );
+      expect(created.kind, CategoryKind.income);
+      expect(created.parentId, isNull);
+      expect(created.sortOrder, 1);
+      expect(find.byType(CategoryFormScreen), findsNothing);
+      expect(find.text('Freelance'), findsOneWidget);
+    });
+
+    testWidgets('sub-kategori baru lewat "Sub dari"', (tester) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.byKey(CategoriesScreen.addKey));
+      await tester.enterText(find.byKey(CategoryFormScreen.nameKey), 'Parkir');
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.parentKey));
+      // Hanya kategori utama aktif berjenis sama yang bisa dipilih.
+      expect(find.text('Bensin'), findsNothing);
+      expect(find.text('Rokok'), findsNothing);
+      await tapAndSettle(tester, find.text('Mobil').last);
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+
+      final created = categories.stored.singleWhere((c) => c.name == 'Parkir');
+      expect(created.parentId, 'car');
+      expect(created.kind, CategoryKind.expense);
+      expect(left(tester, created.id), moreOrLessEquals(left(tester, 'fuel')));
+    });
+
+    testWidgets(
+      'kategori bawaan: nama tetap → tetap bawaan; diganti → nama user',
+      (tester) async {
+        await openCategories(tester);
+        await tapAndSettle(tester, find.text('Makan & Minum'));
+        expect(find.text('Ubah kategori · Pengeluaran'), findsOneWidget);
+        await tapAndSettle(
+          tester,
+          find.byKey(MarkerColorPicker.optionKey(ColorRole.chart10)),
+        );
+        await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+        var food = categories.byId('food');
+        expect(food.systemKey, 'food');
+        expect(food.name, 'Makan & Minum');
+        expect(food.colorToken, 'chart10');
+
+        await tapAndSettle(tester, find.text('Makan & Minum'));
+        await tester.enterText(find.byKey(CategoryFormScreen.nameKey), 'Jajan');
+        await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+        food = categories.byId('food');
+        expect(food.systemKey, isNull);
+        expect(food.name, 'Jajan');
+        expect(find.text('Jajan'), findsOneWidget);
+      },
+    );
+
+    testWidgets('induk punya sub → "Sub dari" dikunci', (tester) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Mobil'));
+      expect(
+        find.text('Punya sub-kategori, jadi tetap kategori utama'),
+        findsOneWidget,
+      );
+      final field = tester.widget<DropdownButtonFormField<String>>(
+        find.byKey(CategoryFormScreen.parentKey),
+      );
+      expect(field.onChanged, isNull);
+    });
+
+    testWidgets('arsip induk → sub-kategorinya ikut; keluar arsip lagi', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Mobil'));
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.archiveKey));
+
+      for (final id in ['car', 'fuel', 'service']) {
+        expect(categories.byId(id).archived, isTrue, reason: id);
+      }
+      expect(find.text('Diarsipkan · 4'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Diarsipkan · 4'));
+      expect(find.text('Mobil › Bensin'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Mobil › Bensin'));
+      expect(find.text('Keluarkan dari arsip'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.archiveKey));
+      expect(categories.byId('fuel').archived, isFalse);
+      expect(categories.byId('car').archived, isFalse);
+      expect(categories.byId('service').archived, isTrue);
+    });
+
+    testWidgets('hapus induk → sub-kategorinya jadi kategori utama', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Mobil'));
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.deleteKey));
+      expect(
+        find.text(
+          '2 sub-kategorinya jadi kategori utama. Transaksi lama tetap memakai '
+          'kategori ini.',
+        ),
+        findsOneWidget,
+      );
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Hapus'),
+        ),
+      );
+
+      expect(categories.stored.where((c) => c.id == 'car'), isEmpty);
+      expect(categories.byId('fuel').parentId, isNull);
+      expect(find.text('Mobil'), findsNothing);
+      expect(left(tester, 'fuel'), moreOrLessEquals(left(tester, 'food')));
     });
   });
 }

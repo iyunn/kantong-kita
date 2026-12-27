@@ -247,5 +247,28 @@
       }
     }
   },
-  "dragHandleLabel": "Drag to reorder"
+  "dragHandleLabel": "Drag to reorder",
+  "categoryKindExpense": "Expense",
+  "categoryKindIncome": "Income",
+  "categoryAdd": "Add category",
+  "categoryNewTitle": "New category",
+  "categoryEditTitle": "Edit category",
+  "categoryNameLabel": "Category name",
+  "categoryNameRequired": "Category name is required",
+  "categoryParentLabel": "Subcategory of",
+  "categoryParentNone": "None (main category)",
+  "categoryParentLocked": "Has subcategories, so it stays a main category",
+  "categoryDelete": "Delete category",
+  "categoryDeleteTitle": "Delete category?",
+  "categoryDeleteBody": "{count, plural, =0{Past transactions keep this category.} =1{Its 1 subcategory becomes a main category. Past transactions keep this category.} other{Its {count} subcategories become main categories. Past transactions keep this category.}}",
+  "@categoryDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryArchiveHelper": "Archived categories don't appear when recording transactions",
+  "categoriesEmpty": "No categories yet",
+  "categoryNotFound": "Category not found"
 }

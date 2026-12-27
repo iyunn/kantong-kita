@@ -46,14 +46,15 @@ class SupabaseCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> setArchived(String id, {required bool archived}) =>
-      _update(id, {'archived': archived});
+      guardRepository(() async {
+        await _client.rpc<void>(
+          'set_category_archived',
+          params: {'p_category_id': id, 'p_archived': archived},
+        );
+      });
 
   @override
-  Future<void> deleteCategory(String id) =>
-      _update(id, {'deleted_at': DateTime.now().toUtc().toIso8601String()});
-
-  Future<void> _update(String id, Map<String, Object?> values) =>
-      guardRepository(() async {
-        await _table.update(values).eq('id', id).select('id').single();
-      });
+  Future<void> deleteCategory(String id) => guardRepository(() async {
+    await _client.rpc<void>('delete_category', params: {'p_category_id': id});
+  });
 }

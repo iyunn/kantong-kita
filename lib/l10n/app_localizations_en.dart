@@ -704,4 +704,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dragHandleLabel => 'Drag to reorder';
+
+  @override
+  String get categoryKindExpense => 'Expense';
+
+  @override
+  String get categoryKindIncome => 'Income';
+
+  @override
+  String get categoryAdd => 'Add category';
+
+  @override
+  String get categoryNewTitle => 'New category';
+
+  @override
+  String get categoryEditTitle => 'Edit category';
+
+  @override
+  String get categoryNameLabel => 'Category name';
+
+  @override
+  String get categoryNameRequired => 'Category name is required';
+
+  @override
+  String get categoryParentLabel => 'Subcategory of';
+
+  @override
+  String get categoryParentNone => 'None (main category)';
+
+  @override
+  String get categoryParentLocked =>
+      'Has subcategories, so it stays a main category';
+
+  @override
+  String get categoryDelete => 'Delete category';
+
+  @override
+  String get categoryDeleteTitle => 'Delete category?';
+
+  @override
+  String categoryDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Its $count subcategories become main categories. Past transactions keep this category.',
+      one: 'Its 1 subcategory becomes a main category. Past transactions keep this category.',
+      zero: 'Past transactions keep this category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryArchiveHelper =>
+      'Archived categories don\'t appear when recording transactions';
+
+  @override
+  String get categoriesEmpty => 'No categories yet';
+
+  @override
+  String get categoryNotFound => 'Category not found';
 }

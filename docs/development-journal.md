@@ -356,4 +356,16 @@ nama + › dibungkus `Expanded`, nominal menempel kanan; test membandingkan tepi
 Fillian: masih belum rata. Posisi di screenshot sama persis dengan build lama → HP masih memakai versi lama (tarik
 untuk muat ulang hanya memuat ulang data, bukan kode app; perlu tutup & buka ulang). Sekalian: padding kanan judul
 grup 24 = padding kanan ListTile M3, jadi total grup sejajar dengan saldo kantong; test ikut memeriksanya.
+Fillian: setelah app ditutup & dibuka ulang, versi baru tampil — total grup sudah sejajar. **2c-3 selesai.**
+
+---
+
+## 2026-12-27 — Tahap 2c-4: Kategori
+
+Keputusan: tab Pengeluaran | Pemasukan, sub-kategori menjorok, isian penanda + nama + Sub dari + warna, hapus
+selalu boleh. Dua hal kuputuskan sendiri dan kucatat sebagai bacaan Claude: hapus induk → sub naik jadi kategori
+utama; arsip induk ikut mengarsipkan sub (sub keluar arsip → induk ikut keluar). Ditemukan saat menulis migrasi:
+`validate_category` lama ikut menghitung sub-kategori yang sudah dihapus (induk bisa terkunci selamanya) dan
+mengizinkan memilih induk yang sudah dihapus → diperbaiki. Hapus & arsip jadi RPC satu transaksi (D-45). Kategori
+bawaan: nama yang tidak diubah tetap memakai `system_key` (ikut bahasa app).
 

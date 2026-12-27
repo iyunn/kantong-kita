@@ -24,4 +24,5 @@ Map<String, Object?> categoryInputToRow(CategoryInput input) => {
   'icon': input.marker?.stored,
   'color_token': input.colorToken,
   'system_key': input.systemKey,
+  'sort_order': ?input.sortOrder,
 };

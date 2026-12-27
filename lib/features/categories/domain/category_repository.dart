@@ -12,8 +12,12 @@ abstract interface class CategoryRepository {
 
   Future<Category> updateCategory(String id, CategoryInput input);
 
+  /// Arsip induk ikut mengarsipkan sub-kategorinya (dan sebaliknya); sub yang
+  /// dikeluarkan dari arsip ikut mengeluarkan induknya (D-45, satu RPC).
   Future<void> setArchived(String id, {required bool archived});
 
-  /// Soft delete. Transaksi lama tetap merujuk kategori ini.
+  /// Soft delete kapan pun (keputusan Fillian 27 Des) — transaksi lama tetap
+  /// merujuk kategori ini. Sub-kategori dari induk yang dihapus naik jadi
+  /// kategori utama, dalam satu transaksi database (D-45).
   Future<void> deleteCategory(String id);
 }
