@@ -47,7 +47,7 @@ RepositoryFailure mapPostgresCode(String? code) => switch (code) {
   '22001' => RepositoryFailure.invalid,
   '42501' => RepositoryFailure.forbidden,
   'PGRST301' || 'PGRST302' || '401' => RepositoryFailure.forbidden,
-  'PGRST116' => RepositoryFailure.notFound,
+  'PGRST116' || 'P0002' => RepositoryFailure.notFound,
   _ => RepositoryFailure.unknown,
 };
 

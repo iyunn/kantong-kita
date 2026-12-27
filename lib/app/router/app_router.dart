@@ -15,6 +15,8 @@ import 'package:kantong_kita/features/onboarding/application/onboarding_controll
 import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +47,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.pocketNew,
         builder: (_, _) => const WalletFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.groups,
+        builder: (_, _) => const ManageGroupsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.groupNew,
+        builder: (_, _) => const GroupFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.groupEditPattern,
+        builder: (_, state) =>
+            GroupFormScreen(groupId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AppRoutes.pocketEditPattern,

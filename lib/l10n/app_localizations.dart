@@ -1318,6 +1318,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kantong tidak ditemukan'**
   String get pocketNotFound;
+
+  /// Petunjuk dropdown grup di form kantong (belum dipilih).
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih grup'**
+  String get pocketGroupHint;
+
+  /// Judul layar kelola grup & tooltip ikon di layar Kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola grup'**
+  String get groupsManageTitle;
+
+  /// Tombol tambah grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah grup'**
+  String get groupAdd;
+
+  /// Judul form tambah grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Grup baru'**
+  String get groupNewTitle;
+
+  /// Judul form ubah grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah grup'**
+  String get groupEditTitle;
+
+  /// Kolom nama grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama grup'**
+  String get groupNameLabel;
+
+  /// Error nama grup kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama grup belum diisi'**
+  String get groupNameRequired;
+
+  /// Tombol hapus (merah) di form ubah grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus grup'**
+  String get groupDelete;
+
+  /// Judul dialog konfirmasi hapus grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus grup?'**
+  String get groupDeleteTitle;
+
+  /// Isi dialog hapus grup; count = kantong di grup itu (termasuk yang diarsipkan).
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Grup ini belum punya kantong.} other{{count} kantong di dalamnya pindah ke \"Tanpa grup\". Saldonya tidak berubah.}}'**
+  String groupDeleteBody(int count);
+
+  /// Jumlah kantong di baris kelola grup.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Belum ada kantong} other{{count} kantong}}'**
+  String groupWalletCount(int count);
+
+  /// Petunjuk di atas daftar kelola grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan lalu geser untuk mengubah urutan'**
+  String get groupsReorderHint;
+
+  /// Tampilan kosong kelola grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada grup'**
+  String get groupsEmpty;
+
+  /// Form ubah dibuka untuk grup yang sudah tidak ada.
+  ///
+  /// In id, this message translates to:
+  /// **'Grup tidak ditemukan'**
+  String get groupNotFound;
+
+  /// Label pembaca layar untuk judul grup yang bisa diketuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah grup {name}'**
+  String groupEditSemantics(String name);
+
+  /// Label pembaca layar pegangan geser.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser untuk mengubah urutan'**
+  String get dragHandleLabel;
 }
 
 class _AppLocalizationsDelegate

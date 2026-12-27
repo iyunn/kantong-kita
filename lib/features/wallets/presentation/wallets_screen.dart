@@ -18,12 +18,16 @@ import 'package:material_ui/material_ui.dart';
 /// Lainnya › Kantong (Tahap 2c-3a, keputusan Fillian 27 Des): total, lalu
 /// kantong per grup dengan total grup, "Tanpa grup", dan bagian "Diarsipkan"
 /// yang terlipat. ＋ di pojok kanan atas = tambah, ketuk kantong = ubah
-/// (2c-3b); kelola grup (2c-3c) menyusul.
+/// (2c-3b). Grup (2c-3c): ikon tumpukan = Kelola grup, ketuk judul grup =
+/// ubah grup itu, "Tambah grup" di bawah daftar.
 class WalletsScreen extends ConsumerWidget {
   const WalletsScreen({super.key});
 
   static const archivedKey = Key('pockets.archived');
   static const addKey = Key('pockets.add');
+  static const manageGroupsKey = Key('pockets.manageGroups');
+  static const addGroupKey = Key('pockets.addGroup');
+  static Key groupHeaderKey(String id) => Key('pockets.group.$id');
   static Key walletKey(String id) => Key('pockets.wallet.$id');
 
   @override
@@ -37,6 +41,12 @@ class WalletsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.pocketsTitle),
         actions: [
+          IconButton(
+            key: WalletsScreen.manageGroupsKey,
+            tooltip: l10n.groupsManageTitle,
+            onPressed: () => context.push(AppRoutes.groups),
+            icon: const TokenIcon(AppIcon.group),
+          ),
           IconButton(
             key: WalletsScreen.addKey,
             tooltip: l10n.pocketAdd,
@@ -72,7 +82,6 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
     if (overview.isEmpty) {
@@ -91,26 +100,26 @@ class _Content extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: tokens.colors.surface,
-              borderRadius: BorderRadius.circular(tokens.shape.radiusXl),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.totalLabel, style: textTheme.bodySmall),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: AmountText(
-                    overview.total.minor,
-                    style: textTheme.displaySmall,
+          // Kartu yang sama dengan kartu kantong di bawahnya (permintaan
+          // Fillian 27 Des: total diberi garis tepi).
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.totalLabel, style: textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AmountText(
+                      overview.total.minor,
+                      style: textTheme.displaySmall,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           for (final section in overview.sections) ...[
@@ -121,6 +130,15 @@ class _Content extends StatelessWidget {
               emptyText: l10n.groupEmpty,
             ),
           ],
+          const SizedBox(height: 12),
+          Align(
+            child: TextButton.icon(
+              key: WalletsScreen.addGroupKey,
+              onPressed: () => context.push(AppRoutes.groupNew),
+              icon: const TokenIcon(AppIcon.add, size: 20),
+              label: Text(l10n.groupAdd),
+            ),
+          ),
           if (overview.archived.isNotEmpty) ...[
             const SizedBox(height: 16),
             Card(
@@ -154,10 +172,11 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final group = section.group;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+    final row = Padding(
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
       child: Row(
         children: [
           if (group?.marker != null) ...[
@@ -169,13 +188,22 @@ class _SectionHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Expanded(
+          Flexible(
             child: Text(
               group?.name ?? l10n.ungroupedLabel,
               style: textTheme.titleSmall,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (group != null) ...[
+            const SizedBox(width: 4),
+            TokenIcon(
+              AppIcon.chevronRight,
+              size: 16,
+              color: tokens.colors.textSecondary,
+            ),
+          ],
+          const Spacer(),
           AmountText(
             section.total.minor,
             style: textTheme.bodySmall?.copyWith(
@@ -184,6 +212,22 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    final padded = Padding(padding: const EdgeInsets.only(top: 8), child: row);
+    if (group == null) return padded;
+    // Ketuk judul grup → ubah grup itu (keputusan Fillian 27 Des).
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        button: true,
+        label: l10n.groupEditSemantics(group.name),
+        child: InkWell(
+          key: WalletsScreen.groupHeaderKey(group.id),
+          borderRadius: BorderRadius.circular(tokens.shape.radiusSm),
+          onTap: () => context.push(AppRoutes.groupEdit(group.id)),
+          child: row,
+        ),
       ),
     );
   }

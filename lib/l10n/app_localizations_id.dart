@@ -637,4 +637,71 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pocketNotFound => 'Kantong tidak ditemukan';
+
+  @override
+  String get pocketGroupHint => 'Pilih grup';
+
+  @override
+  String get groupsManageTitle => 'Kelola grup';
+
+  @override
+  String get groupAdd => 'Tambah grup';
+
+  @override
+  String get groupNewTitle => 'Grup baru';
+
+  @override
+  String get groupEditTitle => 'Ubah grup';
+
+  @override
+  String get groupNameLabel => 'Nama grup';
+
+  @override
+  String get groupNameRequired => 'Nama grup belum diisi';
+
+  @override
+  String get groupDelete => 'Hapus grup';
+
+  @override
+  String get groupDeleteTitle => 'Hapus grup?';
+
+  @override
+  String groupDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kantong di dalamnya pindah ke \"Tanpa grup\". Saldonya tidak berubah.',
+      zero: 'Grup ini belum punya kantong.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupWalletCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kantong',
+      zero: 'Belum ada kantong',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupsReorderHint => 'Tahan lalu geser untuk mengubah urutan';
+
+  @override
+  String get groupsEmpty => 'Belum ada grup';
+
+  @override
+  String get groupNotFound => 'Grup tidak ditemukan';
+
+  @override
+  String groupEditSemantics(String name) {
+    return 'Ubah grup $name';
+  }
+
+  @override
+  String get dragHandleLabel => 'Geser untuk mengubah urutan';
 }

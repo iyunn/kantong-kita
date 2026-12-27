@@ -34,11 +34,17 @@ class SupabaseWalletRepository implements WalletRepository {
     required String name,
     Marker? marker,
     String? colorToken,
+    int? sortOrder,
   }) => guardRepository(() async {
     final row = await _groups
-        .insert(
-          walletGroupToRow(name: name, marker: marker, colorToken: colorToken),
-        )
+        .insert({
+          ...walletGroupToRow(
+            name: name,
+            marker: marker,
+            colorToken: colorToken,
+          ),
+          'sort_order': ?sortOrder,
+        })
         .select(walletGroupColumns)
         .single();
     return walletGroupFromRow(row);
@@ -64,14 +70,12 @@ class SupabaseWalletRepository implements WalletRepository {
 
   @override
   Future<void> deleteGroup(String id) => guardRepository(() async {
-    // Dua langkah (bukan satu transaksi): bila langkah 2 gagal, dompet sudah
-    // "tanpa grup" dan grup masih ada — aman diulang.
-    await _wallets.update({'group_id': null}).eq('group_id', id);
-    await _groups
-        .update({'deleted_at': _now()})
-        .eq('id', id)
-        .select('id')
-        .single();
+    await _client.rpc<void>('delete_wallet_group', params: {'p_group_id': id});
+  });
+
+  @override
+  Future<void> reorderGroups(List<String> ids) => guardRepository(() async {
+    await _client.rpc<void>('reorder_wallet_groups', params: {'p_ids': ids});
   });
 
   @override

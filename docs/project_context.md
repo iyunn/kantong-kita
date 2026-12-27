@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3b-2: form kantong (menunggu analyze/test + `db push` migrasi 000600); tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2c-3b-3 (revisi tampilan) + 2c-3c kelola grup (menunggu analyze/test + `db push` migrasi 000700); tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -78,11 +78,11 @@ l10n.yaml                    # konfigurasi gen-l10n
 assets/brand/                # logo SVG sumber
 assets/fonts/                # space_grotesk/, plus_jakarta_sans/ (ttf statis + OFL.txt), phosphor/ (5 font ikon + LICENSE.txt)
 lib/features/more/            # more_screen (Lainnya), more_feature, coming_soon_screen
-lib/features/wallets/         # domain (WalletGroup, Wallet, WalletOverview, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider, walletOverviewProvider) · presentation (WalletsScreen, WalletFormScreen, wallet_kind_view)
+lib/features/wallets/         # domain (WalletGroup, Wallet, WalletOverview, WalletRepository) · data (wallet_rows, SupabaseWalletRepository) · application (walletRepositoryProvider, walletOverviewProvider) · presentation (WalletsScreen, WalletFormScreen, GroupFormScreen, ManageGroupsScreen, wallet_kind_view)
 lib/features/categories/      # domain (Category, CategoryRepository) · data (category_rows, SupabaseCategoryRepository) · application
 lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
-lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view, marker_color (D-42), marker_picker, marker_color_picker, marker_labels
+lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view, marker_color (D-42), marker_picker, marker_color_picker, marker_name_row, marker_labels
 lib/features/settings/        # settings_screen, about_screen, app_version
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)

@@ -42,6 +42,19 @@ class WalletOverview {
   bool get isEmpty =>
       archived.isEmpty && sections.every((section) => section.wallets.isEmpty);
 
+  /// Grup yang belum dihapus, urut tampil.
+  List<WalletGroup> get groups => [
+    for (final section in sections) ?section.group,
+  ];
+
+  /// Jumlah kantong di grup [groupId], termasuk yang diarsipkan — yang ikut
+  /// pindah ke "Tanpa grup" bila grupnya dihapus.
+  int walletCountIn(String groupId) =>
+      sections
+          .where((section) => section.group?.id == groupId)
+          .fold(0, (count, section) => count + section.wallets.length) +
+      archived.where((wallet) => wallet.groupId == groupId).length;
+
   /// Menyusun bagian dari data mentah. Kantong yang merujuk grup yang tidak
   /// ada (mis. grup terhapus) masuk "Tanpa grup".
   factory WalletOverview.build({

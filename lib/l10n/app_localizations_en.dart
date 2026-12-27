@@ -635,4 +635,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pocketNotFound => 'Pocket not found';
+
+  @override
+  String get pocketGroupHint => 'Choose a group';
+
+  @override
+  String get groupsManageTitle => 'Manage groups';
+
+  @override
+  String get groupAdd => 'Add group';
+
+  @override
+  String get groupNewTitle => 'New group';
+
+  @override
+  String get groupEditTitle => 'Edit group';
+
+  @override
+  String get groupNameLabel => 'Group name';
+
+  @override
+  String get groupNameRequired => 'Group name is required';
+
+  @override
+  String get groupDelete => 'Delete group';
+
+  @override
+  String get groupDeleteTitle => 'Delete group?';
+
+  @override
+  String groupDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pockets in it move to \"No group\". Their balances stay the same.',
+      one: '1 pocket in it moves to \"No group\". Its balance stays the same.',
+      zero: 'This group has no pockets.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupWalletCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pockets',
+      one: '1 pocket',
+      zero: 'No pockets yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupsReorderHint => 'Press and hold, then drag to reorder';
+
+  @override
+  String get groupsEmpty => 'No groups yet';
+
+  @override
+  String get groupNotFound => 'Group not found';
+
+  @override
+  String groupEditSemantics(String name) {
+    return 'Edit group $name';
+  }
+
+  @override
+  String get dragHandleLabel => 'Drag to reorder';
 }

@@ -29,6 +29,8 @@ import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -592,23 +594,31 @@ void main() {
     Wallet stored(String name) =>
         wallets.storedWallets.singleWhere((w) => w.name == name);
 
+    Future<void> choose(WidgetTester tester, Key field, String option) async {
+      await tapAndSettle(tester, find.byKey(field));
+      await tapAndSettle(tester, find.text(option).last);
+    }
+
     testWidgets(
       '＋ → kantong baru: nama & grup wajib, grup tidak dipilih otomatis',
       (tester) async {
         await openNewForm(tester);
-        for (final id in ['g1', 'g2']) {
-          final chip = tester.widget<ChoiceChip>(
-            find.byKey(WalletFormScreen.groupKey(id)),
-          );
-          expect(chip.selected, isFalse, reason: id);
-        }
+        expect(find.text('Pilih grup'), findsOneWidget);
+        expect(
+          tester
+              .state<FormFieldState<String>>(
+                find.byKey(WalletFormScreen.groupKey),
+              )
+              .value,
+          isNull,
+        );
 
         await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
         expect(find.text('Nama kantong belum diisi'), findsOneWidget);
         expect(find.text('Pilih grup dulu'), findsOneWidget);
         expect(wallets.storedWallets, hasLength(5));
 
-        await tapAndSettle(tester, find.byKey(WalletFormScreen.groupKey('g1')));
+        await choose(tester, WalletFormScreen.groupKey, 'Pribadi');
         expect(find.text('Pilih grup dulu'), findsNothing);
       },
     );
@@ -618,11 +628,8 @@ void main() {
     ) async {
       await openNewForm(tester);
       await tester.enterText(find.byKey(WalletFormScreen.nameKey), 'Tabungan');
-      await tapAndSettle(
-        tester,
-        find.byKey(WalletFormScreen.kindKey(WalletKind.bank)),
-      );
-      await tapAndSettle(tester, find.byKey(WalletFormScreen.groupKey('g2')));
+      await choose(tester, WalletFormScreen.kindKey, 'Bank');
+      await choose(tester, WalletFormScreen.groupKey, 'Usaha Sampingan');
       await tester.enterText(
         find.byKey(WalletFormScreen.balanceKey),
         '1500000',
@@ -653,12 +660,9 @@ void main() {
           find.byKey(WalletFormScreen.nameKey),
           'Kartu Toko',
         );
-        await tapAndSettle(
-          tester,
-          find.byKey(WalletFormScreen.kindKey(WalletKind.credit)),
-        );
+        await choose(tester, WalletFormScreen.kindKey, 'Kartu kredit');
         expect(find.text('Tagihan awal'), findsOneWidget);
-        await tapAndSettle(tester, find.byKey(WalletFormScreen.ungroupedKey));
+        await choose(tester, WalletFormScreen.groupKey, 'Tanpa grup');
         await tester.enterText(
           find.byKey(WalletFormScreen.balanceKey),
           '450000',
@@ -682,10 +686,14 @@ void main() {
 
       expect(find.text('Ubah kantong'), findsOneWidget);
       expect(find.text('2.800.000'), findsOneWidget);
-      final groupChip = tester.widget<ChoiceChip>(
-        find.byKey(WalletFormScreen.groupKey('g1')),
+      expect(
+        tester
+            .state<FormFieldState<String>>(
+              find.byKey(WalletFormScreen.groupKey),
+            )
+            .value,
+        'g1',
       );
-      expect(groupChip.selected, isTrue);
 
       await tester.enterText(find.byKey(WalletFormScreen.nameKey), 'BCA Utama');
       await tapAndSettle(tester, find.byKey(WalletFormScreen.saveKey));
@@ -759,6 +767,161 @@ void main() {
       final restored = wallets.storedWallets.singleWhere((w) => w.id == 'w5');
       expect(restored.archived, isFalse);
       expect(restored.includeInTotal, isTrue);
+    });
+
+    // Kelola grup (Tahap 2c-3c).
+    testWidgets('total memakai kartu yang sama dengan kartu kantong', (
+      tester,
+    ) async {
+      await openPockets(tester);
+      expect(
+        find.ancestor(of: find.text('Total'), matching: find.byType(Card)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ketuk judul grup → ubah nama & warna grup', (tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(
+        tester,
+        find.byKey(WalletsScreen.groupHeaderKey('g1')),
+      );
+
+      expect(find.text('Ubah grup'), findsOneWidget);
+      expect(find.text('Pribadi'), findsOneWidget);
+      await tester.enterText(find.byKey(GroupFormScreen.nameKey), 'Rumah');
+      await tapAndSettle(
+        tester,
+        find.byKey(MarkerColorPicker.optionKey(ColorRole.chart5)),
+      );
+      await tapAndSettle(tester, find.byKey(GroupFormScreen.saveKey));
+
+      final group = wallets.storedGroups.singleWhere((g) => g.id == 'g1');
+      expect(group.name, 'Rumah');
+      expect(group.colorToken, 'chart5');
+      expect(find.byType(GroupFormScreen), findsNothing);
+      expect(find.text('Rumah'), findsOneWidget);
+    });
+
+    testWidgets('tambah grup dari bawah daftar → masuk paling bawah', (
+      tester,
+    ) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.byKey(WalletsScreen.addGroupKey));
+
+      expect(find.text('Grup baru'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(GroupFormScreen.saveKey));
+      expect(find.text('Nama grup belum diisi'), findsOneWidget);
+
+      await tester.enterText(find.byKey(GroupFormScreen.nameKey), 'Tabungan');
+      await tapAndSettle(tester, find.byKey(GroupFormScreen.saveKey));
+
+      final group = wallets.storedGroups.singleWhere(
+        (g) => g.name == 'Tabungan',
+      );
+      expect(group.sortOrder, 2);
+      final usaha = tester.getTopLeft(find.text('Usaha Sampingan')).dy;
+      final tabungan = tester.getTopLeft(find.text('Tabungan')).dy;
+      expect(tabungan, greaterThan(usaha));
+    });
+
+    testWidgets('hapus grup → kantongnya pindah ke Tanpa grup', (tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(
+        tester,
+        find.byKey(WalletsScreen.groupHeaderKey('g1')),
+      );
+      await tapAndSettle(tester, find.byKey(GroupFormScreen.deleteKey));
+
+      // BCA, Dompet Saku + Rekening Lama (diarsipkan).
+      expect(
+        find.text(
+          '3 kantong di dalamnya pindah ke "Tanpa grup". Saldonya tidak berubah.',
+        ),
+        findsOneWidget,
+      );
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Hapus'),
+        ),
+      );
+
+      expect(wallets.storedGroups.map((g) => g.id), ['g2']);
+      for (final id in ['w1', 'w2', 'w5']) {
+        final wallet = wallets.storedWallets.singleWhere((w) => w.id == id);
+        expect(wallet.groupId, isNull, reason: id);
+      }
+      expect(find.text('Pribadi'), findsNothing);
+      expect(find.text('BCA'), findsOneWidget);
+    });
+
+    Future<void> openManageGroups(WidgetTester tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await tapAndSettle(tester, find.byKey(WalletsScreen.manageGroupsKey));
+      expect(find.byType(ManageGroupsScreen), findsOneWidget);
+    }
+
+    double rowTop(WidgetTester tester, String id) =>
+        tester.getTopLeft(find.byKey(ManageGroupsScreen.rowKey(id))).dy;
+
+    testWidgets(
+      'Kelola grup: jumlah kantong, pegangan geser, urutan tersimpan',
+      (tester) async {
+        await openManageGroups(tester);
+        expect(find.text('3 kantong'), findsOneWidget);
+        expect(find.text('1 kantong'), findsOneWidget);
+        expect(find.byKey(ManageGroupsScreen.handleKey('g1')), findsOneWidget);
+        expect(rowTop(tester, 'g1'), lessThan(rowTop(tester, 'g2')));
+
+        tester
+            .widget<ReorderableListView>(find.byType(ReorderableListView))
+            .onReorderItem!(1, 0);
+        await tester.pumpAndSettle();
+
+        expect(wallets.reorderCalls, [
+          ['g2', 'g1'],
+        ]);
+        expect(rowTop(tester, 'g2'), lessThan(rowTop(tester, 'g1')));
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        final usaha = tester.getTopLeft(find.text('Usaha Sampingan')).dy;
+        final pribadi = tester.getTopLeft(find.text('Pribadi')).dy;
+        expect(usaha, lessThan(pribadi));
+      },
+    );
+
+    testWidgets('urutan gagal disimpan → kembali semula + pesan', (
+      tester,
+    ) async {
+      wallets.reorderFailure = RepositoryFailure.network;
+      await openManageGroups(tester);
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(1, 0);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
+      expect(rowTop(tester, 'g1'), lessThan(rowTop(tester, 'g2')));
+      expect(wallets.storedGroups.map((g) => g.id), ['g1', 'g2']);
+    });
+
+    testWidgets('Kelola grup: ketuk baris → ubah; ＋ → grup baru', (
+      tester,
+    ) async {
+      await openManageGroups(tester);
+      await tapAndSettle(tester, find.byKey(ManageGroupsScreen.rowKey('g2')));
+      expect(find.text('Ubah grup'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(ManageGroupsScreen.addKey));
+      expect(find.text('Grup baru'), findsOneWidget);
     });
   });
 }

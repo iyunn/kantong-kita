@@ -18,4 +18,10 @@ abstract final class AppRoutes {
   static const pocketNew = '/pocket/new';
   static const pocketEditPattern = '/pocket/:id';
   static String pocketEdit(String id) => '/pocket/$id';
+
+  /// Kelola grup & form grup — halaman penuh di atas shell (Tahap 2c-3c).
+  static const groups = '/groups';
+  static const groupNew = '/group/new';
+  static const groupEditPattern = '/group/:id';
+  static String groupEdit(String id) => '/group/$id';
 }

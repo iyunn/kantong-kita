@@ -210,5 +210,42 @@
   },
   "pocketHasTransactionsTitle": "This pocket has transactions",
   "pocketHasTransactionsBody": "To keep your history and reports intact, it can't be deleted. Archive it instead?",
-  "pocketNotFound": "Pocket not found"
+  "pocketNotFound": "Pocket not found",
+  "pocketGroupHint": "Choose a group",
+  "groupsManageTitle": "Manage groups",
+  "groupAdd": "Add group",
+  "groupNewTitle": "New group",
+  "groupEditTitle": "Edit group",
+  "groupNameLabel": "Group name",
+  "groupNameRequired": "Group name is required",
+  "groupDelete": "Delete group",
+  "groupDeleteTitle": "Delete group?",
+  "groupDeleteBody": "{count, plural, =0{This group has no pockets.} =1{1 pocket in it moves to \"No group\". Its balance stays the same.} other{{count} pockets in it move to \"No group\". Their balances stay the same.}}",
+  "@groupDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupWalletCount": "{count, plural, =0{No pockets yet} =1{1 pocket} other{{count} pockets}}",
+  "@groupWalletCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsReorderHint": "Press and hold, then drag to reorder",
+  "groupsEmpty": "No groups yet",
+  "groupNotFound": "Group not found",
+  "groupEditSemantics": "Edit group {name}",
+  "@groupEditSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dragHandleLabel": "Drag to reorder"
 }

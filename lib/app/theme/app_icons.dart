@@ -379,6 +379,15 @@ enum AppIcon {
     IconData(0xe478, fontFamily: _fill),
   ),
 
+  /// Phosphor `dots-six-vertical` — pegangan tahan & geser.
+  dragHandle(
+    IconData(0xeae2, fontFamily: _thin),
+    IconData(0xeae2, fontFamily: _light),
+    IconData(0xeae2, fontFamily: _regular),
+    IconData(0xeae2, fontFamily: _bold),
+    IconData(0xeae2, fontFamily: _fill),
+  ),
+
   /// Phosphor `stack`.
   group(
     IconData(0xe466, fontFamily: _thin),

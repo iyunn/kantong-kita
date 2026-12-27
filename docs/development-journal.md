@@ -334,4 +334,19 @@ laptop menyala. Keputusan: tagihan awal kartu kredit (minus), grup wajib ditanya
 grup), Arsipkan/Hapus di bawah form. Hapus kantong bertransaksi dijaga dua lapis: cek di app (tawarkan arsip) +
 trigger database (D-43), diuji di PostgreSQL lokal bersama tes lama (saldo, onboarding, RLS) — semua lulus. Form
 dipasang di atas shell (bukan di cabang Lainnya) supaya tombol ＋ transaksi & bilah navigasi tidak menutupi Simpan.
+analyze + 220 test lolos, `db push` 000600, deploy & push (`be26481`). Dua putaran perbaikan sebelum lolos: (1) dua
+info lint `use_null_aware_elements` → `'key': ?value` / `?section.group`; (2) dialog hapus dibuka di dalam status
+"memproses" sehingga spinner Simpan berputar di belakang dialog (test `pumpAndSettle` habis waktu) → status hanya
+selama permintaan ke server; test pemilih penanda kini menyeret seperti jari + test baru "lembar ≤ 85% & bisa
+digulir". Fillian menguji di HP: **2c-3b-2 selesai**.
+
+---
+
+## 2026-12-27 — Tahap 2c-3b-3 (revisi tampilan) + 2c-3c (kelola grup)
+
+Dari uji HP Fillian: kartu Total diberi garis tepi seperti kartu kantong; penanda + nama sejajar 1:5; Jenis & grup jadi
+dropdown. Kelola grup: pintu masuk dua-duanya, tahan & geser, hapus → Tanpa grup, penanda + nama + warna. Hapus grup
+yang dulu dua permintaan terpisah dijadikan satu RPC atomik; urutan disimpan satu permintaan (D-44). `onReorder`
+sudah usang di material_ui → `onReorderItem` (indeks sudah disesuaikan). `DropdownButtonFormField.value` usang →
+`initialValue`.
 

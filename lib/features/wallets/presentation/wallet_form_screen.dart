@@ -9,8 +9,8 @@ import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/marker/marker_color.dart';
 import 'package:kantong_kita/core/marker/marker_color_picker.dart';
+import 'package:kantong_kita/core/marker/marker_name_row.dart';
 import 'package:kantong_kita/core/marker/marker_picker.dart';
-import 'package:kantong_kita/core/marker/marker_view.dart';
 import 'package:kantong_kita/core/money/money_format.dart';
 import 'package:kantong_kita/core/money/money_parse.dart';
 import 'package:kantong_kita/core/money/rupiah_input_formatter.dart';
@@ -39,9 +39,8 @@ class WalletFormScreen extends ConsumerWidget {
   static const saveKey = Key('pocketForm.save');
   static const archiveKey = Key('pocketForm.archive');
   static const deleteKey = Key('pocketForm.delete');
-  static const ungroupedKey = Key('pocketForm.group.none');
-  static Key kindKey(WalletKind kind) => Key('pocketForm.kind.${kind.name}');
-  static Key groupKey(String id) => Key('pocketForm.group.$id');
+  static const kindKey = Key('pocketForm.kind');
+  static const groupKey = Key('pocketForm.group');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,7 +68,7 @@ class WalletFormScreen extends ConsumerWidget {
       );
     }
 
-    final groups = [for (final section in value.sections) ?section.group];
+    final groups = value.groups;
     Wallet? wallet;
     if (id != null) {
       final all = [
@@ -115,21 +114,20 @@ class _WalletForm extends ConsumerStatefulWidget {
   ConsumerState<_WalletForm> createState() => _WalletFormState();
 }
 
-/// Pilihan grup: `chosen == false` = belum dipilih (kantong baru wajib
-/// menjawab "Masuk grup mana?"); `groupId == null` = Tanpa grup.
-typedef _GroupChoice = ({bool chosen, String? groupId});
+/// Nilai dropdown "Masuk grup mana?" untuk Tanpa grup. `null` = belum
+/// dipilih (kantong baru wajib menjawab — keputusan Fillian 27 Des).
+const _ungrouped = '';
 
 class _WalletFormState extends ConsumerState<_WalletForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _balance;
   late WalletKind _kind;
-  late _GroupChoice _group;
+  String? _group;
   late bool _include;
   Marker? _marker;
   ColorRole? _color;
 
-  bool _groupMissing = false;
   bool _busy = false;
   String? _error;
 
@@ -144,9 +142,7 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
       text: _amountText(wallet?.openingBalance.minor ?? 0),
     );
     _kind = wallet?.kind ?? WalletKind.cash;
-    _group = wallet == null
-        ? (chosen: false, groupId: null)
-        : (chosen: true, groupId: _knownGroup(wallet.groupId));
+    _group = wallet == null ? null : _knownGroup(wallet.groupId) ?? _ungrouped;
     _include = wallet?.includeInTotal ?? true;
     _marker = wallet?.marker;
     _color = markerColorFromToken(wallet?.colorToken);
@@ -207,14 +203,13 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
   }
 
   Future<void> _save() async {
-    final formValid = _formKey.currentState?.validate() ?? false;
-    setState(() => _groupMissing = !_group.chosen);
-    if (!formValid || !_group.chosen) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final group = _group;
 
     final input = WalletInput(
       name: _name.text,
       kind: _kind,
-      groupId: _group.groupId,
+      groupId: group == null || group == _ungrouped ? null : group,
       openingBalance: openingBalanceFromInput(
         _kind,
         parseRupiahInput(_balance.text) ?? 0,
@@ -358,95 +353,78 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              Row(
-                children: [
-                  Semantics(
-                    button: true,
-                    label: l10n.pocketMarkerChange,
-                    onTap: _busy ? null : _pickMarker,
-                    excludeSemantics: true,
-                    child: InkWell(
-                      key: WalletFormScreen.markerKey,
-                      onTap: _busy ? null : _pickMarker,
-                      borderRadius: BorderRadius.circular(
-                        tokens.shape.radiusMd,
-                      ),
-                      child: MarkerView(
-                        marker: _marker,
-                        fallback: walletKindIcon(_kind),
-                        size: 56,
-                        color: _color,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: _busy ? null : _pickMarker,
-                    child: Text(l10n.pocketMarkerChange),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: WalletFormScreen.nameKey,
-                controller: _name,
-                enabled: !_busy,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
-                inputFormatters: [LengthLimitingTextInputFormatter(40)],
-                decoration: InputDecoration(labelText: l10n.walletNameLabel),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? l10n.walletNameRequired
-                    : null,
-              ),
-              const SizedBox(height: 20),
-              _Label(l10n.pocketKindLabel),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final kind in WalletKind.values)
-                    ChoiceChip(
-                      key: WalletFormScreen.kindKey(kind),
-                      label: Text(walletKindLabel(kind, l10n)),
-                      selected: _kind == kind,
-                      onSelected: _busy
-                          ? null
-                          : (_) => setState(() => _kind = kind),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              _Label(l10n.pocketGroupQuestion),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final group in widget.groups)
-                    ChoiceChip(
-                      key: WalletFormScreen.groupKey(group.id),
-                      label: Text(group.name),
-                      selected: _group.chosen && _group.groupId == group.id,
-                      onSelected: _busy ? null : (_) => _chooseGroup(group.id),
-                    ),
-                  ChoiceChip(
-                    key: WalletFormScreen.ungroupedKey,
-                    label: Text(l10n.ungroupedLabel),
-                    selected: _group.chosen && _group.groupId == null,
-                    onSelected: _busy ? null : (_) => _chooseGroup(null),
-                  ),
-                ],
-              ),
-              if (_groupMissing)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 4),
-                  child: Text(
-                    l10n.pocketGroupRequired,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+              MarkerNameRow(
+                markerKey: WalletFormScreen.markerKey,
+                marker: _marker,
+                fallback: walletKindIcon(_kind),
+                color: _color,
+                onPickMarker: _busy ? null : _pickMarker,
+                nameField: TextFormField(
+                  key: WalletFormScreen.nameKey,
+                  controller: _name,
+                  enabled: !_busy,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  inputFormatters: [LengthLimitingTextInputFormatter(40)],
+                  decoration: InputDecoration(labelText: l10n.walletNameLabel),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? l10n.walletNameRequired
+                      : null,
                 ),
+              ),
+              const SizedBox(height: 20),
+              DropdownButtonFormField<WalletKind>(
+                key: WalletFormScreen.kindKey,
+                initialValue: _kind,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.pocketKindLabel),
+                items: [
+                  for (final kind in WalletKind.values)
+                    DropdownMenuItem(
+                      value: kind,
+                      child: Row(
+                        children: [
+                          TokenIcon(walletKindIcon(kind), size: 20),
+                          const SizedBox(width: 12),
+                          Text(walletKindLabel(kind, l10n)),
+                        ],
+                      ),
+                    ),
+                ],
+                onChanged: _busy
+                    ? null
+                    : (kind) {
+                        if (kind != null) setState(() => _kind = kind);
+                      },
+              ),
+              const SizedBox(height: 20),
+              DropdownButtonFormField<String>(
+                key: WalletFormScreen.groupKey,
+                initialValue: _group,
+                // Pesan "Pilih grup dulu" hilang begitu grup dipilih.
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                isExpanded: true,
+                hint: Text(l10n.pocketGroupHint),
+                decoration: InputDecoration(
+                  labelText: l10n.pocketGroupQuestion,
+                ),
+                items: [
+                  for (final group in widget.groups)
+                    DropdownMenuItem(
+                      value: group.id,
+                      child: Text(group.name, overflow: TextOverflow.ellipsis),
+                    ),
+                  DropdownMenuItem(
+                    value: _ungrouped,
+                    child: Text(l10n.ungroupedLabel),
+                  ),
+                ],
+                validator: (value) =>
+                    value == null ? l10n.pocketGroupRequired : null,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _group = value),
+              ),
               const SizedBox(height: 20),
               TextFormField(
                 key: WalletFormScreen.balanceKey,
@@ -531,11 +509,6 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
       ),
     );
   }
-
-  void _chooseGroup(String? id) => setState(() {
-    _group = (chosen: true, groupId: id);
-    _groupMissing = false;
-  });
 }
 
 class _Label extends StatelessWidget {

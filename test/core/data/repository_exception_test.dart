@@ -14,6 +14,7 @@ void main() {
     expect(mapPostgresCode('42501'), RepositoryFailure.forbidden);
     expect(mapPostgresCode('PGRST301'), RepositoryFailure.forbidden);
     expect(mapPostgresCode('PGRST116'), RepositoryFailure.notFound);
+    expect(mapPostgresCode('P0002'), RepositoryFailure.notFound);
     expect(mapPostgresCode('XX000'), RepositoryFailure.unknown);
     expect(mapPostgresCode(null), RepositoryFailure.unknown);
   });

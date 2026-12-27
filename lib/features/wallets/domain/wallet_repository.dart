@@ -9,16 +9,25 @@ abstract interface class WalletRepository {
   /// Grup yang belum dihapus, urut `sortOrder`.
   Future<List<WalletGroup>> groups();
 
+  /// [sortOrder] `null` = 0 (bawaan database); form grup mengisi urutan
+  /// terakhir agar grup baru tampil paling bawah.
   Future<WalletGroup> createGroup({
     required String name,
     Marker? marker,
     String? colorToken,
+    int? sortOrder,
   });
 
   Future<WalletGroup> updateGroup(WalletGroup group);
 
-  /// Dompet di grup ini dipindah ke "tanpa grup" dulu, lalu grup dihapus.
+  /// Dompet di grup ini (termasuk yang diarsipkan) pindah ke "tanpa grup" dan
+  /// grup di-soft-delete dalam satu transaksi database (D-44). Grup tidak ada
+  /// → `RepositoryFailure.notFound`.
   Future<void> deleteGroup(String id);
+
+  /// Simpan urutan grup (hasil tahan & geser) dalam satu permintaan: posisi di
+  /// [ids] = `sortOrder` baru (D-44).
+  Future<void> reorderGroups(List<String> ids);
 
   /// Dompet yang belum dihapus (termasuk yang diarsipkan), urut `sortOrder`.
   Future<List<Wallet>> wallets();

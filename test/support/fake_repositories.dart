@@ -52,20 +52,28 @@ class FakeWalletRepository implements WalletRepository {
   String _id(String prefix) => '$prefix${_nextId++}';
 
   @override
-  Future<List<WalletGroup>> groups() async => List.of(storedGroups);
+  Future<List<WalletGroup>> groups() async =>
+      List.of(storedGroups)..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+  /// Urutan terakhir yang dikirim lewat [reorderGroups].
+  final List<List<String>> reorderCalls = [];
+
+  /// Bila diisi, [reorderGroups] gagal dengan error ini.
+  RepositoryFailure? reorderFailure;
 
   @override
   Future<WalletGroup> createGroup({
     required String name,
     Marker? marker,
     String? colorToken,
+    int? sortOrder,
   }) async {
     final group = WalletGroup(
       id: _id('g'),
       name: name.trim(),
       marker: marker,
       colorToken: colorToken,
-      sortOrder: storedGroups.length,
+      sortOrder: sortOrder ?? 0,
     );
     storedGroups.add(group);
     return group;
@@ -85,7 +93,25 @@ class FakeWalletRepository implements WalletRepository {
       final wallet = storedWallets[i];
       if (wallet.groupId == id) storedWallets[i] = _copy(wallet, groupId: null);
     }
+    final before = storedGroups.length;
     storedGroups.removeWhere((g) => g.id == id);
+    if (storedGroups.length == before) {
+      throw const RepositoryException(RepositoryFailure.notFound);
+    }
+  }
+
+  @override
+  Future<void> reorderGroups(List<String> ids) async {
+    reorderCalls.add(List.of(ids));
+    if (reorderFailure case final failure?) {
+      throw RepositoryException(failure);
+    }
+    for (var i = 0; i < storedGroups.length; i++) {
+      final index = ids.indexOf(storedGroups[i].id);
+      if (index >= 0) {
+        storedGroups[i] = storedGroups[i].copyWith(sortOrder: index);
+      }
+    }
   }
 
   @override

@@ -607,5 +607,84 @@
   "pocketNotFound": "Kantong tidak ditemukan",
   "@pocketNotFound": {
     "description": "Form ubah dibuka untuk kantong yang sudah tidak ada."
+  },
+  "pocketGroupHint": "Pilih grup",
+  "@pocketGroupHint": {
+    "description": "Petunjuk dropdown grup di form kantong (belum dipilih)."
+  },
+  "groupsManageTitle": "Kelola grup",
+  "@groupsManageTitle": {
+    "description": "Judul layar kelola grup & tooltip ikon di layar Kantong."
+  },
+  "groupAdd": "Tambah grup",
+  "@groupAdd": {
+    "description": "Tombol tambah grup."
+  },
+  "groupNewTitle": "Grup baru",
+  "@groupNewTitle": {
+    "description": "Judul form tambah grup."
+  },
+  "groupEditTitle": "Ubah grup",
+  "@groupEditTitle": {
+    "description": "Judul form ubah grup."
+  },
+  "groupNameLabel": "Nama grup",
+  "@groupNameLabel": {
+    "description": "Kolom nama grup."
+  },
+  "groupNameRequired": "Nama grup belum diisi",
+  "@groupNameRequired": {
+    "description": "Error nama grup kosong."
+  },
+  "groupDelete": "Hapus grup",
+  "@groupDelete": {
+    "description": "Tombol hapus (merah) di form ubah grup."
+  },
+  "groupDeleteTitle": "Hapus grup?",
+  "@groupDeleteTitle": {
+    "description": "Judul dialog konfirmasi hapus grup."
+  },
+  "groupDeleteBody": "{count, plural, =0{Grup ini belum punya kantong.} other{{count} kantong di dalamnya pindah ke \"Tanpa grup\". Saldonya tidak berubah.}}",
+  "@groupDeleteBody": {
+    "description": "Isi dialog hapus grup; count = kantong di grup itu (termasuk yang diarsipkan).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupWalletCount": "{count, plural, =0{Belum ada kantong} other{{count} kantong}}",
+  "@groupWalletCount": {
+    "description": "Jumlah kantong di baris kelola grup.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsReorderHint": "Tahan lalu geser untuk mengubah urutan",
+  "@groupsReorderHint": {
+    "description": "Petunjuk di atas daftar kelola grup."
+  },
+  "groupsEmpty": "Belum ada grup",
+  "@groupsEmpty": {
+    "description": "Tampilan kosong kelola grup."
+  },
+  "groupNotFound": "Grup tidak ditemukan",
+  "@groupNotFound": {
+    "description": "Form ubah dibuka untuk grup yang sudah tidak ada."
+  },
+  "groupEditSemantics": "Ubah grup {name}",
+  "@groupEditSemantics": {
+    "description": "Label pembaca layar untuk judul grup yang bisa diketuk.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dragHandleLabel": "Geser untuk mengubah urutan",
+  "@dragHandleLabel": {
+    "description": "Label pembaca layar pegangan geser."
   }
 }

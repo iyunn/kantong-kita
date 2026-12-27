@@ -110,6 +110,11 @@ Transportasi, Rumah & tagihan, Keluarga & kesehatan, Hiburan & gaya hidup, Usaha
 penanda = lembar bawah: kotak emoji (diketik dari keyboard HP, tepat 1 emoji) di atas, grid ikon 6 kolom per bagian
 di bawah, "Hapus penanda" bila sudah terisi. Setiap ikon punya nama untuk pembaca layar.
 
+**Form kantong & grup** (keputusan Fillian 27 Des): penanda dan kolom nama **sejajar, lebar 1:5** (penanda persegi,
+ketuk untuk memilih); pilihan dengan banyak opsi (Jenis, "Masuk grup mana?") memakai **dropdown** supaya form tidak
+memanjang; warna tetap 13 bulatan. Kartu **Total** di layar Kantong memakai kartu yang sama dengan kartu kantong
+(bergaris tepi). Judul grup yang bisa diketuk diberi tanda › kecil.
+
 ### 2.3 Aturan
 
 - **Preset bawaan wajib AA**: teks < 18sp ≥ 4,5:1; teks besar ≥ 3:1; kontrol ≥ 3:1. Catat rasio di tabel saat menambah preset.
