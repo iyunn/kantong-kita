@@ -115,7 +115,7 @@ Tidak dikerjakan sebelum Fillian memilih. Item baru ditambahkan di sini.
 | D2 | **Asisten AI**: input bahasa alami, kategori otomatis, tanya-jawab data, insight | Rancangan awal (sebelum konfirmasi) disimpan di journal 19 Des; memunculkan syarat persetujuan AI App Store |
 | D3 | **App iOS native** di App Store | ARCHITECTURE D-26 |
 | D4 | Input cepat berbasis aturan tanpa AI ("makan 25rb gopay") | Bisa offline & gratis |
-| D5 | Scan struk (OCR di HP) | Butuh izin kamera |
+| D5 | Scan struk / **foto nota** (OCR di HP atau AI vision di server) | Butuh izin kamera. Fillian 27 Des: disebut **fitur unggulan** (masalah utama app sejenis: user malas input manual), tapi **ditunda** — perlu kajian arsitektur & mesin (OCR di HP baru bisa di APK; AI vision lewat Edge Function bisa di web tapi berbayar per foto & mengirim foto ke pihak ketiga). Hasil scan selalu membuka form terisi untuk dicek |
 | D6 | Buku bersama keluarga/tim | Butuh D1 |
 | D7 | Widget Home Screen Android | Saldo / tambah cepat |
 | D8 | Impor CSV dari aplikasi lain / e-statement bank | Format tiap sumber berbeda |

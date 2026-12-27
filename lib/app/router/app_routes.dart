@@ -22,6 +22,12 @@ abstract final class AppRoutes {
   /// Catat transaksi — halaman penuh dari tombol ＋ (Tahap 2d-1).
   static const transactionNew = '/transaction/new';
 
+  /// Daftar kategori sebagai halaman penuh di atas form transaksi (✏️).
+  /// Rute tingkat atas — mendorong rute shell (`/more/categories`) dari
+  /// halaman tingkat atas membuat shell dibangun dua kali (kunci halaman
+  /// ganda di go_router).
+  static const categoriesManage = '/categories';
+
   /// Form kategori — halaman penuh di atas shell (Tahap 2c-4). Kategori baru
   /// membawa jenisnya: `/category/new?kind=income`.
   static const categoryNew = '/category/new';

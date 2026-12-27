@@ -790,7 +790,6 @@
   "@transactionDatePick": {
     "description": "Chip pembuka kalender; diganti tanggal terpilih."
   },
-  "transactionNoteLabel": "Catatan (opsional)",
   "transactionAffectsBalanceLabel": "Hitung ke saldo",
   "@transactionAffectsBalanceLabel": {
     "description": "Saklar penyesuaian: dihitung atau hanya catatan (D-46)."
@@ -831,12 +830,32 @@
   "@keypadBackspace": {
     "description": "Label pembaca layar tombol hapus keypad (tahan = kosongkan)."
   },
-  "keypadThousand": "rb",
-  "@keypadThousand": {
-    "description": "Tombol cepat ×1.000 di keypad nominal."
+  "transactionAmountInvalid": "Hasil hitungan tidak valid (minus atau terlalu besar)",
+  "@transactionAmountInvalid": {
+    "description": "Error nominal: hasil kalkulator minus/terlalu besar/bagi nol."
   },
-  "keypadMillion": "jt",
-  "@keypadMillion": {
-    "description": "Tombol cepat ×1.000.000 di keypad nominal."
+  "transactionNoteHint": "Catatan…",
+  "@transactionNoteHint": {
+    "description": "Petunjuk kolom catatan (opsional)."
+  },
+  "transactionSubCategoryLabel": "Sub Kategori",
+  "@transactionSubCategoryLabel": {
+    "description": "Judul panel sub-kategori di form transaksi."
+  },
+  "transactionPickCategoryFirst": "Pilih kategori di sebelah kiri",
+  "@transactionPickCategoryFirst": {
+    "description": "Panel sub kosong sebelum induk dipilih."
+  },
+  "transactionNoSubCategories": "Tidak ada sub-kategori",
+  "@transactionNoSubCategories": {
+    "description": "Panel sub untuk induk tanpa sub."
+  },
+  "transactionManageCategories": "Kelola kategori",
+  "@transactionManageCategories": {
+    "description": "Tooltip tombol ✏️ panel kategori."
+  },
+  "keypadCalculator": "Kalkulator",
+  "@keypadCalculator": {
+    "description": "Label pembaca layar tombol 🧮 (buka/tutup + − × ÷ =)."
   }
 }

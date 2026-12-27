@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 (Catat transaksi) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b (revisi form & kalkulator) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -277,7 +277,7 @@ mengarsipkan sub-kategorinya.
 ## Tahap 2d — Transaksi 🚧
 Dipecah 27 Des: 2d-1 form catat, 2d-2 daftar + hapus/Urungkan, 2d-3 Beranda + filter + cari, 2d-4 uji 10.000 transaksi.
 
-### 2d-1 — Catat transaksi 🚧 menunggu analyze/test Fillian
+### 2d-1 — Catat transaksi ✅ 27 Des 2026
 Keputusan Fillian 27 Des: kategori = **grid di bawah nominal**; induk yang punya sub → **baris sub muncul**; kantong
 **tidak terpilih otomatis, wajib dipilih** (berupa chip, sekali ketuk); tanggal **Hari ini / Kemarin / Pilih**;
 penyesuaian = **isi saldo sebenarnya**, app menghitung selisih, lalu pilih **dihitung ke saldo** atau **hanya
@@ -288,6 +288,16 @@ catatan**; tag **nanti** (catatan dulu); sesudah Simpan **tutup** + pesan "Tersi
 - Penyesuaian kartu kredit: "Tagihan sebenarnya" (disimpan minus, sama dengan saldo awal)
 - Database: migrasi `000900_adjustment_note_only` (`affects_balance`, view saldo mengabaikan penyesuaian hanya-catatan) + `supabase/tests/adjustment.sql` (lulus di PostgreSQL lokal)
 - Test: alur cepat pengeluaran, wajib isi, keypad, sub-kategori, pemasukan, transfer + biaya, penyesuaian (selisih, hanya catatan, kartu kredit), tanggal Kemarin, gagal simpan
+- ✅ Diuji Fillian di HP 27 Des.
+
+#### 2d-1b — Revisi tampilan (mockup Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+- Halaman tidak bergulir: nominal → kotak **Kantong** (1 baris, 5 terlihat, geser ke samping tanpa scroll bar) →
+  panel **Kategori | Sub Kategori** berdampingan (mengisi sisa ruang, bergulir sendiri, ✏️ = Lainnya › Kategori) →
+  Catatan + chip tanggal "Hari ini ▾" (Hari ini / Kemarin / Pilih tanggal) → keypad
+- Transfer: panel kategori diganti kotak "Ke kantong" + biaya admin; Penyesuaian: saklar "Hitung ke saldo"
+- Keypad baru: `1 2 3 ⌫ · 4 5 6 🧮 · 7 8 9 ＋ · 000 0 ＋` — ＋ tinggi = selesai/Simpan; `rb`/`jt` dibuang (sudah ada
+  `000`); 🧮 membuka baris `+ − × ÷ =` (kali/bagi dulu, bagi dibulatkan ke rupiah, hitungan tampil di bawah nominal,
+  hasil minus/terlalu besar ditolak)
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜

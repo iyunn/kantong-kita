@@ -804,9 +804,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionDatePick => 'Pilih tanggal';
 
   @override
-  String get transactionNoteLabel => 'Catatan (opsional)';
-
-  @override
   String get transactionAffectsBalanceLabel => 'Hitung ke saldo';
 
   @override
@@ -854,8 +851,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get keypadBackspace => 'Hapus angka';
 
   @override
-  String get keypadThousand => 'rb';
+  String get transactionAmountInvalid =>
+      'Hasil hitungan tidak valid (minus atau terlalu besar)';
 
   @override
-  String get keypadMillion => 'jt';
+  String get transactionNoteHint => 'Catatan…';
+
+  @override
+  String get transactionSubCategoryLabel => 'Sub Kategori';
+
+  @override
+  String get transactionPickCategoryFirst => 'Pilih kategori di sebelah kiri';
+
+  @override
+  String get transactionNoSubCategories => 'Tidak ada sub-kategori';
+
+  @override
+  String get transactionManageCategories => 'Kelola kategori';
+
+  @override
+  String get keypadCalculator => 'Kalkulator';
 }

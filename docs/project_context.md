@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1: Catat transaksi (menunggu analyze/test + `db push` migrasi 000900); tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-1b: revisi form & keypad kalkulator (menunggu analyze/test); tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 

@@ -1589,12 +1589,6 @@ abstract class AppLocalizations {
   /// **'Pilih tanggal'**
   String get transactionDatePick;
 
-  /// No description provided for @transactionNoteLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Catatan (opsional)'**
-  String get transactionNoteLabel;
-
   /// Saklar penyesuaian: dihitung atau hanya catatan (D-46).
   ///
   /// In id, this message translates to:
@@ -1679,17 +1673,47 @@ abstract class AppLocalizations {
   /// **'Hapus angka'**
   String get keypadBackspace;
 
-  /// Tombol cepat ×1.000 di keypad nominal.
+  /// Error nominal: hasil kalkulator minus/terlalu besar/bagi nol.
   ///
   /// In id, this message translates to:
-  /// **'rb'**
-  String get keypadThousand;
+  /// **'Hasil hitungan tidak valid (minus atau terlalu besar)'**
+  String get transactionAmountInvalid;
 
-  /// Tombol cepat ×1.000.000 di keypad nominal.
+  /// Petunjuk kolom catatan (opsional).
   ///
   /// In id, this message translates to:
-  /// **'jt'**
-  String get keypadMillion;
+  /// **'Catatan…'**
+  String get transactionNoteHint;
+
+  /// Judul panel sub-kategori di form transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Sub Kategori'**
+  String get transactionSubCategoryLabel;
+
+  /// Panel sub kosong sebelum induk dipilih.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori di sebelah kiri'**
+  String get transactionPickCategoryFirst;
+
+  /// Panel sub untuk induk tanpa sub.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada sub-kategori'**
+  String get transactionNoSubCategories;
+
+  /// Tooltip tombol ✏️ panel kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola kategori'**
+  String get transactionManageCategories;
+
+  /// Label pembaca layar tombol 🧮 (buka/tutup + − × ÷ =).
+  ///
+  /// In id, this message translates to:
+  /// **'Kalkulator'**
+  String get keypadCalculator;
 }
 
 class _AppLocalizationsDelegate

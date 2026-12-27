@@ -212,7 +212,7 @@ Di `lib/core/widgets/`, semuanya membaca token (Tahap 2a dan seterusnya).
 |---|---|
 | `AppButton` ✅ 2a-5 | `primary` (`accent` + `textOnAccent`), `secondary` (`surfaceAlt`), `danger`, `ghost`; ikon opsional; `loading` |
 | `AmountText` ✅ 2a-5 | Format rupiah + tanda + versi ringkas; `colored` hanya untuk ringkasan; `.highlight` 40sp; label aksesibilitas berbunyi nominal penuh ("Pengeluaran Rp25.000") |
-| `AmountPad` | Keypad nominal 4×4: `7 8 9 ⌫` · `4 5 6 rb` · `1 2 3 jt` · `000 0 [Simpan]`; `rb`/`jt` (id) = `K`/`M` (en) mengalikan ×1.000/×1.000.000; tahan ⌫ = kosongkan; tombol 52dp |
+| `AmountPad` | Mockup Fillian 27 Des: `1 2 3 ⌫` · `4 5 6 🧮` · `7 8 9 ＋` · `[000] 0 ＋` — ＋ (aksen, tinggi 2 baris) = selesai/Simpan; 🧮 membuka baris `+ − × ÷ =`; tahan ⌫ = kosongkan; tombol 52dp |
 | `TxTile` | Ikon kategori (latar *soft*), judul (catatan/kategori), dompet · jam, nominal |
 | `WalletChip` / `GroupChip` | Pemilih dompet & grup, warna dari token grup |
 | `BudgetRing` / `BudgetBar` | Sisa anggaran; ≥ 80% `warning`, ≥ 100% `danger` + "Lewat Rp50rb" |

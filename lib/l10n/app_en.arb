@@ -284,7 +284,6 @@
   "transactionDateToday": "Today",
   "transactionDateYesterday": "Yesterday",
   "transactionDatePick": "Pick a date",
-  "transactionNoteLabel": "Note (optional)",
   "transactionAffectsBalanceLabel": "Count toward balance",
   "transactionAffectsBalanceHelper": "When off, it's only recorded — the pocket balance stays the same",
   "transactionActualBalanceLabel": "Actual balance",
@@ -309,6 +308,11 @@
   "transactionSaved": "Saved",
   "transactionNoWallets": "Create a pocket first to record transactions",
   "keypadBackspace": "Delete digit",
-  "keypadThousand": "K",
-  "keypadMillion": "M"
+  "transactionAmountInvalid": "Invalid result (negative or too large)",
+  "transactionNoteHint": "Note…",
+  "transactionSubCategoryLabel": "Subcategory",
+  "transactionPickCategoryFirst": "Pick a category on the left",
+  "transactionNoSubCategories": "No subcategories",
+  "transactionManageCategories": "Manage categories",
+  "keypadCalculator": "Calculator"
 }

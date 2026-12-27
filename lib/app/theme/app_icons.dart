@@ -127,6 +127,15 @@ enum AppIcon {
     IconData(0xe224, fontFamily: _fill),
   ),
 
+  /// Phosphor `calculator` — mode kalkulator di keypad nominal.
+  calculator(
+    IconData(0xe538, fontFamily: _thin),
+    IconData(0xe538, fontFamily: _light),
+    IconData(0xe538, fontFamily: _regular),
+    IconData(0xe538, fontFamily: _bold),
+    IconData(0xe538, fontFamily: _fill),
+  ),
+
   /// Phosphor `calendarBlank`.
   calendar(
     IconData(0xe10a, fontFamily: _thin),

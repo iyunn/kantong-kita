@@ -379,4 +379,16 @@ target ≤ 3 ketukan sesudah nominal tetap tercapai, kantong berupa chip (sekali
 Simpan. Penyesuaian: Fillian menambah pilihan "dihitung ke saldo / hanya catatan" → kolom `affects_balance` + view
 saldo (D-46). Sheet "Segera hadir" dari ＋ dibuang (`add_sheet.dart` dihapus). Repository transaksi baru berisi
 `createTransaction` saja; daftar/ubah/hapus menyusul 2d-2.
+`db push` 000900, analyze + test lolos, deploy & push (`d353ea4`). Fillian menguji di HP.
+
+---
+
+## 2026-12-27 — Tahap 2d-1b: revisi form & keypad dari mockup Fillian
+
+Fillian mengirim mockup form (kotak Kantong ikon, panel Kategori | Sub Kategori dengan ✏️, Catatan) & keypad dengan
+kalkulator. Tanggapan Claude: tinggi layar paling kritis (±340dp tersisa di HP 800dp) → panel kategori mengisi sisa
+ruang & bergulir sendiri, halaman tidak bergulir (hindari gulir di dalam gulir); 6 kolom kantong memotong nama →
+Fillian memilih 5 terlihat + geser ke samping tanpa scroll bar; tanggal diusulkan jadi chip di samping Catatan.
+Keypad: ＋ = selesai input, rb/jt dibuang. Foto nota: Fillian menyebutnya fitur unggulan tetapi menundanya (perlu
+kajian arsitektur & mesin) — dicatat di PRD D5 bersama pertimbangannya.
 

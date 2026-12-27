@@ -57,6 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const TransactionFormScreen(),
       ),
       GoRoute(
+        path: AppRoutes.categoriesManage,
+        builder: (_, _) => const CategoriesScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.categoryNew,
         builder: (_, state) => CategoryFormScreen(
           kind:

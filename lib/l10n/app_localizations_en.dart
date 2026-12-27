@@ -805,9 +805,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDatePick => 'Pick a date';
 
   @override
-  String get transactionNoteLabel => 'Note (optional)';
-
-  @override
   String get transactionAffectsBalanceLabel => 'Count toward balance';
 
   @override
@@ -856,8 +853,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keypadBackspace => 'Delete digit';
 
   @override
-  String get keypadThousand => 'K';
+  String get transactionAmountInvalid =>
+      'Invalid result (negative or too large)';
 
   @override
-  String get keypadMillion => 'M';
+  String get transactionNoteHint => 'Note…';
+
+  @override
+  String get transactionSubCategoryLabel => 'Subcategory';
+
+  @override
+  String get transactionPickCategoryFirst => 'Pick a category on the left';
+
+  @override
+  String get transactionNoSubCategories => 'No subcategories';
+
+  @override
+  String get transactionManageCategories => 'Manage categories';
+
+  @override
+  String get keypadCalculator => 'Calculator';
 }
