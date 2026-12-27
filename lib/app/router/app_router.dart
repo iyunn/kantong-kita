@@ -11,6 +11,7 @@ import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/presentation/categories_screen.dart';
 import 'package:kantong_kita/features/categories/presentation/category_form_screen.dart';
+import 'package:kantong_kita/features/categories/presentation/category_subs_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
@@ -61,12 +62,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const CategoriesScreen(),
       ),
       GoRoute(
+        path: AppRoutes.categorySubsPattern,
+        builder: (_, state) =>
+            CategorySubsScreen(parentId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: AppRoutes.categoryNew,
         builder: (_, state) => CategoryFormScreen(
           kind:
               CategoryKind.values
                   .asNameMap()[state.uri.queryParameters['kind']] ??
               CategoryKind.expense,
+          initialParentId: state.uri.queryParameters['parent'],
         ),
       ),
       GoRoute(

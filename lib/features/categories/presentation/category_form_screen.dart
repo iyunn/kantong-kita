@@ -30,11 +30,15 @@ class CategoryFormScreen extends ConsumerWidget {
   const CategoryFormScreen({
     this.categoryId,
     this.kind = CategoryKind.expense,
+    this.initialParentId,
     super.key,
   });
 
   final String? categoryId;
   final CategoryKind kind;
+
+  /// Kategori baru dari halaman sub-kategori: "Sub dari" sudah terisi.
+  final String? initialParentId;
 
   static const nameKey = Key('categoryForm.name');
   static const markerKey = Key('categoryForm.marker');
@@ -100,6 +104,7 @@ class CategoryFormScreen extends ConsumerWidget {
       parents: parentOptions(all, categoryKind, category: category),
       childCount: category == null ? 0 : childCount(all, category.id),
       nextSortOrder: nextSortOrder,
+      initialParentId: category == null ? initialParentId : null,
     );
   }
 }
@@ -113,6 +118,7 @@ class _CategoryForm extends ConsumerStatefulWidget {
     required this.parents,
     required this.childCount,
     required this.nextSortOrder,
+    this.initialParentId,
     super.key,
   });
 
@@ -125,6 +131,7 @@ class _CategoryForm extends ConsumerStatefulWidget {
   /// Sub-kategori milik kategori ini; > 0 = tidak bisa dijadikan sub.
   final int childCount;
   final int nextSortOrder;
+  final String? initialParentId;
 
   @override
   ConsumerState<_CategoryForm> createState() => _CategoryFormState();
@@ -148,7 +155,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     super.initState();
     final category = widget.category;
     _name = TextEditingController(text: widget.initialName);
-    final parentId = category?.parentId;
+    final parentId = category?.parentId ?? widget.initialParentId;
     _parent = parentId != null && widget.parents.any((c) => c.id == parentId)
         ? parentId
         : _noParent;
@@ -236,28 +243,8 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
 
   Future<void> _delete() async {
     final category = widget.category!;
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.categoryDeleteTitle),
-        content: Text(l10n.categoryDeleteBody(widget.childCount)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: context.tokens.colors.danger,
-            ),
-            child: Text(l10n.deleteAction),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+    final confirmed = await confirmDeleteCategory(context, widget.childCount);
+    if (!confirmed || !mounted) return;
     final repository = ref.read(categoryRepositoryProvider);
     final deleted = await _run(() => repository.deleteCategory(category.id));
     if (deleted) _done();
@@ -396,4 +383,31 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       ),
     );
   }
+}
+
+/// Dialog "Hapus kategori?" (dipakai form & tombol 🗑 di daftar). `true` =
+/// user menekan Hapus.
+Future<bool> confirmDeleteCategory(BuildContext context, int childCount) async {
+  final l10n = context.l10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.categoryDeleteTitle),
+      content: Text(l10n.categoryDeleteBody(childCount)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          style: TextButton.styleFrom(
+            foregroundColor: context.tokens.colors.danger,
+          ),
+          child: Text(l10n.deleteAction),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }

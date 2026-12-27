@@ -43,6 +43,9 @@ enum TransactionField { amount, category, wallet, toWallet, fee, note }
 /// Tinggi satu baris kolom isian (yang tampil hanya baris aktif).
 const double _fieldRowHeight = 64;
 
+/// Jarak antar-kolom saat laci diturunkan.
+const double _rowGap = 8;
+
 /// Catat transaksi (Tahap 2d-1e, revisi Fillian 27 Des) — dibuka dari ＋.
 ///
 /// Tetap di atas: baris tanggal mingguan (SEN … MIN) dan tipe (Keluar |
@@ -97,7 +100,8 @@ class _TransactionForm extends ConsumerStatefulWidget {
   ConsumerState<_TransactionForm> createState() => _TransactionFormState();
 }
 
-class _TransactionFormState extends ConsumerState<_TransactionForm> {
+class _TransactionFormState extends ConsumerState<_TransactionForm>
+    with SingleTickerProviderStateMixin {
   TransactionType _type = TransactionType.expense;
   TransactionField _field = TransactionField.amount;
   CalcExpression _amount = const CalcExpression.empty();
@@ -111,6 +115,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// Laci area input diturunkan → semua kolom isian terlihat (2d-1h).
   bool _drawerOpen = false;
+
+  /// 0 = ringkas (satu kolom), 1 = semua kolom. Mengikuti jari saat pegangan
+  /// ditarik, lalu menempel ke 0/1 (2d-1h: animasi laci lebih halus).
+  late final AnimationController _drawer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  );
   CalendarDate _date = CalendarDate.today();
 
   /// Jam transaksi (bawaan = saat form dibuka; bisa diubah) — menentukan
@@ -144,6 +155,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _note.dispose();
     _noteFocus.dispose();
     _rowsController.dispose();
+    _drawer.dispose();
     super.dispose();
   }
 
@@ -229,26 +241,57 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// (pindah otomatis sesudah memilih kantong tidak memunculkan keyboard).
   void _go(TransactionField field, {bool focusNote = true}) {
     if (_busy) return;
-    final wasOpen = _drawerOpen;
+    final wasOpen = _drawer.value > 0;
     setState(() {
       _field = field;
       _error = null;
-      // Memilih kolom dari laci yang turun → laci naik lagi.
-      _drawerOpen = false;
     });
     if (field == TransactionField.note && focusNote) {
       _noteFocus.requestFocus();
     } else if (_noteFocus.hasFocus) {
       _noteFocus.unfocus();
     }
-    _syncRows(animate: !wasOpen);
+    // Memilih kolom dari laci yang turun → laci naik lagi.
+    if (wasOpen) {
+      _settleDrawer(open: false);
+    } else {
+      _syncRows();
+    }
   }
 
-  void _toggleDrawer(bool open) {
-    if (_busy || open == _drawerOpen) return;
+  /// Tinggi semua kolom bertumpuk (laci turun penuh).
+  double get _allRowsHeight =>
+      _rows.length * _fieldRowHeight + (_rows.length - 1) * _rowGap;
+
+  /// Tarik pegangan: laci mengikuti jari.
+  void _dragDrawer(double delta) {
+    if (_busy) return;
+    if (_noteFocus.hasFocus) _noteFocus.unfocus();
+    final travel = _allRowsHeight - _fieldRowHeight;
+    _drawer.value = (_drawer.value + delta / travel).clamp(0.0, 1.0);
+  }
+
+  /// Lepas pegangan: menempel ke buka/tutup sesuai arah & kecepatan.
+  void _releaseDrawer(double velocity) {
+    if (velocity.abs() > 300) {
+      _settleDrawer(open: velocity > 0);
+    } else {
+      _settleDrawer(open: _drawer.value > 0.5);
+    }
+  }
+
+  void _settleDrawer({required bool open}) {
+    if (_busy) return;
     if (open && _noteFocus.hasFocus) _noteFocus.unfocus();
     setState(() => _drawerOpen = open);
-    if (!open) _syncRows(animate: false);
+    unawaited(
+      _drawer.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic).whenComplete(
+        () {
+          // Kembali ringkas: baris kolom isian tampil di kolom aktif.
+          if (!open && mounted) _syncRows(animate: false);
+        },
+      ),
+    );
   }
 
   /// Gulir baris kolom isian ke kolom aktif (sesudah frame).
@@ -496,11 +539,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                         onSelected: _busy ? null : _setType,
                       ),
                       const SizedBox(height: 12),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment.topCenter,
-                        child: _fieldRows(l10n),
+                      AnimatedBuilder(
+                        animation: _drawer,
+                        builder: (context, _) => _fieldRows(l10n),
                       ),
                       if (_error case final error?)
                         Padding(
@@ -516,7 +557,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     ],
                   ),
                 ),
-                _DrawerHandle(open: _drawerOpen, onChanged: _toggleDrawer),
+                AnimatedBuilder(
+                  animation: _drawer,
+                  builder: (context, _) => _DrawerHandle(
+                    progress: _drawer.value,
+                    onTap: () => _settleDrawer(open: !_drawerOpen),
+                    onDragUpdate: _dragDrawer,
+                    onDragEnd: _releaseDrawer,
+                  ),
+                ),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 160),
@@ -534,22 +583,41 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final tokens = context.tokens;
     final rows = _rows;
     final active = _rowOf(_field);
-    if (_drawerOpen) {
-      return Column(
-        key: TransactionFormKeys.allFields,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            SizedBox(
-              height: _fieldRowHeight,
-              child: Padding(
-                // Sejajar dengan baris tunggal (ruang titik penanda).
-                padding: const EdgeInsets.only(right: 22),
-                child: _fieldRow(rows[i], l10n),
+    final t = _drawer.value;
+    if (t > 0) {
+      // Laci bergerak / terbuka: semua kolom bertumpuk, dipotong setinggi
+      // posisi laci; saat hampir tertutup kolom aktif tetap di tempatnya.
+      final full = _allRowsHeight;
+      final height = _fieldRowHeight + (full - _fieldRowHeight) * t;
+      final shift = (1 - t) * active * (_fieldRowHeight + _rowGap);
+      return SizedBox(
+        height: height,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: full,
+            maxHeight: full,
+            child: Transform.translate(
+              offset: Offset(0, -shift),
+              child: Column(
+                key: TransactionFormKeys.allFields,
+                children: [
+                  for (var i = 0; i < rows.length; i++) ...[
+                    if (i > 0) const SizedBox(height: _rowGap),
+                    SizedBox(
+                      height: _fieldRowHeight,
+                      child: Padding(
+                        // Sejajar dengan baris tunggal (ruang titik penanda).
+                        padding: const EdgeInsets.only(right: 22),
+                        child: _fieldRow(rows[i], l10n),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-          ],
-        ],
+          ),
+        ),
       );
     }
     return SizedBox(
@@ -1485,18 +1553,27 @@ class _MarkerLabel extends StatelessWidget {
   );
 }
 
-/// Pegangan laci area input: tarik ke bawah / ketuk = lihat semua kolom
-/// isian; tarik ke atas / ketuk lagi = kembali ringkas (Fillian 27 Des).
+/// Pegangan laci area input: tarik = laci mengikuti jari (lepas → menempel
+/// buka/tutup); ketuk = buka/tutup (Fillian 27 Des).
 class _DrawerHandle extends StatelessWidget {
-  const _DrawerHandle({required this.open, required this.onChanged});
+  const _DrawerHandle({
+    required this.progress,
+    required this.onTap,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+  });
 
-  final bool open;
-  final ValueChanged<bool> onChanged;
+  /// 0 = tertutup, 1 = terbuka.
+  final double progress;
+  final VoidCallback onTap;
+  final ValueChanged<double> onDragUpdate;
+  final ValueChanged<double> onDragEnd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
+    final open = progress > 0.5;
     final label = open
         ? l10n.transactionHideFields
         : l10n.transactionShowAllFields;
@@ -1504,16 +1581,14 @@ class _DrawerHandle extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      onTap: () => onChanged(!open),
+      onTap: onTap,
       child: GestureDetector(
         key: TransactionFormKeys.drawerHandle,
         behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!open),
-        onVerticalDragEnd: (details) {
-          final velocity = details.primaryVelocity ?? 0;
-          if (velocity > 100) onChanged(true);
-          if (velocity < -100) onChanged(false);
-        },
+        onTap: onTap,
+        onVerticalDragUpdate: (details) =>
+            onDragUpdate(details.primaryDelta ?? 0),
+        onVerticalDragEnd: (details) => onDragEnd(details.primaryVelocity ?? 0),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
           child: Column(
@@ -1537,9 +1612,8 @@ class _DrawerHandle extends StatelessWidget {
                         ?.copyWith(color: tokens.colors.textSecondary),
                   ),
                   const SizedBox(width: 2),
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
+                  Transform.rotate(
+                    angle: progress * 3.14159265,
                     child: TokenIcon(
                       AppIcon.chevronDown,
                       size: 14,
@@ -1738,10 +1812,11 @@ class _WalletPicker extends StatelessWidget {
   );
 }
 
-/// Daftar kategori seperti halaman Kategori (Fillian 27 Des): per induk satu
-/// kartu, sub-kategori menjorok di bawahnya, bergulir di area input. Induk
-/// yang punya sub hanya judul (sub wajib dipilih). ✏️ = kelola kategori.
-class _CategoryPicker extends StatelessWidget {
+/// Daftar kategori seperti halaman Kategori (Fillian 27 Des): satu kartu per
+/// induk (sudut 6), bergulir di area input. Induk yang punya sub = dropdown
+/// (tertutup, ⌄ di kanan); dibuka → sub menjorok di bawahnya. Sub wajib
+/// dipilih. ✏️ = kelola kategori.
+class _CategoryPicker extends StatefulWidget {
   const _CategoryPicker({
     required this.all,
     required this.kind,
@@ -1758,18 +1833,34 @@ class _CategoryPicker extends StatelessWidget {
   final VoidCallback onManage;
 
   @override
+  State<_CategoryPicker> createState() => _CategoryPickerState();
+}
+
+class _CategoryPickerState extends State<_CategoryPicker> {
+  /// Induk yang dropdown-nya terbuka; induk dari sub terpilih terbuka sejak
+  /// awal.
+  late final Set<String> _expanded = {
+    ?widget.all.where((c) => c.id == widget.selectedId).firstOrNull?.parentId,
+  };
+
+  void _toggle(String id) => setState(() {
+    if (!_expanded.remove(id)) _expanded.add(id);
+  });
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final tree = CategoryTree.build(all, kind);
+    final tree = CategoryTree.build(widget.all, widget.kind);
+    final onTap = widget.onTap;
 
     Widget row(Category category, {required Key key, bool sub = false}) =>
         _CategoryRow(
           key: key,
           category: category,
           indented: sub,
-          selected: category.id == selectedId,
-          onTap: onTap == null ? null : () => onTap!(category),
+          selected: category.id == widget.selectedId,
+          onTap: onTap == null ? null : () => onTap(category),
         );
 
     return Column(
@@ -1780,7 +1871,7 @@ class _CategoryPicker extends StatelessWidget {
           action: IconButton(
             key: TransactionFormKeys.manageCategories,
             tooltip: l10n.transactionManageCategories,
-            onPressed: onManage,
+            onPressed: widget.onManage,
             icon: const TokenIcon(AppIcon.edit, size: 20),
           ),
         ),
@@ -1789,7 +1880,7 @@ class _CategoryPicker extends StatelessWidget {
               ? Center(
                   child: TextButton(
                     onPressed: () =>
-                        context.push(AppRoutes.categoryNewOf(kind.name)),
+                        context.push(AppRoutes.categoryNewOf(widget.kind.name)),
                     child: Text(l10n.categoryAdd),
                   ),
                 )
@@ -1805,43 +1896,69 @@ class _CategoryPicker extends StatelessWidget {
                           child: Card(
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              children: [
-                                if (branch.children.isEmpty)
-                                  row(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              side: BorderSide(color: tokens.colors.line),
+                            ),
+                            child: branch.children.isEmpty
+                                ? row(
                                     branch.category,
                                     key: TransactionFormKeys.categoryKey(
                                       branch.category.id,
                                     ),
                                   )
-                                else
-                                  _CategoryRow(
-                                    key: TransactionFormKeys.categoryKey(
-                                      branch.category.id,
-                                    ),
-                                    category: branch.category,
-                                    selected: false,
-                                    onTap: null,
-                                  ),
-                                for (final child in branch.children) ...[
-                                  Divider(
-                                    indent: 56,
-                                    height: 1,
-                                    color: tokens.colors.line,
-                                  ),
-                                  row(
-                                    child,
-                                    key: TransactionFormKeys.subKey(child.id),
-                                    sub: true,
-                                  ),
-                                ],
-                              ],
-                            ),
+                                : _dropdown(branch, row),
                           ),
                         ),
                     ],
                   ),
                 ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dropdown(
+    CategoryBranch branch,
+    Widget Function(Category, {required Key key, bool sub}) row,
+  ) {
+    final tokens = context.tokens;
+    final id = branch.category.id;
+    final open = _expanded.contains(id);
+    return Column(
+      children: [
+        _CategoryRow(
+          key: TransactionFormKeys.categoryKey(id),
+          category: branch.category,
+          selected: false,
+          trailing: AnimatedRotation(
+            turns: open ? 0.5 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: TokenIcon(
+              AppIcon.chevronDown,
+              size: 18,
+              color: tokens.colors.textSecondary,
+            ),
+          ),
+          onTap: () => _toggle(id),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: open
+              ? Column(
+                  children: [
+                    Divider(height: 1, color: tokens.colors.line),
+                    for (final child in branch.children)
+                      row(
+                        child,
+                        key: TransactionFormKeys.subKey(child.id),
+                        sub: true,
+                      ),
+                  ],
+                )
+              : const SizedBox(width: double.infinity),
         ),
       ],
     );
@@ -1856,6 +1973,7 @@ class _CategoryRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.indented = false,
+    this.trailing,
     super.key,
   });
 
@@ -1863,6 +1981,9 @@ class _CategoryRow extends StatelessWidget {
   final bool selected;
   final bool indented;
   final VoidCallback? onTap;
+
+  /// Menggantikan ✓ (mis. ⌄ dropdown induk).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -1890,9 +2011,11 @@ class _CategoryRow extends StatelessWidget {
           color: selected ? tokens.colors.accent : null,
         ),
       ),
-      trailing: selected
-          ? TokenIcon(AppIcon.check, size: 18, color: tokens.colors.accent)
-          : null,
+      trailing:
+          trailing ??
+          (selected
+              ? TokenIcon(AppIcon.check, size: 18, color: tokens.colors.accent)
+              : null),
       onTap: onTap,
     );
   }

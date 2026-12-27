@@ -57,4 +57,9 @@ class SupabaseCategoryRepository implements CategoryRepository {
   Future<void> deleteCategory(String id) => guardRepository(() async {
     await _client.rpc<void>('delete_category', params: {'p_category_id': id});
   });
+
+  @override
+  Future<void> reorderCategories(List<String> ids) => guardRepository(() async {
+    await _client.rpc<void>('reorder_categories', params: {'p_ids': ids});
+  });
 }

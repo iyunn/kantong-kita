@@ -762,6 +762,30 @@ class AppLocalizationsId extends AppLocalizations {
   String get categoriesEmpty => 'Belum ada kategori';
 
   @override
+  String categorySubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sub-kategori',
+      zero: 'Belum ada sub-kategori',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categorySubsEmpty => 'Belum ada sub-kategori';
+
+  @override
+  String get categorySubAdd => 'Tambah sub-kategori';
+
+  @override
+  String get categoryEditAction => 'Ubah';
+
+  @override
+  String get categoryRowHint =>
+      'Ketuk untuk melihat sub-kategori · tahan lalu geser untuk mengubah urutan';
+
+  @override
   String get categoryNotFound => 'Kategori tidak ditemukan';
 
   @override

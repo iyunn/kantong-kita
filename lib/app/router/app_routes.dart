@@ -28,11 +28,19 @@ abstract final class AppRoutes {
   /// ganda di go_router).
   static const categoriesManage = '/categories';
 
+  /// Daftar sub-kategori satu kategori utama (Tahap 2c-4b): ketuk kategori di
+  /// halaman Kategori → halaman ini; ✏️ baru membuka form.
+  static const categorySubsPattern = '/categories/:id';
+  static String categorySubs(String id) => '/categories/$id';
+
   /// Form kategori — halaman penuh di atas shell (Tahap 2c-4). Kategori baru
-  /// membawa jenisnya: `/category/new?kind=income`.
+  /// membawa jenisnya, opsional induknya: `/category/new?kind=income&parent=…`.
   static const categoryNew = '/category/new';
   static const categoryEditPattern = '/category/:id';
-  static String categoryNewOf(String kind) => '$categoryNew?kind=$kind';
+  static String categoryNewOf(String kind, {String? parentId}) => Uri(
+    path: categoryNew,
+    queryParameters: {'kind': kind, 'parent': ?parentId},
+  ).toString();
   static String categoryEdit(String id) => '/category/$id';
 
   /// Kelola grup & form grup — halaman penuh di atas shell (Tahap 2c-3c).

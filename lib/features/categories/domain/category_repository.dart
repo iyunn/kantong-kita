@@ -20,4 +20,8 @@ abstract interface class CategoryRepository {
   /// merujuk kategori ini. Sub-kategori dari induk yang dihapus naik jadi
   /// kategori utama, dalam satu transaksi database (D-45).
   Future<void> deleteCategory(String id);
+
+  /// Simpan urutan hasil tahan & geser (kategori utama satu jenis, atau sub
+  /// satu induk): `sortOrder` = posisi di [ids], satu RPC (D-47).
+  Future<void> reorderCategories(List<String> ids);
 }

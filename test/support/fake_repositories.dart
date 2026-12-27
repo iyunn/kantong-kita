@@ -327,23 +327,45 @@ class FakeCategoryRepository implements CategoryRepository {
     }
   }
 
+  /// Urutan terakhir yang dikirim lewat [reorderCategories].
+  final List<List<String>> reorderCalls = [];
+
+  /// Bila diisi, [reorderCategories] gagal dengan error ini.
+  RepositoryFailure? reorderFailure;
+
+  @override
+  Future<void> reorderCategories(List<String> ids) async {
+    reorderCalls.add(List.of(ids));
+    if (reorderFailure case final failure?) {
+      throw RepositoryException(failure);
+    }
+    for (var i = 0; i < stored.length; i++) {
+      final index = ids.indexOf(stored[i].id);
+      if (index >= 0) stored[i] = _copy(stored[i], sortOrder: index);
+    }
+  }
+
   void _set(String id, {required bool archived}) {
     final old = byId(id);
     stored[stored.indexOf(old)] = _copy(old, archived: archived);
   }
 
-  Category _copy(Category c, {Object? parentId = _keep, bool? archived}) =>
-      Category(
-        id: c.id,
-        kind: c.kind,
-        name: c.name,
-        systemKey: c.systemKey,
-        parentId: identical(parentId, _keep) ? c.parentId : parentId as String?,
-        marker: c.marker,
-        colorToken: c.colorToken,
-        archived: archived ?? c.archived,
-        sortOrder: c.sortOrder,
-      );
+  Category _copy(
+    Category c, {
+    Object? parentId = _keep,
+    bool? archived,
+    int? sortOrder,
+  }) => Category(
+    id: c.id,
+    kind: c.kind,
+    name: c.name,
+    systemKey: c.systemKey,
+    parentId: identical(parentId, _keep) ? c.parentId : parentId as String?,
+    marker: c.marker,
+    colorToken: c.colorToken,
+    archived: archived ?? c.archived,
+    sortOrder: sortOrder ?? c.sortOrder,
+  );
 
   static const _keep = Object();
 }

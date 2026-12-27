@@ -1505,6 +1505,36 @@ abstract class AppLocalizations {
   /// **'Belum ada kategori'**
   String get categoriesEmpty;
 
+  /// Keterangan baris kategori utama di halaman Kategori.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Belum ada sub-kategori} other{{count} sub-kategori}}'**
+  String categorySubCount(int count);
+
+  /// No description provided for @categorySubsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada sub-kategori'**
+  String get categorySubsEmpty;
+
+  /// No description provided for @categorySubAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah sub-kategori'**
+  String get categorySubAdd;
+
+  /// No description provided for @categoryEditAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get categoryEditAction;
+
+  /// Petunjuk di atas daftar halaman Kategori (Tahap 2c-4b).
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk melihat sub-kategori · tahan lalu geser untuk mengubah urutan'**
+  String get categoryRowHint;
+
   /// Form ubah dibuka untuk kategori yang sudah tidak ada.
   ///
   /// In id, this message translates to:

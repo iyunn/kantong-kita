@@ -749,6 +749,22 @@
     "description": "Penjelasan di bawah tombol Arsipkan kategori."
   },
   "categoriesEmpty": "Belum ada kategori",
+  "categorySubCount": "{count, plural, =0{Belum ada sub-kategori} other{{count} sub-kategori}}",
+  "@categorySubCount": {
+    "description": "Keterangan baris kategori utama di halaman Kategori.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categorySubsEmpty": "Belum ada sub-kategori",
+  "categorySubAdd": "Tambah sub-kategori",
+  "categoryEditAction": "Ubah",
+  "categoryRowHint": "Ketuk untuk melihat sub-kategori · tahan lalu geser untuk mengubah urutan",
+  "@categoryRowHint": {
+    "description": "Petunjuk di atas daftar halaman Kategori (Tahap 2c-4b)."
+  },
   "@categoriesEmpty": {
     "description": "Tampilan kosong tab kategori."
   },

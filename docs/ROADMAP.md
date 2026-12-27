@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h (laci kolom isian, daftar kategori) dikerjakan, lalu 2c-4b (halaman Kategori); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b (halaman Kategori model daftar) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -349,7 +349,7 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
   jam 24 jam. Disimpan ke `occurred_at` (tanggal + jam, waktu HP) → urutan transaksi dalam sehari di daftar 2d-2.
   Menggantikan aturan lama "tanggal lain = pukul 12.00"
 
-#### 2d-1h — Laci kolom isian, daftar kategori, urutan Tab (Fillian 27 Des) 🚧 menunggu analyze/test Fillian
+#### 2d-1h — Laci kolom isian, daftar kategori, urutan Tab (Fillian 27 Des) ✅ 27 Des (`af110eb`)
 - Area input = **laci**: pegangan "Lihat semua kolom ▾" di atasnya; ketuk / tarik ke bawah → semua kolom isian tampil
   bertumpuk (untuk user baru), ketuk / tarik ke atas atau pilih kolom → kembali ringkas (satu kolom aktif)
 - Kategori di area input = **daftar seperti halaman Kategori** (kartu per induk, sub menjorok, bergulir); induk
@@ -360,11 +360,21 @@ di-revert (`1a817a4`), kembali ke 2d-1e.
   (dulu transfer tanpa biaya admin langsung tersimpan dari keypad)
 **STOP**
 
-### 2c-4b — Halaman Kategori bergaya daftar (referensi Fillian 27 Des) ⬜ berikutnya
+### 2c-4b — Halaman Kategori bergaya daftar (referensi Fillian 27 Des) 🚧 menunggu db push + analyze/test Fillian
 - Ketuk kategori **tidak langsung ubah**: induk → halaman daftar sub-nya (judul = penanda + nama induk, ✏️ ubah induk
   & ＋ sub baru di bilah atas)
 - Tiap baris: 🗑 hapus (pakai konfirmasi), ✏️ ubah, ≡ tahan & geser urutan → perlu migrasi `reorder_categories`
   (`db push`)
+- Dibuat: daftar kategori utama per tab (🗑 · penanda + nama + "2 sub-kategori" · ✏️ · ≡), ketuk → halaman
+  sub-kategori (`/categories/:id`, judul penanda + nama induk, ✏️ ubah induk, ＋ sub baru dengan "Sub dari" terisi);
+  sub: 🗑 · ✏️ · ≡ (ketuk tidak membuka apa-apa); "Diarsipkan" tetap terlipat di bawah daftar utama
+- Database: migrasi `001000_category_reorder` (D-47) + `supabase/tests/category_reorder.sql` (lulus di PostgreSQL
+  lokal bersama semua tes lama); sudah di-`db push` 27 Des
+- Perbaikan: daftar yang bisa digeser dibungkus `RefreshIndicator` sendiri, bukan `PullToRefresh` (gulir di dalam
+  gulir → "viewport tanpa batas tinggi", error berulang sampai log test > 400MB)
+- Ikut di tahap ini (masukan Fillian 27 Des, form catat): laci area input **mengikuti jari** saat ditarik lalu
+  menempel buka/tutup (kolom-kolom meluncur keluar dari kolom aktif); daftar kategori di area input bersudut **6**,
+  induk bersub = **dropdown** tertutup dengan ⌄ di kanan (terbuka → sub menjorok; induk dari sub terpilih terbuka)
 **STOP**
 
 ### 2d-2 … 2d-4 ⬜

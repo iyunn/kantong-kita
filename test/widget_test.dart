@@ -29,6 +29,8 @@ import 'package:kantong_kita/features/categories/application/category_providers.
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/presentation/categories_screen.dart';
 import 'package:kantong_kita/features/categories/presentation/category_form_screen.dart';
+import 'package:kantong_kita/features/categories/presentation/category_reorder_list.dart';
+import 'package:kantong_kita/features/categories/presentation/category_subs_screen.dart';
 import 'package:kantong_kita/features/more/coming_soon_screen.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/more/more_screen.dart';
@@ -1072,12 +1074,12 @@ void main() {
       expect(find.text('Pengeluaran'), findsOneWidget);
       expect(find.text('Pemasukan'), findsOneWidget);
       expect(find.text('Makan & Minum'), findsOneWidget);
-      expect(find.text('Bensin'), findsOneWidget);
-      expect(left(tester, 'fuel'), greaterThan(left(tester, 'car')));
-      expect(
-        tester.getTopLeft(find.text('Mobil')).dy,
-        lessThan(tester.getTopLeft(find.text('Bensin')).dy),
-      );
+      // Daftar kategori utama saja; jumlah sub di bawah namanya.
+      expect(find.text('2 sub-kategori'), findsOneWidget);
+      expect(find.text('Bensin'), findsNothing);
+      expect(find.byKey(CategoryListKeys.deleteKey('car')), findsOneWidget);
+      expect(find.byKey(CategoryListKeys.editKey('car')), findsOneWidget);
+      expect(find.byKey(CategoryListKeys.handleKey('car')), findsOneWidget);
       expect(find.text('Gaji'), findsNothing);
 
       expect(find.text('Diarsipkan · 1'), findsOneWidget);
@@ -1087,6 +1089,81 @@ void main() {
 
       await tapAndSettle(tester, find.text('Pemasukan'));
       expect(find.text('Gaji'), findsOneWidget);
+    });
+
+    testWidgets('ketuk kategori → halaman sub-kategori (bukan langsung ubah)', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      await tapAndSettle(tester, find.text('Mobil'));
+      expect(find.byType(CategorySubsScreen), findsOneWidget);
+      expect(find.byType(CategoryFormScreen), findsNothing);
+      expect(find.text('Bensin'), findsOneWidget);
+      expect(find.text('Servis'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Bensin')).dy,
+        lessThan(tester.getTopLeft(find.text('Servis')).dy),
+      );
+
+      // ＋ di halaman sub → "Sub dari" sudah terisi induknya.
+      await tapAndSettle(tester, find.byKey(CategorySubsScreen.addKey));
+      expect(find.text('Kategori baru · Pengeluaran'), findsOneWidget);
+      await tester.enterText(find.byKey(CategoryFormScreen.nameKey), 'Tol');
+      await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
+      final created = categories.stored.singleWhere((c) => c.name == 'Tol');
+      expect(created.parentId, 'car');
+      expect(find.byType(CategorySubsScreen), findsOneWidget);
+      expect(find.text('Tol'), findsOneWidget);
+
+      // Urutan sub tersimpan.
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(1, 0);
+      await tester.pumpAndSettle();
+      expect(categories.reorderCalls.last.take(2).toList(), [
+        'service',
+        'fuel',
+      ]);
+      expect(
+        tester.getTopLeft(find.text('Servis')).dy,
+        lessThan(tester.getTopLeft(find.text('Bensin')).dy),
+      );
+
+      // 🗑 sub → konfirmasi → hilang.
+      await tapAndSettle(
+        tester,
+        find.byKey(CategoryListKeys.deleteKey('fuel')),
+      );
+      expect(
+        find.text('Transaksi lama tetap memakai kategori ini.'),
+        findsOneWidget,
+      );
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Hapus'),
+        ),
+      );
+      expect(categories.stored.where((c) => c.id == 'fuel'), isEmpty);
+      expect(find.text('Bensin'), findsNothing);
+    });
+
+    testWidgets('tahan & geser kategori utama → urutan tersimpan', (
+      tester,
+    ) async {
+      await openCategories(tester);
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView).first)
+          .onReorderItem!(1, 0);
+      await tester.pumpAndSettle();
+      expect(categories.reorderCalls, [
+        ['car', 'food'],
+      ]);
+      expect(
+        tester.getTopLeft(find.text('Mobil')).dy,
+        lessThan(tester.getTopLeft(find.text('Makan & Minum')).dy),
+      );
     });
 
     testWidgets('＋ di tab Pemasukan → kategori pemasukan baru, paling bawah', (
@@ -1131,14 +1208,19 @@ void main() {
       final created = categories.stored.singleWhere((c) => c.name == 'Parkir');
       expect(created.parentId, 'car');
       expect(created.kind, CategoryKind.expense);
-      expect(left(tester, created.id), moreOrLessEquals(left(tester, 'fuel')));
+      expect(find.text('3 sub-kategori'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Mobil'));
+      expect(find.text('Parkir'), findsOneWidget);
     });
 
     testWidgets(
       'kategori bawaan: nama tetap → tetap bawaan; diganti → nama user',
       (tester) async {
         await openCategories(tester);
-        await tapAndSettle(tester, find.text('Makan & Minum'));
+        await tapAndSettle(
+          tester,
+          find.byKey(CategoryListKeys.editKey('food')),
+        );
         expect(find.text('Ubah kategori · Pengeluaran'), findsOneWidget);
         await tapAndSettle(
           tester,
@@ -1150,7 +1232,10 @@ void main() {
         expect(food.name, 'Makan & Minum');
         expect(food.colorToken, 'chart10');
 
-        await tapAndSettle(tester, find.text('Makan & Minum'));
+        await tapAndSettle(
+          tester,
+          find.byKey(CategoryListKeys.editKey('food')),
+        );
         await tester.enterText(find.byKey(CategoryFormScreen.nameKey), 'Jajan');
         await tapAndSettle(tester, find.byKey(CategoryFormScreen.saveKey));
         food = categories.byId('food');
@@ -1163,6 +1248,7 @@ void main() {
     testWidgets('induk punya sub → "Sub dari" dikunci', (tester) async {
       await openCategories(tester);
       await tapAndSettle(tester, find.text('Mobil'));
+      await tapAndSettle(tester, find.byKey(CategorySubsScreen.editParentKey));
       expect(
         find.text('Punya sub-kategori, jadi tetap kategori utama'),
         findsOneWidget,
@@ -1177,7 +1263,7 @@ void main() {
       tester,
     ) async {
       await openCategories(tester);
-      await tapAndSettle(tester, find.text('Mobil'));
+      await tapAndSettle(tester, find.byKey(CategoryListKeys.editKey('car')));
       await tapAndSettle(tester, find.byKey(CategoryFormScreen.archiveKey));
 
       for (final id in ['car', 'fuel', 'service']) {
@@ -1199,8 +1285,7 @@ void main() {
       tester,
     ) async {
       await openCategories(tester);
-      await tapAndSettle(tester, find.text('Mobil'));
-      await tapAndSettle(tester, find.byKey(CategoryFormScreen.deleteKey));
+      await tapAndSettle(tester, find.byKey(CategoryListKeys.deleteKey('car')));
       expect(
         find.text(
           '2 sub-kategorinya jadi kategori utama. Transaksi lama tetap memakai '
@@ -1592,28 +1677,54 @@ void main() {
       expect(transactions.created, isEmpty);
     });
 
-    testWidgets('daftar kategori: sub menjorok & wajib; pilih Bensin', (
+    testWidgets('induk bersub = dropdown: buka → sub menjorok; sub wajib', (
       tester,
     ) async {
       await openForm(tester);
       await type(tester, ['1', '0', '0', '000']);
       await submit(tester);
-      // Sub tampil di bawah induknya (menjorok).
+      // Tertutup: sub belum tampil.
+      expect(sub('fuel'), findsNothing);
+      await tapAndSettle(tester, category('car'));
+      // Terbuka: sub di bawah induknya, menjorok; induk tidak terpilih.
       expect(sub('fuel'), findsOneWidget);
       expect(
         tester.getRect(sub('fuel')).top,
         greaterThan(tester.getRect(category('car')).top),
       );
-      // Induk bersub hanya judul: tidak terpilih, tetap di Kategori.
-      await tapAndSettle(tester, category('car'));
-      expect(sub('fuel'), findsOneWidget);
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: sub('fuel'),
+                matching: find.byType(MarkerView),
+              ),
+            )
+            .dx,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.descendant(
+                  of: category('car'),
+                  matching: find.byType(MarkerView),
+                ),
+              )
+              .dx,
+        ),
+      );
       expect(find.text('Pilih kategori'), findsWidgets);
+      // Ketuk lagi → tertutup.
+      await tapAndSettle(tester, category('car'));
+      expect(sub('fuel'), findsNothing);
+      await tapAndSettle(tester, category('car'));
 
       await tapAndSettle(tester, sub('fuel')); // → Kantong
       await tapAndSettle(tester, from('w1'));
 
+      // Buka lagi kolom Kategori → dropdown induknya sudah terbuka.
       await goTo(tester, TransactionField.category);
       expect(find.text('Mobil › Bensin'), findsOneWidget);
+      expect(sub('fuel'), findsOneWidget);
       await goTo(tester, TransactionField.note);
       await submit(tester);
       expect(transactions.created.single.categoryId, 'fuel');

@@ -11,19 +11,20 @@ import 'package:kantong_kita/core/widgets/pull_to_refresh.dart';
 import 'package:kantong_kita/features/categories/application/category_providers.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/domain/category_tree.dart';
+import 'package:kantong_kita/features/categories/presentation/category_reorder_list.dart';
 import 'package:kantong_kita/features/onboarding/domain/default_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lainnya › Kategori (Tahap 2c-4, keputusan Fillian 27 Des): tab
-/// Pengeluaran | Pemasukan; kategori utama dengan sub-kategori menjorok di
-/// bawahnya; "Diarsipkan" terlipat di bawah. ＋ = kategori baru di tab yang
-/// sedang dibuka, ketuk = ubah.
+/// Lainnya › Kategori (Tahap 2c-4b, referensi Fillian 27 Des): tab
+/// Pengeluaran | Pemasukan; daftar kategori utama (🗑 · nama + jumlah sub ·
+/// ✏️ · ≡ geser urutan); ketuk = halaman sub-kategorinya, ✏️ = form ubah;
+/// "Diarsipkan" terlipat di bawah. ＋ = kategori baru di tab yang dibuka.
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
 
   static const addKey = Key('categories.add');
   static Key tabKey(CategoryKind kind) => Key('categories.tab.${kind.name}');
-  static Key rowKey(String id) => Key('categories.row.$id');
+  static Key rowKey(String id) => CategoryListKeys.rowKey(id);
   static Key archivedKey(CategoryKind kind) =>
       Key('categories.archived.${kind.name}');
 
@@ -83,13 +84,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen>
           controller: _tabs,
           children: [
             for (final kind in CategoriesScreen.kinds)
-              PullToRefresh(
+              _KindList(
+                kind: kind,
+                all: value,
+                tree: CategoryTree.build(value, kind),
                 onRefresh: refresh,
-                child: _KindList(
-                  kind: kind,
-                  all: value,
-                  tree: CategoryTree.build(value, kind),
-                ),
               ),
           ],
         ),
@@ -115,70 +114,71 @@ String categoryKindLabel(CategoryKind kind, AppLocalizations l10n) =>
     };
 
 class _KindList extends StatelessWidget {
-  const _KindList({required this.kind, required this.all, required this.tree});
+  const _KindList({
+    required this.kind,
+    required this.all,
+    required this.tree,
+    required this.onRefresh,
+  });
 
   final CategoryKind kind;
   final List<Category> all;
   final CategoryTree tree;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
     if (tree.isEmpty) {
-      return Center(
-        child: EmptyState(
-          icon: AppIcon.category,
-          message: l10n.categoriesEmpty,
-          actionLabel: l10n.categoryAdd,
-          onAction: () => context.push(AppRoutes.categoryNewOf(kind.name)),
+      return PullToRefresh(
+        onRefresh: onRefresh,
+        child: Center(
+          child: EmptyState(
+            icon: AppIcon.category,
+            message: l10n.categoriesEmpty,
+            actionLabel: l10n.categoryAdd,
+            onAction: () => context.push(AppRoutes.categoryNewOf(kind.name)),
+          ),
         ),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final branch in tree.branches) ...[
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  _CategoryTile(category: branch.category),
-                  for (final child in branch.children) ...[
-                    Divider(indent: 64, height: 1, color: tokens.colors.line),
-                    _CategoryTile(category: child, indented: true),
+    return CategoryReorderList(
+      key: PageStorageKey('categories.${kind.name}'),
+      items: [for (final branch in tree.branches) branch.category],
+      all: all,
+      showSubCount: true,
+      onRefresh: onRefresh,
+      // Sub-kategori yang induknya tidak aktif (data lama) tidak punya
+      // halaman sub-kategori.
+      onTap: (category) {
+        if (category.parentId == null) {
+          context.push(AppRoutes.categorySubs(category.id)).ignore();
+        }
+      },
+      footer: tree.archived.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: ExpansionTile(
+                  key: CategoriesScreen.archivedKey(kind),
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  title: Text(
+                    l10n.archivedSection(tree.archived.length),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  children: [
+                    for (final category in tree.archived)
+                      _CategoryTile(
+                        category: category,
+                        parentName: _parentName(category, l10n),
+                      ),
                   ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (tree.archived.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ExpansionTile(
-                key: CategoriesScreen.archivedKey(kind),
-                shape: const Border(),
-                collapsedShape: const Border(),
-                title: Text(
-                  l10n.archivedSection(tree.archived.length),
-                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                children: [
-                  for (final category in tree.archived)
-                    _CategoryTile(
-                      category: category,
-                      parentName: _parentName(category, l10n),
-                    ),
-                ],
               ),
             ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -190,16 +190,9 @@ class _KindList extends StatelessWidget {
 }
 
 class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.category,
-    this.indented = false,
-    this.parentName,
-  });
+  const _CategoryTile({required this.category, this.parentName});
 
   final Category category;
-
-  /// Sub-kategori di bawah induknya: menjorok & penanda lebih kecil.
-  final bool indented;
 
   /// Diisi untuk sub-kategori di daftar arsip: "Induk › Sub".
   final String? parentName;
@@ -210,14 +203,11 @@ class _CategoryTile extends StatelessWidget {
     final name = categoryDisplayName(category, l10n);
     return ListTile(
       key: CategoriesScreen.rowKey(category.id),
-      contentPadding: EdgeInsetsDirectional.only(
-        start: indented ? 40 : 16,
-        end: 24,
-      ),
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 24),
       leading: MarkerView(
         marker: category.marker,
         fallback: AppIcon.category,
-        size: indented ? 28 : 36,
+        size: 36,
         color: markerColorFromToken(category.colorToken),
       ),
       title: Text(

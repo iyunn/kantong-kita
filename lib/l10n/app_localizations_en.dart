@@ -763,6 +763,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesEmpty => 'No categories yet';
 
   @override
+  String categorySubCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subcategories',
+      one: '1 subcategory',
+      zero: 'No subcategories yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categorySubsEmpty => 'No subcategories yet';
+
+  @override
+  String get categorySubAdd => 'Add subcategory';
+
+  @override
+  String get categoryEditAction => 'Edit';
+
+  @override
+  String get categoryRowHint =>
+      'Tap to see subcategories · press and hold, then drag to reorder';
+
+  @override
   String get categoryNotFound => 'Category not found';
 
   @override

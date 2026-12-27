@@ -270,6 +270,18 @@
   },
   "categoryArchiveHelper": "Archived categories don't appear when recording transactions",
   "categoriesEmpty": "No categories yet",
+  "categorySubCount": "{count, plural, =0{No subcategories yet} =1{1 subcategory} other{{count} subcategories}}",
+  "@categorySubCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categorySubsEmpty": "No subcategories yet",
+  "categorySubAdd": "Add subcategory",
+  "categoryEditAction": "Edit",
+  "categoryRowHint": "Tap to see subcategories · press and hold, then drag to reorder",
   "categoryNotFound": "Category not found",
   "transactionTypeExpense": "Expense",
   "transactionTypeIncome": "Income",

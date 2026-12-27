@@ -455,3 +455,19 @@ tahu kolomnya apa saja); "Catatan (opsional)"; transfer tanpa biaya admin langsu
 ke Catatan dulu. Pilihan Claude: laci tertutup saat form dibuka dengan pegangan bertulisan "Lihat semua kolom";
 ">" sekarang selalu berakhir di Catatan; label "(opsional)" juga untuk transfer.
 
+Hasil 2d-1h: lolos, deploy & push (`af110eb`).
+
+## 2026-12-27 — Tahap 2c-4b: halaman Kategori model daftar
+
+Sesuai referensi Fillian (layar app lain) & jawabannya: ketuk kategori tidak langsung membuka form, tapi daftar
+sub-kategorinya dulu; ✏️ baru membuka form; tiap baris punya tempat sampah (bukan ⛔) untuk hapus, ✏️, dan ≡ untuk
+tahan & geser. Urutan disimpan lewat RPC baru `reorder_categories` (D-47). Pilihan Claude: jumlah sub tampil di bawah
+nama kategori utama; ketuk baris sub tidak membuka apa-apa (ubah lewat ✏️); sub yang diarsipkan tetap di bagian
+"Diarsipkan" halaman utama.
+
+Lanjutan 2c-4b: `db push` lolos; analyze gagal (import tak terpakai) → diperbaiki; test gagal 10 dengan log > 400MB
+(dibaca lewat `head` + `grep`): `PullToRefresh` membungkus anak dengan `SingleChildScrollView`, sedangkan daftar
+baru sendiri bergulir → viewport tanpa batas tinggi. Daftar kini memakai `RefreshIndicator` langsung. Sekalian
+masukan Fillian: animasi laci kurang halus → laci mengikuti jari & menempel; kategori di area input bersudut 6 dan
+induk bersub jadi dropdown (sesuai lampiran, gaya app).
+
