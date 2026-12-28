@@ -1058,17 +1058,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsPeriod => 'Periode bulan';
 
   @override
-  String get settingsMonthStart => 'Awal bulan';
-
-  @override
-  String settingsMonthStartValue(int day) {
-    return 'Tanggal $day';
-  }
-
-  @override
-  String settingsMonthStartCurrent(String name, String range) {
-    return 'Sekarang: $name ($range)';
-  }
+  String get settingsMonthStart => 'Tanggal mulai bulan';
 
   @override
   String get settingsMonthStartSheetTitle => 'Bulan dimulai tanggal';

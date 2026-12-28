@@ -1086,30 +1086,9 @@
   "@settingsPeriod": {
     "description": "Judul bagian periode bulan di Pengaturan."
   },
-  "settingsMonthStart": "Awal bulan",
+  "settingsMonthStart": "Tanggal mulai bulan",
   "@settingsMonthStart": {
-    "description": "Baris pengaturan tanggal mulai periode bulan."
-  },
-  "settingsMonthStartValue": "Tanggal {day}",
-  "@settingsMonthStartValue": {
-    "description": "Nilai awal bulan, mis. Tanggal 25.",
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsMonthStartCurrent": "Sekarang: {name} ({range})",
-  "@settingsMonthStartCurrent": {
-    "description": "Contoh periode berjalan di bawah baris Awal bulan.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "range": {
-        "type": "String"
-      }
-    }
+    "description": "Baris pengaturan tanggal mulai periode bulan; angka tanggal tampil di kanan."
   },
   "settingsMonthStartSheetTitle": "Bulan dimulai tanggal",
   "@settingsMonthStartSheetTitle": {

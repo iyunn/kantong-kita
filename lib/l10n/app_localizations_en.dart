@@ -1061,17 +1061,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPeriod => 'Monthly period';
 
   @override
-  String get settingsMonthStart => 'Month starts on';
-
-  @override
-  String settingsMonthStartValue(int day) {
-    return 'Day $day';
-  }
-
-  @override
-  String settingsMonthStartCurrent(String name, String range) {
-    return 'Now: $name ($range)';
-  }
+  String get settingsMonthStart => 'Month start date';
 
   @override
   String get settingsMonthStartSheetTitle => 'Month starts on day';

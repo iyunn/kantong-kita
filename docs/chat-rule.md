@@ -209,6 +209,9 @@ ringkasan perubahan dokumen setiap kali update.
 - **Bahasa**: Indonesia casual ("bro")
 - **Gaya**: langsung to the point, tapi tetap jelaskan reasoning
 - Keputusan produk/desain → **tanya dulu** (§3); ambiguitas scope sebelum task besar → tanya dulu
+- **Sebelum membuat fitur baru**, tanyakan dulu apakah Fillian punya **referensi** (screenshot app lain) — dia kirim gambarnya, baru desain diputuskan (Fillian 29 Des)
+- Balas selalu dalam **bahasa Indonesia**
+- Mengecek tampilan tanpa HP: `flutter run -d web-server --web-port 8080 --dart-define-from-file=env/prod.json` → Chrome `localhost:8080` + mode perangkat (F12 → Ctrl+Shift+M) atau Simple Browser VS Code; perubahan → `R` di terminal
 - Multiple pilihan desain → trade-off + rekomendasi, tunggu konfirmasi
 - Pertanyaan diajukan sesedikit mungkin per giliran, yang paling krusial dulu (pakai pilihan ganda bila tersedia)
 - Fakta yang bisa berubah (aturan store, versi SDK, harga layanan) dicek ke sumber resmi, disertai tingkat keyakinan

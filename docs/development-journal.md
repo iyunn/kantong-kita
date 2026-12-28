@@ -597,3 +597,14 @@ Daftar hari terpilih memakai komponen daftar yang sama (ketuk ubah, geser hapus 
 Harian tidak berubah (kunci & test lama sama); `formatRupiahCompact` bawaan tetap memakai "Rp"; form catat tanpa
 parameter tetap hari ini & tanpa kantong.
 
+Hasil 2d-2c-2: lolos, deploy & push (`739188e`). Fillian kini mengecek lewat `flutter run -d web-server --web-port 8080`
++ Chrome mode perangkat (Ctrl+Shift+M) atau Simple Browser VS Code, tidak perlu bolak-balik ke HP.
+
+Revisi Fillian (29 Des): pemisah antar-tanggal di Harian & Kalender; kepala hari diberi pembeda (diserahkan ke
+Claude); "Awal bulan" → "Tanggal mulai bulan", tanpa keterangan periode, angka tanggal di kanan berwarna aksen
+seperti bahasa terpilih; garis pemisah antar-opsi dalam satu grup Pengaturan (seperti grup Aplikasi di Lainnya).
+Pilihan Claude: **satu kartu per hari** (gaya app bank kekinian — kepala tanggal `surfaceAlt`, baris `surface`, jarak
+12dp antar-hari, sudut membulat), kalender dalam kartu sendiri dengan judul tanggal terpilih di luar kartu. Dibangun
+per baris (`_DayCardPart`) sehingga daftar tetap `ListView.builder`. Aturan kerja baru: sebelum fitur baru, tanyakan
+dulu apakah Fillian punya screenshot referensi.
+

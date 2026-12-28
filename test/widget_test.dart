@@ -422,7 +422,7 @@ void main() {
       expect(store.saved, AppLanguage.en);
     });
 
-    testWidgets('Pengaturan › Awal bulan → pilih 28, tersimpan', (
+    testWidgets('Pengaturan › Tanggal mulai bulan → pilih 28, tersimpan', (
       tester,
     ) async {
       final settings = FakeSettingsRepository();
@@ -432,7 +432,7 @@ void main() {
 
       final tile = find.byKey(SettingsScreen.monthStartKey);
       expect(
-        find.descendant(of: tile, matching: find.text('Tanggal 1')),
+        find.descendant(of: tile, matching: find.text('1')),
         findsOneWidget,
       );
       await tester.tap(tile);
@@ -444,7 +444,7 @@ void main() {
       expect(settings.saved, [28]);
       expect(find.byKey(MonthStartSheetKeys.sheet), findsNothing);
       expect(
-        find.descendant(of: tile, matching: find.text('Tanggal 28')),
+        find.descendant(of: tile, matching: find.text('28')),
         findsOneWidget,
       );
     });
@@ -467,7 +467,7 @@ void main() {
       expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
       expect(settings.saved, isEmpty);
       expect(
-        find.descendant(of: tile, matching: find.text('Tanggal 5')),
+        find.descendant(of: tile, matching: find.text('5')),
         findsOneWidget,
       );
     });

@@ -130,26 +130,34 @@ class _TransactionDayListState extends ConsumerState<TransactionDayList> {
         itemCount: entries.length,
         itemBuilder: (context, index) => switch (entries[index]) {
           _WidgetEntry(:final child) => child,
-          _DayEntry(:final day) => _DayHeader(day: day),
+          _DayEntry(:final day) => _DayCardPart(
+            top: true,
+            child: _DayHeader(day: day),
+          ),
           _RowEntry(:final transaction, :final first, :final last) =>
-            _SwipeToDelete(
+            _DayCardPart(
+              // Kunci di item terluar agar status geser ikut baris yang benar.
               key: ValueKey(transaction.id),
-              id: transaction.id,
-              // Penyesuaian saldo tidak diubah lewat form catat.
-              onTap: transaction.type == TransactionType.adjustment
-                  ? null
-                  : () => context
-                        .push(AppRoutes.transactionEdit(transaction.id))
-                        .ignore(),
-              onDelete: () =>
-                  unawaited(deleteTransactionWithUndo(context, transaction.id)),
-              child: _TransactionRow(
-                transaction: transaction,
-                categoryById: categoryById,
-                walletById: walletById,
-                lineAbove: !first,
-                lineBelow: !last,
-                walletId: widget.walletId,
+              bottom: last,
+              child: _SwipeToDelete(
+                id: transaction.id,
+                // Penyesuaian saldo tidak diubah lewat form catat.
+                onTap: transaction.type == TransactionType.adjustment
+                    ? null
+                    : () => context
+                          .push(AppRoutes.transactionEdit(transaction.id))
+                          .ignore(),
+                onDelete: () => unawaited(
+                  deleteTransactionWithUndo(context, transaction.id),
+                ),
+                child: _TransactionRow(
+                  transaction: transaction,
+                  categoryById: categoryById,
+                  walletById: walletById,
+                  lineAbove: !first,
+                  lineBelow: !last,
+                  walletId: widget.walletId,
+                ),
               ),
             ),
         },
@@ -160,6 +168,43 @@ class _TransactionDayListState extends ConsumerState<TransactionDayList> {
   _Entry? _emptyEntry() {
     final empty = widget.empty;
     return empty == null ? null : _WidgetEntry(empty);
+  }
+}
+
+/// Satu hari = satu kartu (revisi Fillian 29 Des, gaya app bank kekinian):
+/// kepala tanggal berlatar beda di atas, baris transaksi di bawahnya, jarak
+/// antar-hari. Dibangun per baris agar daftar tetap ringan
+/// (`ListView.builder`).
+class _DayCardPart extends StatelessWidget {
+  const _DayCardPart({
+    required this.child,
+    super.key,
+    this.top = false,
+    this.bottom = false,
+  });
+
+  final Widget child;
+
+  /// Bagian paling atas kartu (kepala tanggal): sudut atas membulat + jarak
+  /// dari kartu sebelumnya.
+  final bool top;
+
+  /// Baris terakhir hari itu: sudut bawah membulat.
+  final bool bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = Radius.circular(context.tokens.shape.radiusMd);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, top ? 12 : 0, 12, 0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.vertical(
+          top: top ? radius : Radius.zero,
+          bottom: bottom ? radius : Radius.zero,
+        ),
+        child: child,
+      ),
+    );
   }
 }
 
@@ -286,11 +331,9 @@ class _DayHeader extends StatelessWidget {
 
     return Container(
       key: TransactionListKeys.day(date),
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: tokens.colors.line)),
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+      // Latar kepala tanggal beda dari baris (revisi Fillian 29 Des).
+      color: tokens.colors.surfaceAlt,
       child: Row(
         children: [
           _DayBadge(date: date),
@@ -623,7 +666,6 @@ class _SwipeToDelete extends StatefulWidget {
     required this.onTap,
     required this.onDelete,
     required this.child,
-    super.key,
   });
 
   final String id;
@@ -713,7 +755,7 @@ class _SwipeToDeleteState extends State<_SwipeToDelete>
               }
             },
             // Latar pekat menutup tombol 🗑 saat tertutup.
-            child: ColoredBox(color: colors.canvas, child: widget.child),
+            child: ColoredBox(color: colors.surface, child: widget.child),
           ),
         ),
       ],
@@ -736,7 +778,7 @@ class _IconMarker extends StatelessWidget {
       // Pekat (dicampur warna latar) agar garis timeline tidak tembus.
       color: Color.alphaBlend(
         color.withValues(alpha: 0.14),
-        context.tokens.colors.canvas,
+        context.tokens.colors.surface,
       ),
       shape: BoxShape.circle,
     ),

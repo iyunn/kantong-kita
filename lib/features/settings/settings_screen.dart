@@ -5,12 +5,9 @@ import 'package:kantong_kita/app/l10n/language_providers.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
 import 'package:kantong_kita/core/data/repository_exception.dart';
-import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/settings/application/settings_providers.dart';
 import 'package:kantong_kita/features/settings/month_start_sheet.dart';
-import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
-import 'package:kantong_kita/features/transactions/presentation/period_labels.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pengaturan: bahasa (disimpan per HP — D-17), awal bulan (per akun, di
@@ -49,7 +46,15 @@ class SettingsScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                for (final language in AppLanguage.values)
+                for (final language in AppLanguage.values) ...[
+                  // Garis pemisah antar-opsi (revisi Fillian 29 Des).
+                  if (language != AppLanguage.values.first)
+                    Divider(
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: colors.line,
+                    ),
                   ListTile(
                     key: languageKey(language),
                     selected: language == current,
@@ -60,6 +65,7 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () =>
                         ref.read(languageProvider.notifier).select(language),
                   ),
+                ],
               ],
             ),
           ),
@@ -80,6 +86,8 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     title: Text(email),
                   ),
+                if (email != null)
+                  Divider(height: 1, indent: 56, color: colors.line),
                 ListTile(
                   key: signOutKey,
                   enabled: !isBusy,
@@ -100,7 +108,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Awal bulan: "Tanggal 28 · Sekarang: Januari 2027 (28 Des – 27 Jan)".
+/// Tanggal mulai bulan: angka tanggal di kanan berwarna aksen, seperti
+/// pilihan bahasa yang aktif (revisi Fillian 29 Des).
 class _MonthStartTile extends ConsumerStatefulWidget {
   const _MonthStartTile();
 
@@ -140,23 +149,13 @@ class _MonthStartTileState extends ConsumerState<_MonthStartTile> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.tokens.colors;
     final day = ref.watch(monthStartDayProvider);
     final current = day.value;
-    final period = current == null
-        ? null
-        : TransactionMonth.of(CalendarDate.today(), startDay: current);
     return ListTile(
       key: SettingsScreen.monthStartKey,
       enabled: current != null && !_saving,
       title: Text(l10n.settingsMonthStart),
-      subtitle: period == null
-          ? null
-          : Text(
-              l10n.settingsMonthStartCurrent(
-                periodName(context, period),
-                periodRange(context, period),
-              ),
-            ),
       trailing: _saving
           ? const SizedBox.square(
               dimension: 20,
@@ -170,7 +169,11 @@ class _MonthStartTileState extends ConsumerState<_MonthStartTile> {
                     icon: const TokenIcon(AppIcon.warning),
                   )
                 : null)
-          : Text(l10n.settingsMonthStartValue(current)),
+          : Text(
+              '$current',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: colors.accent, fontWeight: FontWeight.w600),
+            ),
       onTap: current == null ? null : () => _pick(current),
     );
   }

@@ -241,9 +241,16 @@ class _CalendarGrid extends StatelessWidget {
     final today = CalendarDate.today();
     final firstWeek = weeks.isEmpty ? const <CalendarCell>[] : weeks.first;
 
-    return Padding(
+    // Kalender dalam kartu sendiri, terpisah dari daftar hari terpilih
+    // (revisi Fillian 29 Des).
+    return Container(
       key: TransactionCalendarKeys.grid,
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(context.tokens.shape.radiusMd),
+      ),
       child: Column(
         children: [
           Row(
@@ -427,7 +434,7 @@ class _SelectedDayBar extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final add = onAdd;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
       child: Row(
         children: [
           Expanded(
