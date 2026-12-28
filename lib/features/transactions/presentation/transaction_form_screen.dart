@@ -64,10 +64,19 @@ const double _rowGap = 8;
 /// kategori (induk bersub → kartu sub + kembali; sub wajib), kartu kantong,
 /// atau tombol Simpan (Catatan; tombol kirim keyboard juga menyimpan).
 class TransactionFormScreen extends ConsumerWidget {
-  const TransactionFormScreen({this.transactionId, super.key});
+  const TransactionFormScreen({
+    this.transactionId,
+    this.initialDate,
+    this.initialWalletId,
+    super.key,
+  });
 
   /// Diisi = **ubah transaksi** (ketuk baris di tab Transaksi, Tahap 2d-2a-2).
   final String? transactionId;
+
+  /// Catat baru dari tab Kalender (Tahap 2d-2c-2): tanggal & kantong awal.
+  final CalendarDate? initialDate;
+  final String? initialWalletId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,6 +130,8 @@ class TransactionFormScreen extends ConsumerWidget {
       overview: wallets,
       categories: all,
       initial: initial,
+      initialDate: initialDate,
+      initialWalletId: initialWalletId,
     );
   }
 }
@@ -130,6 +141,8 @@ class _TransactionForm extends ConsumerStatefulWidget {
     required this.overview,
     required this.categories,
     this.initial,
+    this.initialDate,
+    this.initialWalletId,
   });
 
   final WalletOverview overview;
@@ -137,6 +150,10 @@ class _TransactionForm extends ConsumerStatefulWidget {
 
   /// Transaksi yang diubah; `null` = catat baru.
   final Transaction? initial;
+
+  /// Catat baru: tanggal & kantong awal (dari tab Kalender).
+  final CalendarDate? initialDate;
+  final String? initialWalletId;
 
   @override
   ConsumerState<_TransactionForm> createState() => _TransactionFormState();
@@ -204,6 +221,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm>
       _date = t.occurredOn;
       _time = TimeOfDay.fromDateTime(t.occurredAt.toLocal());
       _note.text = t.note ?? '';
+    } else {
+      if (widget.initialDate case final date?) _date = date;
+      // Kantong awal hanya bila masih bisa dipilih (tidak diarsipkan).
+      final wallet = _walletById(widget.initialWalletId);
+      if (wallet != null && !wallet.archived) _walletId = wallet.id;
     }
     _noteFocus.addListener(() {
       if (_noteFocus.hasFocus) {

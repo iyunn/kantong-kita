@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b ✅ (halaman per kantong); 2d-2c-1 🔄 (awal bulan bisa diatur); dua versi: web untuk iPhone + APK offline untuk Android (D-51); semua fitur disiapkan untuk offline (D-50); 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b ✅ (halaman per kantong); 2d-2c-1 ✅ (awal bulan bisa diatur); 2d-2c-2 🔄 (Kalender); dua versi: web untuk iPhone + APK offline untuk Android (D-51); semua fitur disiapkan untuk offline (D-50); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -479,13 +479,17 @@ Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik
 #### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 & 28 Des) 🔄
 Keputusan 28 Des: periode dinamai menurut **bulan akhirnya** (awal 28 → "Des" = 28 Nov–27 Des); tab **di bawah
 judul bulan**; ketuk tanggal di Kalender → **daftar hari itu di bawah**; minggu mulai **Senin**.
-- **2d-2c-1** 🔄 — awal bulan bisa diatur: kolom `user_settings.month_start_day` (1–28, D-52), Lainnya › Pengaturan ›
+- **2d-2c-1** ✅ (`ebcad8d`) — awal bulan bisa diatur: kolom `user_settings.month_start_day` (1–28, D-52), Lainnya › Pengaturan ›
   Periode bulan (lembar pilih 1–28 + penjelasan), `TransactionMonth` dengan awal periode, rentang tampil di bawah
   nama bulan bila awal ≠ 1; tab Transaksi & halaman kantong ikut. Test: unit periode (pergantian tahun, Februari,
   sebelum/sesudah tanggal awal), widget (pilih & simpan, gagal simpan, daftar mengikuti periode), SQL
   `month_start_day.sql` (bawaan, batas, RLS). **STOP**
-- **2d-2c-2** ⬜ — tab Harian | Kalender | Bulanan; Kalender grid mulai Senin, total masuk/keluar per tanggal, ketuk
-  tanggal → daftar hari itu di bawah + "＋ catat di tanggal itu". **STOP**
+- **2d-2c-2** 🔄 — tab **Harian | Kalender** di tab Transaksi **dan** halaman kantong (keputusan Fillian 29 Des);
+  grid mulai Senin, tiap tanggal **masuk (hijau) & keluar (merah)** disingkat tanpa Rp (`125rb`, `1,2jt`); tanggal 1
+  diberi nama bulan; ketuk tanggal → daftar hari itu di bawah (geser-hapus tetap) + "Catat di tanggal ini" (form
+  terisi tanggal itu; dari halaman kantong juga kantongnya). Grafik & donat kantong hanya di Harian. Fungsi murni
+  `calendarWeeks` (D-50). Test: unit kalender (batas minggu, periode awal 28, total, sudut kantong), format ringkas
+  tanpa simbol, widget (angka per tanggal, ketuk, catat, ganti periode, halaman kantong). **STOP**
 - **2d-2c-3** ⬜ — Bulanan: ‹ tahun ›, periode-periode setahun, periode berjalan dirinci per minggu. **STOP**
 
 Rencana awal (27 Des):

@@ -1084,4 +1084,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String periodRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get periodViewDaily => 'Daily';
+
+  @override
+  String get periodViewCalendar => 'Calendar';
+
+  @override
+  String get calendarAddOnDay => 'Add on this day';
+
+  @override
+  String get calendarDayEmpty => 'No transactions on this day yet.';
+
+  @override
+  String calendarCellLabel(String date, String income, String expense) {
+    return '$date: in $income, out $expense';
+  }
 }

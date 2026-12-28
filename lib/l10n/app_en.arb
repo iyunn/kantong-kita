@@ -395,5 +395,10 @@
   "settingsMonthStartCurrent": "Now: {name} ({range})",
   "settingsMonthStartSheetTitle": "Month starts on day",
   "settingsMonthStartInfo": "A period is named after the month it ends in. Example: starting on the 25th → \"December\" = 25 Nov – 24 Dec. Day 1 = the normal calendar month.",
-  "periodRange": "{from} – {to}"
+  "periodRange": "{from} – {to}",
+  "periodViewDaily": "Daily",
+  "periodViewCalendar": "Calendar",
+  "calendarAddOnDay": "Add on this day",
+  "calendarDayEmpty": "No transactions on this day yet.",
+  "calendarCellLabel": "{date}: in {income}, out {expense}"
 }

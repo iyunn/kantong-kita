@@ -1,3 +1,5 @@
+import 'package:kantong_kita/core/time/calendar_date.dart';
+
 /// Alamat halaman app. Satu tempat agar tidak ada string alamat tersebar.
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -25,6 +27,13 @@ abstract final class AppRoutes {
 
   /// Catat transaksi — halaman penuh dari tombol ＋ (Tahap 2d-1).
   static const transactionNew = '/transaction/new';
+
+  /// Catat baru dengan tanggal (dan kantong) sudah terisi — tombol "Catat di
+  /// tanggal ini" di tab Kalender (Tahap 2d-2c-2).
+  static String transactionNewOn(CalendarDate date, {String? walletId}) => Uri(
+    path: transactionNew,
+    queryParameters: {'date': date.toIso(), 'wallet': ?walletId},
+  ).toString();
 
   /// Ubah transaksi — ketuk baris di tab Transaksi (Tahap 2d-2a-2). Didaftar
   /// sesudah [transactionNew] agar `/transaction/new` tidak dianggap id.

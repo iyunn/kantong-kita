@@ -1130,5 +1130,36 @@
         "type": "String"
       }
     }
+  },
+  "periodViewDaily": "Harian",
+  "@periodViewDaily": {
+    "description": "Tab tampilan daftar per tanggal."
+  },
+  "periodViewCalendar": "Kalender",
+  "@periodViewCalendar": {
+    "description": "Tab tampilan kalender periode."
+  },
+  "calendarAddOnDay": "Catat di tanggal ini",
+  "@calendarAddOnDay": {
+    "description": "Tombol catat transaksi pada tanggal terpilih di Kalender."
+  },
+  "calendarDayEmpty": "Belum ada transaksi di tanggal ini.",
+  "@calendarDayEmpty": {
+    "description": "Tanggal terpilih di Kalender tanpa transaksi."
+  },
+  "calendarCellLabel": "{date}: masuk {income}, keluar {expense}",
+  "@calendarCellLabel": {
+    "description": "Label pembaca layar kotak tanggal Kalender.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
   }
 }

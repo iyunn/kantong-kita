@@ -15,13 +15,15 @@ import 'package:kantong_kita/features/settings/application/settings_providers.da
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_calendar_view.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_day_list.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tab Transaksi (Tahap 2d-2a, keputusan Fillian 27 Des): ‹ bulan › +
-/// ringkasan Pemasukan | Pengeluaran | Selisih, lalu daftar per tanggal
+/// Tab Transaksi (Tahap 2d-2a, keputusan Fillian 27 Des): ‹ bulan ›, tab
+/// Harian | Kalender (2d-2c-2), ringkasan Pemasukan | Pengeluaran | Selisih,
+/// lalu daftar per tanggal
 /// (terbaru di atas) — tiap baris berjam dengan garis timeline (gabungan
 /// referensi Money Manager & daily planner).
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -54,6 +56,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   late TransactionMonth _month;
 
   bool get _isCurrentMonth => _back == 0;
+
+  /// Harian | Kalender (Tahap 2d-2c-2) — tetap saat ganti periode.
+  PeriodView _view = PeriodView.daily;
 
   void _shiftMonth(int delta) =>
       setState(() => _back = _back - delta < 0 ? 0 : _back - delta);
@@ -106,6 +111,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          PeriodViewTabs(
+            view: _view,
+            onChanged: (view) => setState(() => _view = view),
+          ),
           _SummaryBar(
             totals: transactions == null
                 ? TransactionTotals.zero
@@ -144,6 +153,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     List<Category> categories,
   ) {
     final l10n = context.l10n;
+    if (_view == PeriodView.calendar) {
+      return TransactionCalendarList(
+        listKey: TransactionsScreenKeys.list,
+        period: _month,
+        transactions: transactions,
+        wallets: wallets,
+        categories: categories,
+        onRefresh: _refresh,
+      );
+    }
     if (transactions.isEmpty) {
       return RefreshIndicator(
         onRefresh: _refresh,

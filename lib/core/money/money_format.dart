@@ -28,11 +28,19 @@ String formatRupiah(int minor, {bool withPlus = false}) {
 
 /// Ringkas: `Rp950`, `Rp25rb`, `Rp1,5jt`, `Rp2M` (miliar), `Rp1,2T` (triliun).
 /// Satu angka di belakang koma, `,0` dihapus.
-String formatRupiahCompact(int minor, {bool withPlus = false}) {
+///
+/// [withSymbol] `false` = tanpa "Rp" (`125rb`, `1,2jt`) — kotak tanggal tab
+/// Kalender yang sempit (keputusan Fillian 29 Des).
+String formatRupiahCompact(
+  int minor, {
+  bool withPlus = false,
+  bool withSymbol = true,
+}) {
   final rupiah = minorToRupiah(minor);
   final sign = _sign(rupiah, withPlus: withPlus);
+  final symbol = withSymbol ? 'Rp' : '';
   final value = rupiah.abs();
-  if (value < 1000) return '${sign}Rp$value';
+  if (value < 1000) return '$sign$symbol$value';
 
   const units = [(1000000000000, 'T'), (1000000000, 'M'), (1000000, 'jt')];
   var divisor = 1000;
@@ -64,7 +72,7 @@ String formatRupiahCompact(int minor, {bool withPlus = false}) {
   final number = decimal == 0
       ? _groupThousands(whole)
       : '${_groupThousands(whole)},$decimal';
-  return '${sign}Rp$number$suffix';
+  return '$sign$symbol$number$suffix';
 }
 
 String _sign(int amount, {required bool withPlus}) {

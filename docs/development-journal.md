@@ -580,3 +580,20 @@ Hitungan periode di Dart (D-50); CHECK baru dicatat di daftar aturan server. Cek
 persis (test lama tidak berubah); `TransactionMonth` kini membedakan awal periode sebagai kunci provider; semua 10
 uji SQL lolos lokal.
 
+Hasil 2d-2c-1: migrasi di-`db push --remote` dari komputer kantor; dua putaran perbaikan — (1) file bahasa belum
+dibuat ulang (`flutter analyze` tidak menjalankan gen-l10n → kini `flutter gen-l10n` di awal blok), (2) tes "keluar
+dari Pengaturan" gagal karena bagian Periode bulan mendorong tombol Keluar ke bawah menu (di HP aman karena bisa
+digulir; tes kini menggulir dulu). Dilanjutkan di komputer rumah: file disalin ulang lewat Claude, analyze + test
+lolos, deploy & push (`ebcad8d`).
+
+## 2026-12-29 — Tahap 2d-2c-2: tab Harian | Kalender
+
+Keputusan Fillian: kotak tanggal berisi masuk & keluar; angka disingkat; tab ada di tab Transaksi **dan** halaman
+kantong. Pilihan Claude (bisa diubah): Bulanan menyusul di 2d-2c-3 (tab baru muncul saat itu); urutan di tab
+Transaksi = judul periode → tab → ringkasan → isi; di halaman kantong tab di bawah ‹ periode ›, grafik & donat hanya
+di Harian; tanggal 1 diberi nama bulan; tanggal terpilih bawaan hari ini (periode lampau: hari terakhirnya); tombol
+"Catat di tanggal ini" tidak ada untuk tanggal depan; kolom kantong form terisi bila dibuka dari halaman kantong.
+Daftar hari terpilih memakai komponen daftar yang sama (ketuk ubah, geser hapus + Urungkan). Cek regresi: tampilan
+Harian tidak berubah (kunci & test lama sama); `formatRupiahCompact` bawaan tetap memakai "Rp"; form catat tanpa
+parameter tetap hari ini & tanpa kantong.
+

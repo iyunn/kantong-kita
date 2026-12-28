@@ -8,6 +8,7 @@ import 'package:kantong_kita/app/shell/app_shell.dart';
 import 'package:kantong_kita/app/shell/placeholder_screen.dart';
 import 'package:kantong_kita/app/shell/shell_tab.dart';
 import 'package:kantong_kita/app/splash_screen.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
 import 'package:kantong_kita/features/auth/presentation/sign_in_screen.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
@@ -59,7 +60,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.transactionNew,
-        builder: (_, _) => const TransactionFormScreen(),
+        builder: (_, state) => TransactionFormScreen(
+          initialDate: _pastOrToday(state.uri.queryParameters['date']),
+          initialWalletId: state.uri.queryParameters['wallet'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.transactionEditPattern,
@@ -256,4 +260,17 @@ String? authRedirect({
 
   const entryPages = {AppRoutes.signIn, AppRoutes.splash, AppRoutes.onboarding};
   return entryPages.contains(location) ? AppRoutes.home : null;
+}
+
+/// `?date=` dari tab Kalender: tanggal valid yang bukan hari depan, selain
+/// itu diabaikan (form memakai hari ini).
+CalendarDate? _pastOrToday(String? iso) {
+  if (iso == null) return null;
+  final CalendarDate date;
+  try {
+    date = CalendarDate.parse(iso);
+  } on Object {
+    return null; // bukan YYYY-MM-DD atau tanggal tidak ada
+  }
+  return date.isAfter(CalendarDate.today()) ? null : date;
 }

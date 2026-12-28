@@ -75,6 +75,7 @@ curl $R/docs/project_context.md      # snapshot state aplikasi saat ini
 
 ### Langkah tes standar per tahap (Fase 1)
 - **PC:** `flutter run -d chrome --dart-define-from-file=env/prod.json`
+- **Teks bahasa:** setelah `.arb` berubah → `flutter gen-l10n` **sebelum** `flutter analyze` (analyze tidak membuat ulang `app_localizations*.dart`; ketahuan 28 Des)
 - **HP:** `flutter build web --release --dart-define-from-file=env/prod.json` → `npx vercel deploy build/web --prod` → buka dari ikon di **Android (Chrome)** & **iPhone (Safari)**
 - **Database:** migrasi baru → `npx supabase db push --remote` (CLI v3 default ke database lokal/Docker; `--remote` = project Supabase); tahap yang menambah tabel menjalankan skrip uji RLS
 

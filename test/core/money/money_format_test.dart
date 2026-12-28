@@ -54,5 +54,12 @@ void main() {
       expect(formatRupiahCompact(-2500000), '\u2212Rp25rb');
       expect(formatRupiahCompact(320000000, withPlus: true), '+Rp3,2jt');
     });
+
+    test('tanpa simbol (kotak tanggal Kalender)', () {
+      expect(formatRupiahCompact(12500000, withSymbol: false), '125rb');
+      expect(formatRupiahCompact(120000000, withSymbol: false), '1,2jt');
+      expect(formatRupiahCompact(95000, withSymbol: false), '950');
+      expect(formatRupiahCompact(-2500000, withSymbol: false), '\u221225rb');
+    });
   });
 }

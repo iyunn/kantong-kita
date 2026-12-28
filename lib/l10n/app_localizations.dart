@@ -2050,6 +2050,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{from} – {to}'**
   String periodRange(String from, String to);
+
+  /// Tab tampilan daftar per tanggal.
+  ///
+  /// In id, this message translates to:
+  /// **'Harian'**
+  String get periodViewDaily;
+
+  /// Tab tampilan kalender periode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalender'**
+  String get periodViewCalendar;
+
+  /// Tombol catat transaksi pada tanggal terpilih di Kalender.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat di tanggal ini'**
+  String get calendarAddOnDay;
+
+  /// Tanggal terpilih di Kalender tanpa transaksi.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada transaksi di tanggal ini.'**
+  String get calendarDayEmpty;
+
+  /// Label pembaca layar kotak tanggal Kalender.
+  ///
+  /// In id, this message translates to:
+  /// **'{date}: masuk {income}, keluar {expense}'**
+  String calendarCellLabel(String date, String income, String expense);
 }
 
 class _AppLocalizationsDelegate

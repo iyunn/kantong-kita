@@ -19,6 +19,7 @@ import 'package:kantong_kita/features/settings/application/settings_providers.da
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_calendar_view.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_day_list.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
@@ -64,6 +65,9 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
   /// Diisi di [build] dari awal bulan yang sudah dimuat.
   late TransactionMonth _month;
   bool _leaving = false;
+
+  /// Harian | Kalender (Tahap 2d-2c-2) — tetap saat ganti periode.
+  PeriodView _view = PeriodView.daily;
 
   WalletMonth get _key => (walletId: widget.walletId, month: _month);
 
@@ -179,60 +183,14 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
         ],
       ),
       body: wallet != null && transactions != null && categories.hasValue
-          ? TransactionDayList(
-              listKey: WalletDetailScreen.listKey,
-              transactions: transactions,
+          ? _buildBody(
+              context,
+              wallet: wallet,
+              balance: value!.balanceOf(wallet),
               wallets: all,
+              transactions: transactions,
               categories: categories.requireValue,
-              walletId: wallet.id,
-              onRefresh: _refresh,
-              header: [
-                _BalanceCard(wallet: wallet, balance: value!.balanceOf(wallet)),
-                MonthSwitcher(
-                  previousKey: WalletDetailScreen.previousMonthKey,
-                  nextKey: WalletDetailScreen.nextMonthKey,
-                  titleKey: WalletDetailScreen.monthTitleKey,
-                  month: _month,
-                  onPrevious: () => _shiftMonth(-1),
-                  onNext: _isCurrentMonth ? null : () => _shiftMonth(1),
-                ),
-                _FlowSummary(
-                  flow: WalletFlow.of(transactions, wallet.id),
-                  opening: opening,
-                ),
-                // Statistik (Tahap 2d-2b-2): grafik saldo harian + donat
-                // pengeluaran per kategori.
-                if (opening.value case final openingBalance?)
-                  WalletBalanceChart(
-                    points: dailyBalances(
-                      opening: openingBalance,
-                      transactions: transactions,
-                      walletId: wallet.id,
-                      month: _month,
-                      today: CalendarDate.today(),
-                    ),
-                  ),
-                WalletCategoryBreakdown(
-                  shares: expenseByCategory(
-                    transactions,
-                    walletId: wallet.id,
-                    categoryById: _categoryById(
-                      categories.requireValue,
-                      transactions,
-                    ),
-                  ),
-                ),
-              ],
-              empty: Padding(
-                key: WalletDetailScreen.emptyKey,
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-                child: Text(
-                  l10n.transactionsEmptyMonth,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.tokens.colors.textSecondary),
-                ),
-              ),
+              opening: opening,
             )
           : failed
           ? Center(
@@ -244,6 +202,91 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
               ),
             )
           : const Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context, {
+    required Wallet wallet,
+    required Money balance,
+    required List<Wallet> wallets,
+    required List<Transaction> transactions,
+    required List<Category> categories,
+    required AsyncValue<Money> opening,
+  }) {
+    final l10n = context.l10n;
+    final header = <Widget>[
+      _BalanceCard(wallet: wallet, balance: balance),
+      MonthSwitcher(
+        previousKey: WalletDetailScreen.previousMonthKey,
+        nextKey: WalletDetailScreen.nextMonthKey,
+        titleKey: WalletDetailScreen.monthTitleKey,
+        month: _month,
+        onPrevious: () => _shiftMonth(-1),
+        onNext: _isCurrentMonth ? null : () => _shiftMonth(1),
+      ),
+      PeriodViewTabs(
+        view: _view,
+        onChanged: (view) => setState(() => _view = view),
+      ),
+      _FlowSummary(
+        flow: WalletFlow.of(transactions, wallet.id),
+        opening: opening,
+      ),
+    ];
+
+    if (_view == PeriodView.calendar) {
+      return TransactionCalendarList(
+        listKey: WalletDetailScreen.listKey,
+        period: _month,
+        transactions: transactions,
+        wallets: wallets,
+        categories: categories,
+        walletId: wallet.id,
+        onRefresh: _refresh,
+        header: header,
+      );
+    }
+
+    return TransactionDayList(
+      listKey: WalletDetailScreen.listKey,
+      transactions: transactions,
+      wallets: wallets,
+      categories: categories,
+      walletId: wallet.id,
+      onRefresh: _refresh,
+      header: [
+        ...header,
+        // Statistik (Tahap 2d-2b-2): grafik saldo harian + donat
+        // pengeluaran per kategori — hanya di tampilan Harian.
+        if (opening.value case final openingBalance?)
+          WalletBalanceChart(
+            points: dailyBalances(
+              opening: openingBalance,
+              transactions: transactions,
+              walletId: wallet.id,
+              month: _month,
+              today: CalendarDate.today(),
+            ),
+          ),
+        WalletCategoryBreakdown(
+          shares: expenseByCategory(
+            transactions,
+            walletId: wallet.id,
+            categoryById: _categoryById(categories, transactions),
+          ),
+        ),
+      ],
+      empty: Padding(
+        key: WalletDetailScreen.emptyKey,
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+        child: Text(
+          l10n.transactionsEmptyMonth,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: context.tokens.colors.textSecondary),
+        ),
+      ),
     );
   }
 }

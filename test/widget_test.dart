@@ -42,6 +42,7 @@ import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_calendar_view.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_day_list.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_form_screen.dart';
 import 'package:kantong_kita/features/transactions/presentation/transactions_screen.dart';
@@ -874,6 +875,51 @@ void main() {
         affectsBalance: affectsBalance,
       );
     }
+
+    testWidgets('halaman kantong › Kalender: dilihat dari kantong, catat '
+        'langsung di kantong ini', (tester) async {
+      final transactions = FakeTransactionRepository(wallets: wallets)
+        ..stored.addAll([
+          tx(
+            'i1',
+            TransactionType.income,
+            amount: 100000,
+            categoryId: 'x',
+            hour: 8,
+          ),
+          tx(
+            't1',
+            TransactionType.transfer,
+            amount: 50000,
+            toWalletId: 'w2',
+            fee: 2500,
+            hour: 10,
+          ),
+        ]);
+      final today = CalendarDate.today();
+      tallScreen(tester);
+      await openPockets(tester, transactions: transactions);
+      await tapAndSettle(tester, find.text('BCA'));
+      await tapAndSettle(
+        tester,
+        find.byKey(PeriodViewKeys.tab(PeriodView.calendar)),
+      );
+
+      expect(textIn(tester, TransactionCalendarKeys.income(today)), '100rb');
+      expect(textIn(tester, TransactionCalendarKeys.expense(today)), '52,5rb');
+      // Hari ini terpilih otomatis → daftarnya di bawah kalender.
+      expect(find.byKey(TransactionListKeys.row('i1')), findsOneWidget);
+      expect(find.byKey(TransactionListKeys.row('t1')), findsOneWidget);
+      // Grafik & donat hanya di Harian.
+      expect(find.byKey(WalletStatsKeys.donut), findsNothing);
+
+      await tapAndSettle(tester, find.byKey(TransactionCalendarKeys.addOnDay));
+      final form = tester.widget<TransactionFormScreen>(
+        find.byType(TransactionFormScreen),
+      );
+      expect(form.initialDate, today);
+      expect(form.initialWalletId, 'w1');
+    });
 
     testWidgets('ketuk kantong → halaman kantong: ringkasan bulan & transfer '
         'berarah', (tester) async {
@@ -2522,6 +2568,88 @@ void main() {
         )
         .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
         .join('|');
+
+    testWidgets('Kalender: masuk/keluar per tanggal, ketuk → daftar hari itu, '
+        'catat di tanggal itu', (tester) async {
+      final d = TransactionMonth.of(CalendarDate.today()).first;
+      transactions.stored.addAll([
+        tx(
+          'in1',
+          TransactionType.income,
+          d,
+          8,
+          0,
+          amount: 150000,
+          categoryId: 'salary',
+        ),
+        tx(
+          'ex1',
+          TransactionType.expense,
+          d,
+          9,
+          0,
+          amount: 1200000,
+          categoryId: 'fuel',
+        ),
+      ]);
+      await openList(tester);
+      await tapAndSettle(
+        tester,
+        find.byKey(PeriodViewKeys.tab(PeriodView.calendar)),
+      );
+
+      expect(find.byKey(TransactionCalendarKeys.grid), findsOneWidget);
+      String cellText(Key key) => tester.widget<Text>(find.byKey(key)).data!;
+      expect(cellText(TransactionCalendarKeys.income(d)), '150rb');
+      expect(cellText(TransactionCalendarKeys.expense(d)), '1,2jt');
+      // Ringkasan periode tetap tampil di atas kalender.
+      expect(textOf(tester, TransactionsScreenKeys.expense), 'Rp1.200.000');
+
+      // Tanggal kosong → pesan.
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionCalendarKeys.cell(d.addDays(1))),
+      );
+      expect(find.byKey(TransactionCalendarKeys.dayEmpty), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('in1')), findsNothing);
+
+      await tapAndSettle(tester, find.byKey(TransactionCalendarKeys.cell(d)));
+      expect(find.byKey(TransactionsScreenKeys.row('in1')), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('ex1')), findsOneWidget);
+      expect(find.byKey(TransactionCalendarKeys.dayEmpty), findsNothing);
+
+      await tapAndSettle(tester, find.byKey(TransactionCalendarKeys.addOnDay));
+      final form = tester.widget<TransactionFormScreen>(
+        find.byType(TransactionFormScreen),
+      );
+      expect(form.initialDate, d);
+      expect(form.initialWalletId, isNull);
+      expect(find.byKey(TransactionFormKeys.dayKey(d)), findsOneWidget);
+    });
+
+    testWidgets('Kalender tetap terpilih saat ganti periode; Harian kembali', (
+      tester,
+    ) async {
+      await openList(tester);
+      await tapAndSettle(
+        tester,
+        find.byKey(PeriodViewKeys.tab(PeriodView.calendar)),
+      );
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionsScreenKeys.previousMonth),
+      );
+      expect(find.byKey(TransactionCalendarKeys.grid), findsOneWidget);
+      // Bulan lalu: tanggal terpilih = hari terakhir periode (bukan depan).
+      expect(find.byKey(TransactionCalendarKeys.addOnDay), findsOneWidget);
+
+      await tapAndSettle(
+        tester,
+        find.byKey(PeriodViewKeys.tab(PeriodView.daily)),
+      );
+      expect(find.byKey(TransactionCalendarKeys.grid), findsNothing);
+      expect(find.byKey(TransactionsScreenKeys.empty), findsOneWidget);
+    });
 
     testWidgets('awal bulan 25 → periode 25 s.d. 24, rentang tampil', (
       tester,
