@@ -11,6 +11,7 @@ import 'package:kantong_kita/core/widgets/amount_text.dart';
 import 'package:kantong_kita/core/widgets/empty_state.dart';
 import 'package:kantong_kita/features/categories/application/category_providers.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
+import 'package:kantong_kita/features/settings/application/settings_providers.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
@@ -45,13 +46,17 @@ abstract final class TransactionsScreenKeys {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  TransactionMonth _month = TransactionMonth.of(CalendarDate.today());
+  /// 0 = periode berjalan, 1 = sebelumnya, … — tetap di periode berjalan
+  /// walau awal bulan diubah di Pengaturan (Tahap 2d-2c-1).
+  int _back = 0;
 
-  bool get _isCurrentMonth =>
-      _month.compareTo(TransactionMonth.of(CalendarDate.today())) >= 0;
+  /// Diisi di [build] dari awal bulan yang sudah dimuat.
+  late TransactionMonth _month;
+
+  bool get _isCurrentMonth => _back == 0;
 
   void _shiftMonth(int delta) =>
-      setState(() => _month = delta < 0 ? _month.previous : _month.next);
+      setState(() => _back = _back - delta < 0 ? 0 : _back - delta);
 
   Future<void> _refresh() async {
     ref
@@ -69,6 +74,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final startDay = watchMonthStartDay(ref);
+    if (startDay == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    _month = TransactionMonth.of(
+      CalendarDate.today(),
+      startDay: startDay,
+    ).shifted(-_back);
     final month = ref.watch(monthTransactionsProvider(_month));
     final overview = ref.watch(walletOverviewProvider);
     final categories = ref.watch(categoriesProvider);

@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 /// Saldo kantong pada akhir satu tanggal.
 typedef DailyBalance = ({CalendarDate day, Money balance});
 
-/// Saldo akhir tiap tanggal dalam [month] untuk grafik saldo (Tahap 2d-2b-2):
-/// mulai dari [opening] (saldo akhir hari sebelum tanggal 1), ditambah arus
+/// Saldo akhir tiap tanggal dalam periode [month] untuk grafik saldo (Tahap 2d-2b-2):
+/// mulai dari [opening] (saldo akhir hari sebelum periode dimulai), ditambah arus
 /// kantong ([WalletFlow.movement]) hari demi hari. Bulan berjalan berhenti di
 /// [today] (hari depan belum terjadi).
 List<DailyBalance> dailyBalances({

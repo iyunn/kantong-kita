@@ -5,6 +5,7 @@ import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/categories/domain/category_repository.dart';
 import 'package:kantong_kita/features/onboarding/domain/onboarding_repository.dart';
+import 'package:kantong_kita/features/settings/domain/settings_repository.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_repository.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
@@ -41,6 +42,26 @@ class FakeOnboardingRepository implements OnboardingRepository {
     seededCategories = categories;
     onSeed?.call(groupNames);
     onboarded = true;
+  }
+}
+
+/// Pengaturan akun palsu. [saveFailure] membuat simpan gagal.
+class FakeSettingsRepository implements SettingsRepository {
+  FakeSettingsRepository({this.startDay = 1});
+
+  int startDay;
+  RepositoryFailure? saveFailure;
+  final saved = <int>[];
+
+  @override
+  Future<int> monthStartDay() async => startDay;
+
+  @override
+  Future<void> setMonthStartDay(int day) async {
+    final failure = saveFailure;
+    if (failure != null) throw RepositoryException(failure);
+    saved.add(day);
+    startDay = day;
   }
 }
 

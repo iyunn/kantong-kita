@@ -4,10 +4,17 @@ import 'package:kantong_kita/app/l10n/l10n.dart';
 import 'package:kantong_kita/app/l10n/language_providers.dart';
 import 'package:kantong_kita/app/theme/app_icons.dart';
 import 'package:kantong_kita/app/theme/app_tokens.dart';
+import 'package:kantong_kita/core/data/repository_exception.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/auth/application/auth_providers.dart';
+import 'package:kantong_kita/features/settings/application/settings_providers.dart';
+import 'package:kantong_kita/features/settings/month_start_sheet.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/period_labels.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pengaturan: bahasa (disimpan per HP — D-17) dan akun (keluar).
+/// Pengaturan: bahasa (disimpan per HP — D-17), awal bulan (per akun, di
+/// server — Tahap 2d-2c-1) dan akun (keluar).
 /// Tampilan & editor tema menyusul di Tahap 6a.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -15,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
   static Key languageKey(AppLanguage language) =>
       Key('settings.language.${language.name}');
   static const signOutKey = Key('settings.signOut');
+  static const monthStartKey = Key('settings.monthStart');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,6 +64,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
+          _SectionLabel(l10n.settingsPeriod),
+          const Card(clipBehavior: Clip.antiAlias, child: _MonthStartTile()),
+          const SizedBox(height: 24),
           _SectionLabel(l10n.settingsAccount),
           Card(
             clipBehavior: Clip.antiAlias,
@@ -85,6 +96,82 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Awal bulan: "Tanggal 28 · Sekarang: Januari 2027 (28 Des – 27 Jan)".
+class _MonthStartTile extends ConsumerStatefulWidget {
+  const _MonthStartTile();
+
+  @override
+  ConsumerState<_MonthStartTile> createState() => _MonthStartTileState();
+}
+
+class _MonthStartTileState extends ConsumerState<_MonthStartTile> {
+  bool _saving = false;
+
+  Future<void> _pick(int current) async {
+    final picked = await showMonthStartSheet(context, current: current);
+    if (picked == null || picked == current || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    setState(() => _saving = true);
+    try {
+      await ref.read(settingsRepositoryProvider).setMonthStartDay(picked);
+      ref.invalidate(monthStartDayProvider);
+    } on RepositoryException catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              e.failure == RepositoryFailure.network
+                  ? l10n.errorNetwork
+                  : l10n.errorSaveFailed,
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final day = ref.watch(monthStartDayProvider);
+    final current = day.value;
+    final period = current == null
+        ? null
+        : TransactionMonth.of(CalendarDate.today(), startDay: current);
+    return ListTile(
+      key: SettingsScreen.monthStartKey,
+      enabled: current != null && !_saving,
+      title: Text(l10n.settingsMonthStart),
+      subtitle: period == null
+          ? null
+          : Text(
+              l10n.settingsMonthStartCurrent(
+                periodName(context, period),
+                periodRange(context, period),
+              ),
+            ),
+      trailing: _saving
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : current == null
+          ? (day.hasError
+                ? IconButton(
+                    tooltip: l10n.retry,
+                    onPressed: () => ref.invalidate(monthStartDayProvider),
+                    icon: const TokenIcon(AppIcon.warning),
+                  )
+                : null)
+          : Text(l10n.settingsMonthStartValue(current)),
+      onTap: current == null ? null : () => _pick(current),
     );
   }
 }

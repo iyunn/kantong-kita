@@ -1081,5 +1081,54 @@
         "type": "String"
       }
     }
+  },
+  "settingsPeriod": "Periode bulan",
+  "@settingsPeriod": {
+    "description": "Judul bagian periode bulan di Pengaturan."
+  },
+  "settingsMonthStart": "Awal bulan",
+  "@settingsMonthStart": {
+    "description": "Baris pengaturan tanggal mulai periode bulan."
+  },
+  "settingsMonthStartValue": "Tanggal {day}",
+  "@settingsMonthStartValue": {
+    "description": "Nilai awal bulan, mis. Tanggal 25.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMonthStartCurrent": "Sekarang: {name} ({range})",
+  "@settingsMonthStartCurrent": {
+    "description": "Contoh periode berjalan di bawah baris Awal bulan.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMonthStartSheetTitle": "Bulan dimulai tanggal",
+  "@settingsMonthStartSheetTitle": {
+    "description": "Judul lembar pilihan tanggal mulai periode."
+  },
+  "settingsMonthStartInfo": "Periode dinamai menurut bulan akhirnya. Contoh: mulai tanggal 25 → \"Desember\" = 25 Nov – 24 Des. Tanggal 1 = bulan kalender biasa.",
+  "@settingsMonthStartInfo": {
+    "description": "Penjelasan cara kerja awal bulan."
+  },
+  "periodRange": "{from} – {to}",
+  "@periodRange": {
+    "description": "Rentang tanggal periode, mis. 28 Nov – 27 Des.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   }
 }

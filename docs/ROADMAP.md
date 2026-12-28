@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b-1 ✅; 2d-2b-2 (grafik saldo + per kategori) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b ✅ (halaman per kantong); 2d-2c-1 🔄 (awal bulan bisa diatur); dua versi: web untuk iPhone + APK offline untuk Android (D-51); semua fitur disiapkan untuk offline (D-50); 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -464,7 +464,7 @@ Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik
 - Kantong dihapus dari form ubah → halaman kantong menutup sendiri
 **STOP**
 
-##### 2d-2b-2 — Grafik saldo + pengeluaran per kategori (Fillian 28 Des) 🚧 menunggu analyze/test Fillian
+##### 2d-2b-2 — Grafik saldo + pengeluaran per kategori (Fillian 28 Des) ✅ 28 Des (`ca23897`)
 - **Grafik saldo harian**: garis + area tipis, saldo akhir tiap tanggal (saldo awal bulan + arus kantong per hari;
   bulan berjalan berhenti di hari ini); sumbu saldo tertinggi/terendah ringkas (Rp2,5jt), tanggal 1·8·15·22·29;
   **sentuh/geser jari** = tanggal & saldo hari itu di judul kartu (lepas = kembali ke hari terakhir)
@@ -476,7 +476,19 @@ Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik
   (label grafik & sentuh, persen, urutan, buka rincian)
 **STOP**
 
-#### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2b
+#### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 & 28 Des) 🔄
+Keputusan 28 Des: periode dinamai menurut **bulan akhirnya** (awal 28 → "Des" = 28 Nov–27 Des); tab **di bawah
+judul bulan**; ketuk tanggal di Kalender → **daftar hari itu di bawah**; minggu mulai **Senin**.
+- **2d-2c-1** 🔄 — awal bulan bisa diatur: kolom `user_settings.month_start_day` (1–28, D-52), Lainnya › Pengaturan ›
+  Periode bulan (lembar pilih 1–28 + penjelasan), `TransactionMonth` dengan awal periode, rentang tampil di bawah
+  nama bulan bila awal ≠ 1; tab Transaksi & halaman kantong ikut. Test: unit periode (pergantian tahun, Februari,
+  sebelum/sesudah tanggal awal), widget (pilih & simpan, gagal simpan, daftar mengikuti periode), SQL
+  `month_start_day.sql` (bawaan, batas, RLS). **STOP**
+- **2d-2c-2** ⬜ — tab Harian | Kalender | Bulanan; Kalender grid mulai Senin, total masuk/keluar per tanggal, ketuk
+  tanggal → daftar hari itu di bawah + "＋ catat di tanggal itu". **STOP**
+- **2d-2c-3** ⬜ — Bulanan: ‹ tahun ›, periode-periode setahun, periode berjalan dirinci per minggu. **STOP**
+
+Rencana awal (27 Des):
 - Tab di bawah judul bulan: **Harian** (daftar sekarang) · **Kalender** (grid sebulan, total masuk/keluar per
   tanggal, ketuk tanggal → transaksinya) · **Bulanan** (bulan-bulan dalam setahun, bulan berjalan dirinci per minggu)
 - **Awal bulan bisa diatur** (mis. tanggal 28, seperti periode gajian) — pengaturan di Lainnya; ringkasan, daftar,
@@ -545,9 +557,15 @@ Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik
 
 ## Tahap 8a — Fase 2: offline + sinkron ⬜
 drift (D-03) sebagai sumber data UI + sinkron ke Supabase yang sama (ARCHITECTURE §6); repository diganti (D-34).
+Target (Fillian 28 Des, D-50): APK berjalan penuh tanpa internet; semua aturan di ARCHITECTURE §6 "Aturan server yang
+disalin ke drift" punya padanan lokal + test yang sama.
 
 ## Tahap 8b — Fase 2: APK Android ⬜
 Android SDK (lokal atau CI), target API 37 (D-29), `applicationId` `id.kantongkita.app` (D-21), keystore (D-24), notifikasi & biometrik (D-11).
+Checklist yang sudah ketahuan (cek 28 Des): izin `INTERNET` di `AndroidManifest.xml` utama (sekarang hanya di debug);
+`applicationId` masih `id.kantongkita.kantong_kita` → ganti ke `id.kantongkita.app` **sebelum** pemasangan pertama;
+nama app masih `kantong_kita`; ikon masih bawaan Flutter; signing masih debug → keystore; Android SDK + JDK belum
+terpasang di laptop & komputer kantor. Versi web (Tahap 7) tetap jalan untuk iPhone (D-51).
 
 ## Tahap 9 — Store ⏸
 Keputusan Fillian. Checklist: STORE-COMPLIANCE §1–§3, §5. Sebelum ada pengguna lain: **SMTP sendiri** untuk email Auth (STORE-COMPLIANCE X5).

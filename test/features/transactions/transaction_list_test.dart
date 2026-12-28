@@ -74,6 +74,54 @@ void main() {
     expect(jan.compareTo(const TransactionMonth(2026, 12)), greaterThan(0));
   });
 
+  test('periode dengan awal bulan: dinamai bulan akhirnya', () {
+    const dec = TransactionMonth(2026, 12, startDay: 28);
+    expect(dec.first, CalendarDate(2026, 11, 28));
+    expect(dec.last, CalendarDate(2026, 12, 27));
+    expect(dec.previous, const TransactionMonth(2026, 11, startDay: 28));
+    expect(dec.next.first, CalendarDate(2026, 12, 28));
+    expect(dec.next.last, CalendarDate(2027, 1, 27));
+
+    // Tanggal sebelum awal → periode bulan itu; sesudahnya → bulan depan.
+    expect(TransactionMonth.of(CalendarDate(2026, 12, 27), startDay: 28), dec);
+    expect(
+      TransactionMonth.of(CalendarDate(2026, 12, 28), startDay: 28),
+      const TransactionMonth(2027, 1, startDay: 28),
+    );
+    expect(
+      TransactionMonth.of(CalendarDate(2026, 12, 31), startDay: 28),
+      const TransactionMonth(2027, 1, startDay: 28),
+    );
+
+    // Januari dengan awal 15 → 15 Des tahun lalu s.d. 14 Jan.
+    const jan = TransactionMonth(2027, 1, startDay: 15);
+    expect(jan.first, CalendarDate(2026, 12, 15));
+    expect(jan.last, CalendarDate(2027, 1, 14));
+    expect(jan.contains(CalendarDate(2026, 12, 15)), isTrue);
+    expect(jan.contains(CalendarDate(2027, 1, 15)), isFalse);
+
+    // Maret dengan awal 28: 28 Feb s.d. 27 Mar (Februari pendek aman).
+    const mar = TransactionMonth(2027, 3, startDay: 28);
+    expect(mar.first, CalendarDate(2027, 2, 28));
+
+    // Awal tanggal 1 = bulan kalender (perilaku lama).
+    expect(
+      TransactionMonth.of(CalendarDate(2026, 12, 31)),
+      const TransactionMonth(2026, 12),
+    );
+    expect(const TransactionMonth(2026, 12).last, CalendarDate(2026, 12, 31));
+
+    // Geser beberapa periode.
+    expect(dec.shifted(-12), const TransactionMonth(2025, 12, startDay: 28));
+    expect(dec.shifted(1), dec.next);
+    expect(dec.shifted(0), dec);
+    expect(
+      const TransactionMonth(2026, 12) == dec,
+      isFalse,
+      reason: 'awal berbeda = periode berbeda (kunci provider)',
+    );
+  });
+
   test('arus satu kantong: transfer keluar + biaya, masuk, penyesuaian', () {
     final flow = WalletFlow.of([
       _tx('a', TransactionType.income, d1, 8, amount: 100000),

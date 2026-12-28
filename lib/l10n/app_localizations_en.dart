@@ -1056,4 +1056,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String walletChartPoint(String date, String balance) {
     return '$date · $balance';
   }
+
+  @override
+  String get settingsPeriod => 'Monthly period';
+
+  @override
+  String get settingsMonthStart => 'Month starts on';
+
+  @override
+  String settingsMonthStartValue(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String settingsMonthStartCurrent(String name, String range) {
+    return 'Now: $name ($range)';
+  }
+
+  @override
+  String get settingsMonthStartSheetTitle => 'Month starts on day';
+
+  @override
+  String get settingsMonthStartInfo =>
+      'A period is named after the month it ends in. Example: starting on the 25th → \"December\" = 25 Nov – 24 Dec. Day 1 = the normal calendar month.';
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
 }

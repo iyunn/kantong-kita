@@ -388,5 +388,12 @@
   "walletChartTitle": "Daily balance",
   "walletCategoryTitle": "Spending by category",
   "walletCategoryEmpty": "No spending yet",
-  "walletChartPoint": "{date} · {balance}"
+  "walletChartPoint": "{date} · {balance}",
+  "settingsPeriod": "Monthly period",
+  "settingsMonthStart": "Month starts on",
+  "settingsMonthStartValue": "Day {day}",
+  "settingsMonthStartCurrent": "Now: {name} ({range})",
+  "settingsMonthStartSheetTitle": "Month starts on day",
+  "settingsMonthStartInfo": "A period is named after the month it ends in. Example: starting on the 25th → \"December\" = 25 Nov – 24 Dec. Day 1 = the normal calendar month.",
+  "periodRange": "{from} – {to}"
 }

@@ -560,3 +560,23 @@ irisan berwarna sama; label grafik di judul kartu (tidak menutupi garis); `Custo
 harian dihitung di app dari saldo awal bulan (RPC `wallet_balance_on`) + arus per hari — konsisten dengan saldo akhir
 bulan di ringkasan. Cek regresi: hanya halaman kantong yang berubah; daftar riwayat & ringkasan tidak disentuh.
 
+Hasil 2d-2b-2: lolos, deploy & push (`ca23897`).
+
+Keputusan Fillian (28 Des): pilihan A — tetap lanjut Fase 1 sesuai roadmap, offline + APK tetap Tahap 8, tapi semua
+fitur disiapkan agar nanti berjalan lokal tanpa internet (D-50). Dibuat daftar aturan server yang wajib disalin ke drift
+(ARCHITECTURE §6). Hitungan baru ditulis sebagai fungsi domain Dart murni (seperti statistik halaman kantong).
+
+Keputusan Fillian (28 Des): **dua versi** — web online tetap untuk iPhone sambil dicari cara lain, APK offline untuk
+Android (D-51). Checklist APK yang sudah ketahuan dicatat di ROADMAP 8b.
+
+## 2026-12-28 — Tahap 2d-2c-1: awal bulan bisa diatur
+
+Keputusan Fillian: periode dinamai menurut bulan akhirnya ("Des" = 28 Nov–27 Des); tab di bawah judul bulan; ketuk
+tanggal → daftar di bawah; minggu mulai Senin (dua yang terakhir untuk 2d-2c-2). Pilihan Claude (bisa diubah):
+rentang 1–28 agar Februari aman; disimpan per akun di `user_settings` (sama di semua HP, bukan per HP seperti
+bahasa); letaknya Lainnya › Pengaturan › Periode bulan dengan lembar angka 1–28; nama bulan tetap + rentang kecil di
+bawahnya bila awal ≠ 1; layar mengingat "berapa periode mundur" sehingga tetap di periode berjalan saat awal diubah.
+Hitungan periode di Dart (D-50); CHECK baru dicatat di daftar aturan server. Cek regresi: awal 1 = perilaku lama
+persis (test lama tidak berubah); `TransactionMonth` kini membedakan awal periode sebagai kunci provider; semua 10
+uji SQL lolos lokal.
+

@@ -3,28 +3,58 @@ import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bulan kalender untuk daftar transaksi (Tahap 2d-2a).
+/// Periode "bulan" untuk daftar & statistik (Tahap 2d-2a, awal bulan bisa
+/// diatur sejak 2d-2c-1).
+///
+/// [startDay] = tanggal mulai periode (1–28, pengaturan Lainnya › Pengaturan).
+/// Periode **dinamai menurut bulan akhirnya** (keputusan Fillian 28 Des, gaya
+/// Money Manager): awal tanggal 28 → "Des 2026" = 28 Nov–27 Des. Awal tanggal 1
+/// = bulan kalender biasa.
 @immutable
 class TransactionMonth implements Comparable<TransactionMonth> {
-  const TransactionMonth(this.year, this.month)
-    : assert(month >= 1 && month <= 12, 'month 1–12');
+  const TransactionMonth(this.year, this.month, {this.startDay = 1})
+    : assert(month >= 1 && month <= 12, 'month 1–12'),
+      assert(startDay >= 1 && startDay <= 28, 'startDay 1–28');
 
-  factory TransactionMonth.of(CalendarDate date) =>
-      TransactionMonth(date.year, date.month);
+  /// Periode yang memuat [date].
+  factory TransactionMonth.of(CalendarDate date, {int startDay = 1}) {
+    if (startDay == 1 || date.day < startDay) {
+      return TransactionMonth(date.year, date.month, startDay: startDay);
+    }
+    // Sudah lewat tanggal mulai → periode bulan berikutnya.
+    return TransactionMonth(date.year, date.month, startDay: startDay).next;
+  }
 
   final int year;
   final int month;
+  final int startDay;
 
-  CalendarDate get first => CalendarDate(year, month, 1);
-  CalendarDate get last => first.lastOfMonth;
+  CalendarDate get first => startDay == 1
+      ? CalendarDate(year, month, 1)
+      : CalendarDate(_previousYear, _previousMonth, startDay);
 
-  TransactionMonth get previous => month == 1
-      ? TransactionMonth(year - 1, 12)
-      : TransactionMonth(year, month - 1);
+  CalendarDate get last => startDay == 1
+      ? CalendarDate(year, month, 1).lastOfMonth
+      : CalendarDate(year, month, startDay - 1);
+
+  int get _previousYear => month == 1 ? year - 1 : year;
+  int get _previousMonth => month == 1 ? 12 : month - 1;
+
+  bool contains(CalendarDate date) =>
+      !date.isBefore(first) && !date.isAfter(last);
+
+  TransactionMonth get previous =>
+      TransactionMonth(_previousYear, _previousMonth, startDay: startDay);
 
   TransactionMonth get next => month == 12
-      ? TransactionMonth(year + 1, 1)
-      : TransactionMonth(year, month + 1);
+      ? TransactionMonth(year + 1, 1, startDay: startDay)
+      : TransactionMonth(year, month + 1, startDay: startDay);
+
+  /// Bergeser [periods] periode (negatif = mundur).
+  TransactionMonth shifted(int periods) {
+    final index = year * 12 + (month - 1) + periods;
+    return TransactionMonth(index ~/ 12, index % 12 + 1, startDay: startDay);
+  }
 
   @override
   int compareTo(TransactionMonth other) =>
@@ -32,13 +62,18 @@ class TransactionMonth implements Comparable<TransactionMonth> {
 
   @override
   bool operator ==(Object other) =>
-      other is TransactionMonth && other.year == year && other.month == month;
+      other is TransactionMonth &&
+      other.year == year &&
+      other.month == month &&
+      other.startDay == startDay;
 
   @override
-  int get hashCode => Object.hash(year, month);
+  int get hashCode => Object.hash(year, month, startDay);
 
   @override
-  String toString() => '$year-${month.toString().padLeft(2, '0')}';
+  String toString() =>
+      '$year-${month.toString().padLeft(2, '0')}'
+      '${startDay == 1 ? '' : '@$startDay'}';
 }
 
 /// Total pemasukan & pengeluaran sekumpulan transaksi.

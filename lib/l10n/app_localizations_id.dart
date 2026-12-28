@@ -1053,4 +1053,32 @@ class AppLocalizationsId extends AppLocalizations {
   String walletChartPoint(String date, String balance) {
     return '$date · $balance';
   }
+
+  @override
+  String get settingsPeriod => 'Periode bulan';
+
+  @override
+  String get settingsMonthStart => 'Awal bulan';
+
+  @override
+  String settingsMonthStartValue(int day) {
+    return 'Tanggal $day';
+  }
+
+  @override
+  String settingsMonthStartCurrent(String name, String range) {
+    return 'Sekarang: $name ($range)';
+  }
+
+  @override
+  String get settingsMonthStartSheetTitle => 'Bulan dimulai tanggal';
+
+  @override
+  String get settingsMonthStartInfo =>
+      'Periode dinamai menurut bulan akhirnya. Contoh: mulai tanggal 25 → \"Desember\" = 25 Nov – 24 Des. Tanggal 1 = bulan kalender biasa.';
+
+  @override
+  String periodRange(String from, String to) {
+    return '$from – $to';
+  }
 }

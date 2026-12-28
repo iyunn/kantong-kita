@@ -2008,6 +2008,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{date} · {balance}'**
   String walletChartPoint(String date, String balance);
+
+  /// Judul bagian periode bulan di Pengaturan.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode bulan'**
+  String get settingsPeriod;
+
+  /// Baris pengaturan tanggal mulai periode bulan.
+  ///
+  /// In id, this message translates to:
+  /// **'Awal bulan'**
+  String get settingsMonthStart;
+
+  /// Nilai awal bulan, mis. Tanggal 25.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal {day}'**
+  String settingsMonthStartValue(int day);
+
+  /// Contoh periode berjalan di bawah baris Awal bulan.
+  ///
+  /// In id, this message translates to:
+  /// **'Sekarang: {name} ({range})'**
+  String settingsMonthStartCurrent(String name, String range);
+
+  /// Judul lembar pilihan tanggal mulai periode.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan dimulai tanggal'**
+  String get settingsMonthStartSheetTitle;
+
+  /// Penjelasan cara kerja awal bulan.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode dinamai menurut bulan akhirnya. Contoh: mulai tanggal 25 → \"Desember\" = 25 Nov – 24 Des. Tanggal 1 = bulan kalender biasa.'**
+  String get settingsMonthStartInfo;
+
+  /// Rentang tanggal periode, mis. 28 Nov – 27 Des.
+  ///
+  /// In id, this message translates to:
+  /// **'{from} – {to}'**
+  String periodRange(String from, String to);
 }
 
 class _AppLocalizationsDelegate

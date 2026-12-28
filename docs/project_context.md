@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-2b-2: grafik saldo harian + donat pengeluaran per kategori di halaman kantong (menunggu analyze/test); 2d-2b-1 halaman per kantong ✅; 2d-2a tab Transaksi + ubah/hapus + tombol kembali HP ✅; berikutnya 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 28 Desember 2026 — Tahap 2d-2c-1 awal bulan bisa diatur (Pengaturan › Periode bulan, D-52); dua versi web (iPhone) + APK offline (Android) (D-51); Tahap 2d-2b ✅ halaman per kantong (ringkasan, riwayat, Sesuaikan saldo, grafik saldo, per kategori); keputusan D-50: semua fitur disiapkan untuk offline (APK tanpa internet di Tahap 8); 2d-2b-1 halaman per kantong ✅; 2d-2a tab Transaksi + ubah/hapus + tombol kembali HP ✅; berikutnya 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 
@@ -27,7 +27,7 @@ Status: **login email jalan (Tahap 1d); sistem token tema dasar (2a-1); belum ad
 
 - **Login** (Tahap 1d): email + password Supabase Auth, sesi tersimpan, keluar; pesan error (password salah, belum konfirmasi, terlalu banyak percobaan, tanpa koneksi). Akun hanya dibuat lewat dashboard; **pendaftaran publik dimatikan** (dicek: API signup ditolak). Teks dari ARB id/en (2a-3); tampilan dari token tema (2a-1).
 - **Menu bawah** (Tahap 2a-4a): Beranda · Transaksi · ＋ · Laporan · Lainnya lewat go_router + guard login; label selalu tampil (gaya Bank Jago), menu aktif ungu tanpa latar pil; ＋ 60dp mengapung melewati garis atas menu. **Tarik ke bawah** di halaman menu = muat ulang app (versi terbaru dari Vercel), sesi & bahasa tetap. Transaksi/Laporan masih "Segera hadir"; ＋ membuka halaman penuh **Catat transaksi** (2d-1e: baris tanggal mingguan SEN…MIN bergaya kartu berpita, Keluar/Masuk/Transfer, lalu satu baris kolom isian yang menampilkan kolom aktif saja — Nominal, Kategori | Tag nonaktif, Kantong, Catatan — digeser/titik penanda untuk pindah; area input bawah mengikuti kolom aktif — keypad kalkulator yang mengisi ruang, kartu kategori → kartu sub, kartu kantong, tombol Simpan untuk Catatan). Penyesuaian saldo belum punya pintu masuk (nanti di halaman per kantong).
-- **Lainnya** (Tahap 2a-4b): kotak Anggaran/Berulang/Utang/Target ("Segera hadir") + Pengaturan (bahasa, email, Keluar) + Tentang (versi, Lisensi).
+- **Lainnya** (Tahap 2a-4b): kotak Anggaran/Berulang/Utang/Target ("Segera hadir") + Pengaturan (bahasa per HP; **awal bulan** 1–28 per akun — periode dinamai bulan akhirnya, mis. awal 28 → "Des" = 28 Nov–27 Des, berlaku di tab Transaksi & halaman kantong; email, Keluar) + Tentang (versi, Lisensi).
 - Layar sementara "Beranda" (nama app + email) — Beranda asli di Tahap 2d.
 - **Tema token** (Tahap 2a-1): registri peran warna + bentuk + tipografi, preset Midnight (gelap) & Daylight (terang), tema awal ikut HP, semua komponen Material dasar dibangun dari token (flat). JSON profil tema siap untuk editor 6a. Font Space Grotesk (judul & angka) + Plus Jakarta Sans (isi) dibundel; ikon app Phosphor (font dibundel sendiri) lewat `AppIcon`, ketebalan dari token (2a-2).
 - **Bahasa** (Tahap 2a-3): Indonesia + Inggris lewat ARB; bahasa awal ikut HP (HP Inggris → Inggris, lainnya → Indonesia); pilihan disimpan per HP. Pemilih bahasa menyusul di Pengaturan (2a-4).
@@ -53,6 +53,7 @@ Migrasi yang sudah di-push (`npx supabase db push --remote`):
 | `20261227000300_balances.sql` | Di-push 27 Des (2b-2). View saldo `wallet_balances`, `wallet_group_balances`, `balance_totals` (`security_invoker`, hanya baca, D-40) |
 | `20261227000400_include_in_total.sql` | Di-push 27 Des. Kolom `wallets.include_in_total` + trigger arsip → default tidak ikut; total grup & total memakai pilihan ini |
 | `20261227000500_onboarding.sql` | Di-push 27 Des (2c-1). `user_settings.onboarded_at` + RPC `seed_defaults` (grup & kategori bawaan, sekali jalan, D-41) |
+| `20261228000200_month_start_day.sql` | 2d-2c-1. `user_settings.month_start_day` smallint 1–28 bawaan 1 (D-52); uji `supabase/tests/month_start_day.sql` |
 
 Uji: `supabase/tests/onboarding.sql` (7 skenario, lulus di PostgreSQL uji & Supabase) · `supabase/tests/balances.sql` (12 skenario saldo & ikut dijumlah, lulus di PostgreSQL uji Claude & Supabase 27 Des) · `supabase/tests/rls_core.sql` (13 skenario) — **lulus** di Supabase (27 Des) dan di PostgreSQL uji workspace Claude.
 Belum ada: `budgets`, `recurring_rules`, `debts`, `goals`, `theme_profiles`, fungsi laporan (tahap berikutnya).
@@ -84,7 +85,7 @@ lib/features/transactions/    # domain (Transaction, TransactionInput, Transacti
 lib/features/onboarding/      # domain (DefaultCategory 22 bawaan, categoryDisplayName, OnboardingRepository) · data (RPC seed_defaults) · application (onboardingStatusProvider, OnboardingController) · presentation (OnboardingScreen)
 lib/core/data/repository_exception.dart   # RepositoryFailure, guardRepository
 lib/core/marker/                         # marker (emoji / ikon ph:<nama>, D-39), marker_view, marker_color (D-42), marker_picker, marker_color_picker, marker_name_row, marker_labels
-lib/features/settings/        # settings_screen, about_screen, app_version
+lib/features/settings/        # settings_screen, month_start_sheet, about_screen, app_version; domain/data/application: SettingsRepository (awal bulan, user_settings)
 lib/core/config/app_config.dart
 lib/core/platform/reload_app*.dart   # muat ulang app (web: location.reload, lainnya: kosong)
 lib/core/money/                      # currency, money, money_format (formatRupiah…), money_parse (parseRupiahInput), rupiah_input_formatter (titik ribuan saat mengetik)

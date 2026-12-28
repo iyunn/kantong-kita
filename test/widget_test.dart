@@ -36,6 +36,8 @@ import 'package:kantong_kita/features/onboarding/application/onboarding_provider
 import 'package:kantong_kita/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kantong_kita/features/settings/about_screen.dart';
 import 'package:kantong_kita/features/settings/app_version.dart';
+import 'package:kantong_kita/features/settings/application/settings_providers.dart';
+import 'package:kantong_kita/features/settings/month_start_sheet.dart';
 import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
@@ -117,6 +119,7 @@ Widget _app(
   FakeWalletRepository? wallets,
   FakeCategoryRepository? categories,
   FakeTransactionRepository? transactions,
+  FakeSettingsRepository? settings,
 }) => ProviderScope(
   overrides: [
     authRepositoryProvider.overrideWithValue(repo),
@@ -132,6 +135,9 @@ Widget _app(
     ),
     transactionRepositoryProvider.overrideWithValue(
       transactions ?? FakeTransactionRepository(),
+    ),
+    settingsRepositoryProvider.overrideWithValue(
+      settings ?? FakeSettingsRepository(),
     ),
     initialLanguageProvider.overrideWithValue(language),
     languageStoreProvider.overrideWithValue(
@@ -227,6 +233,10 @@ void main() {
       expect(find.text('uji@kantongkita.test'), findsOneWidget);
 
       await _openSettings(tester);
+      // Keluar ada di bagian bawah (di bawah Periode bulan) → gulir dulu agar
+      // tidak tertutup menu bawah.
+      await tester.ensureVisible(find.byKey(SettingsScreen.signOutKey));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(SettingsScreen.signOutKey));
       await tester.pumpAndSettle();
 
@@ -409,6 +419,56 @@ void main() {
 
       expect(find.text('Settings'), findsOneWidget);
       expect(store.saved, AppLanguage.en);
+    });
+
+    testWidgets('Pengaturan › Awal bulan → pilih 28, tersimpan', (
+      tester,
+    ) async {
+      final settings = FakeSettingsRepository();
+      await tester.pumpWidget(_app(repo, settings: settings));
+      await tester.pumpAndSettle();
+      await _openSettings(tester);
+
+      final tile = find.byKey(SettingsScreen.monthStartKey);
+      expect(
+        find.descendant(of: tile, matching: find.text('Tanggal 1')),
+        findsOneWidget,
+      );
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(MonthStartSheetKeys.sheet), findsOneWidget);
+      await tester.tap(find.byKey(MonthStartSheetKeys.day(28)));
+      await tester.pumpAndSettle();
+
+      expect(settings.saved, [28]);
+      expect(find.byKey(MonthStartSheetKeys.sheet), findsNothing);
+      expect(
+        find.descendant(of: tile, matching: find.text('Tanggal 28')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Awal bulan gagal disimpan → pesan, tetap tanggal lama', (
+      tester,
+    ) async {
+      final settings = FakeSettingsRepository(startDay: 5)
+        ..saveFailure = RepositoryFailure.network;
+      await tester.pumpWidget(_app(repo, settings: settings));
+      await tester.pumpAndSettle();
+      await _openSettings(tester);
+
+      final tile = find.byKey(SettingsScreen.monthStartKey);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MonthStartSheetKeys.day(20)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tidak ada koneksi. Coba lagi.'), findsOneWidget);
+      expect(settings.saved, isEmpty);
+      expect(
+        find.descendant(of: tile, matching: find.text('Tanggal 5')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Tentang menampilkan versi & membuka daftar lisensi', (
@@ -2462,6 +2522,62 @@ void main() {
         )
         .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
         .join('|');
+
+    testWidgets('awal bulan 25 → periode 25 s.d. 24, rentang tampil', (
+      tester,
+    ) async {
+      final period = TransactionMonth.of(CalendarDate.today(), startDay: 25);
+      transactions.stored.addAll([
+        tx(
+          'in1',
+          TransactionType.expense,
+          period.first,
+          9,
+          0,
+          amount: 1000,
+          categoryId: 'fuel',
+        ),
+        tx(
+          'out1',
+          TransactionType.expense,
+          period.first.addDays(-1),
+          9,
+          0,
+          amount: 2000,
+          categoryId: 'fuel',
+        ),
+      ]);
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          repo,
+          wallets: wallets,
+          categories: categories,
+          transactions: transactions,
+          settings: FakeSettingsRepository(startDay: 25),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(AppShell.destinationKey(ShellTab.transactions)),
+      );
+
+      expect(find.byKey(MonthSwitcher.rangeKey), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('in1')), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('out1')), findsNothing);
+      expect(textOf(tester, TransactionsScreenKeys.expense), 'Rp1.000');
+
+      await tapAndSettle(
+        tester,
+        find.byKey(TransactionsScreenKeys.previousMonth),
+      );
+      expect(find.byKey(TransactionsScreenKeys.row('out1')), findsOneWidget);
+      expect(find.byKey(TransactionsScreenKeys.row('in1')), findsNothing);
+    });
 
     testWidgets('daftar: per tanggal + jam, ringkasan bulan, ‹ › bulan', (
       tester,

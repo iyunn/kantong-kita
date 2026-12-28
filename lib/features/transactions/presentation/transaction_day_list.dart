@@ -17,6 +17,7 @@ import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/onboarding/domain/default_catalog.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/period_labels.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_delete.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -186,7 +187,9 @@ class _RowEntry extends _Entry {
   final bool last;
 }
 
-/// ‹ Desember 2026 › — bulan depan tidak bisa dibuka (belum terjadi).
+/// ‹ Desember 2026 › — bulan depan tidak bisa dibuka (belum terjadi). Bila
+/// awal bulan bukan tanggal 1, rentang periode tampil di bawah namanya
+/// ("28 Nov – 27 Des", Tahap 2d-2c-1).
 class MonthSwitcher extends StatelessWidget {
   const MonthSwitcher({
     super.key,
@@ -197,6 +200,8 @@ class MonthSwitcher extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
   });
+
+  static const rangeKey = Key('monthSwitcher.range');
 
   final TransactionMonth month;
   final VoidCallback onPrevious;
@@ -210,9 +215,7 @@ class MonthSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final title = DateFormat.yMMMM(locale)
-        .format(DateTime(month.year, month.month));
+    final colors = context.tokens.colors;
     return Row(
       children: [
         IconButton(
@@ -225,11 +228,26 @@ class MonthSwitcher extends StatelessWidget {
           ),
         ),
         Flexible(
-          child: Text(
-            title,
-            key: titleKey,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                periodName(context, month),
+                key: titleKey,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (month.startDay != 1)
+                Text(
+                  periodRange(context, month),
+                  key: rangeKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.textSecondary),
+                ),
+            ],
           ),
         ),
         IconButton(
