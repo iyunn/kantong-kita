@@ -3,7 +3,7 @@
 > Snapshot state aplikasi **saat ini**. Bukan riwayat (riwayat: `development-journal.md`).
 > Setiap update wajib mengecek SEMUA section agar tetap akurat & tidak kontradiktif bila dibaca
 > tanpa konteks chat (`chat-rule.md` §8).
-> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-2b-1: halaman per kantong (ringkasan bulan, riwayat berarah, Sesuaikan saldo; menunggu db push + analyze/test); 2d-2a tab Transaksi + ubah/hapus + tombol kembali HP ✅; berikutnya 2d-2b-2 grafik saldo + per kategori lalu 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
+> Terakhir diupdate: 27 Desember 2026 — Tahap 2d-2b-2: grafik saldo harian + donat pengeluaran per kategori di halaman kantong (menunggu analyze/test); 2d-2b-1 halaman per kantong ✅; 2d-2a tab Transaksi + ubah/hapus + tombol kembali HP ✅; berikutnya 2d-2c Kalender/Bulanan; tinggal uji iPhone (login 1d + review preset 2a)
 
 ---
 

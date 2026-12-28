@@ -13,14 +13,18 @@ import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/core/widgets/amount_text.dart';
 import 'package:kantong_kita/core/widgets/empty_state.dart';
 import 'package:kantong_kita/features/categories/application/category_providers.dart';
+import 'package:kantong_kita/features/categories/domain/category.dart';
 import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
+import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_day_list.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
+import 'package:kantong_kita/features/wallets/domain/wallet_stats.dart';
 import 'package:kantong_kita/features/wallets/presentation/adjust_balance_sheet.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_kind_view.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_stats_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Halaman per kantong (Tahap 2d-2b, keputusan Fillian 28 Des): saldo (ketuk
@@ -82,6 +86,25 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
     }
   }
 
+  /// Kategori untuk statistik; yang sudah dihapus ikut dimuat bila dipakai
+  /// transaksi bulan ini (nama tetap tampil).
+  Map<String, Category> _categoryById(
+    List<Category> categories,
+    List<Transaction> transactions,
+  ) {
+    final byId = {for (final c in categories) c.id: c};
+    final missing = transactions.any(
+      (t) => t.categoryId != null && !byId.containsKey(t.categoryId),
+    );
+    if (missing) {
+      for (final c
+          in ref.watch(deletedCategoriesProvider).value ?? const <Category>[]) {
+        byId.putIfAbsent(c.id, () => c);
+      }
+    }
+    return byId;
+  }
+
   /// Kantong sudah dihapus (mis. dari form ubah) → tutup halaman ini.
   void _leave() {
     if (_leaving) return;
@@ -123,6 +146,7 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
     }
 
     final transactions = month.value;
+    final opening = ref.watch(walletBalanceOnProvider(_openingKey));
     final failed = overview.hasError || categories.hasError || month.hasError;
 
     return Scaffold(
@@ -159,7 +183,29 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen> {
                 ),
                 _FlowSummary(
                   flow: WalletFlow.of(transactions, wallet.id),
-                  opening: ref.watch(walletBalanceOnProvider(_openingKey)),
+                  opening: opening,
+                ),
+                // Statistik (Tahap 2d-2b-2): grafik saldo harian + donat
+                // pengeluaran per kategori.
+                if (opening.value case final openingBalance?)
+                  WalletBalanceChart(
+                    points: dailyBalances(
+                      opening: openingBalance,
+                      transactions: transactions,
+                      walletId: wallet.id,
+                      month: _month,
+                      today: CalendarDate.today(),
+                    ),
+                  ),
+                WalletCategoryBreakdown(
+                  shares: expenseByCategory(
+                    transactions,
+                    walletId: wallet.id,
+                    categoryById: _categoryById(
+                      categories.requireValue,
+                      transactions,
+                    ),
+                  ),
                 ),
               ],
               empty: Padding(

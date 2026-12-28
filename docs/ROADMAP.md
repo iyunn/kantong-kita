@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b-1 (halaman per kantong) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b-1 ✅; 2d-2b-2 (grafik saldo + per kategori) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -451,7 +451,7 @@ Ketuk kantong di layar Kantong → **halaman kantong** (ubah kantong lewat ✏�
 saldo** (penyesuaian selisih rekening asli, D-46) dari ketuk saldo, tombol "Sesuaikan saldo", dan form ubah kantong.
 Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik saldo + per kategori.
 
-##### 2d-2b-1 — Halaman kantong, ringkasan, riwayat, sesuaikan saldo 🚧 menunggu db push + analyze/test Fillian
+##### 2d-2b-1 — Halaman kantong, ringkasan, riwayat, sesuaikan saldo ✅ 28 Des (`761cc7d`)
 - Rute `/pocket/:id/view`; kartu saldo (ketuk = Sesuaikan saldo) + jenis kantong; ‹ bulan ›; ringkasan Masuk,
   Keluar, Transfer masuk, Transfer keluar (nominal + biaya), Penyesuaian (yang dihitung), Saldo awal → akhir bulan
 - Migrasi `wallet_balance_on(p_wallet_id, p_day)` (aturan sama dengan view `wallet_balances`, security invoker) →
@@ -464,7 +464,17 @@ Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik
 - Kantong dihapus dari form ubah → halaman kantong menutup sendiri
 **STOP**
 
-##### 2d-2b-2 — Grafik saldo + pengeluaran per kategori ⬜
+##### 2d-2b-2 — Grafik saldo + pengeluaran per kategori (Fillian 28 Des) 🚧 menunggu analyze/test Fillian
+- **Grafik saldo harian**: garis + area tipis, saldo akhir tiap tanggal (saldo awal bulan + arus kantong per hari;
+  bulan berjalan berhenti di hari ini); sumbu saldo tertinggi/terendah ringkas (Rp2,5jt), tanggal 1·8·15·22·29;
+  **sentuh/geser jari** = tanggal & saldo hari itu di judul kartu (lepas = kembali ke hari terakhir)
+- **Pengeluaran per kategori**: donat (6 terbesar berwarna seri grafik, sisanya abu-abu; total di tengah) + daftar
+  terbesar dulu (titik warna · penanda · nama · nominal · %); **sub digabung ke induk**, ketuk induk = rincian sub;
+  hanya pengeluaran kantong ini (biaya admin transfer tidak berkategori); kategori dihapus tetap terhitung
+- Digambar sendiri dengan `CustomPainter` (tanpa paket grafik) — ringan; tanpa migrasi
+- Test: unit `wallet_stats_test` (saldo harian, berhenti di hari ini, per kategori + sub, kategori dihapus) + widget
+  (label grafik & sentuh, persen, urutan, buka rincian)
+**STOP**
 
 #### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2b
 - Tab di bawah judul bulan: **Harian** (daftar sekarang) · **Kalender** (grid sebulan, total masuk/keluar per

@@ -1057,5 +1057,29 @@
         "type": "String"
       }
     }
+  },
+  "walletChartTitle": "Saldo harian",
+  "@walletChartTitle": {
+    "description": "Judul grafik saldo di halaman kantong."
+  },
+  "walletCategoryTitle": "Pengeluaran per kategori",
+  "@walletCategoryTitle": {
+    "description": "Judul donat pengeluaran di halaman kantong."
+  },
+  "walletCategoryEmpty": "Belum ada pengeluaran",
+  "@walletCategoryEmpty": {
+    "description": "Halaman kantong: bulan tanpa pengeluaran."
+  },
+  "walletChartPoint": "{date} · {balance}",
+  "@walletChartPoint": {
+    "description": "Label titik grafik saldo (tanggal · saldo).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
   }
 }

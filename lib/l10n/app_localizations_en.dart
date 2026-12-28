@@ -1042,4 +1042,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String walletAdjustCurrent(String balance) {
     return 'Balance in app $balance';
   }
+
+  @override
+  String get walletChartTitle => 'Daily balance';
+
+  @override
+  String get walletCategoryTitle => 'Spending by category';
+
+  @override
+  String get walletCategoryEmpty => 'No spending yet';
+
+  @override
+  String walletChartPoint(String date, String balance) {
+    return '$date · $balance';
+  }
 }

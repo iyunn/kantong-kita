@@ -549,3 +549,14 @@ penyesuaian "hanya catatan" tidak masuk ringkasan tapi tampil di riwayat dengan 
 saldo kosong (bukan saldo lama) agar angka tidak tertambah. Cek regresi: daftar tab Transaksi dipindah ke komponen
 bersama (kunci test sama), test kantong lama kini lewat halaman kantong → ✏️.
 
+Hasil 2d-2b-1: lolos, deploy & push (`761cc7d`). Komputer kantor Fillian disiapkan (Flutter 3.50.3 lewat git clone
+tag, Vercel & Supabase CLI login/link; `env/prod.json` diisi sendiri oleh Fillian).
+
+## 2026-12-28 — Tahap 2d-2b-2: grafik saldo + pengeluaran per kategori
+
+Keputusan Fillian: grafik garis + area dengan sentuh/geser = info; donat + daftar; sub digabung ke induk dan bisa
+dibuka. Pilihan Claude: warna donat menurut urutan (seri `chart`, 6 terbesar; sisanya abu-abu) agar tidak ada dua
+irisan berwarna sama; label grafik di judul kartu (tidak menutupi garis); `CustomPainter` tanpa paket baru. Saldo
+harian dihitung di app dari saldo awal bulan (RPC `wallet_balance_on`) + arus per hari — konsisten dengan saldo akhir
+bulan di ringkasan. Cek regresi: hanya halaman kantong yang berubah; daftar riwayat & ringkasan tidak disentuh.
+

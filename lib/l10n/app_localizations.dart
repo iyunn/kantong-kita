@@ -1984,6 +1984,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Saldo di app {balance}'**
   String walletAdjustCurrent(String balance);
+
+  /// Judul grafik saldo di halaman kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo harian'**
+  String get walletChartTitle;
+
+  /// Judul donat pengeluaran di halaman kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran per kategori'**
+  String get walletCategoryTitle;
+
+  /// Halaman kantong: bulan tanpa pengeluaran.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pengeluaran'**
+  String get walletCategoryEmpty;
+
+  /// Label titik grafik saldo (tanggal · saldo).
+  ///
+  /// In id, this message translates to:
+  /// **'{date} · {balance}'**
+  String walletChartPoint(String date, String balance);
 }
 
 class _AppLocalizationsDelegate

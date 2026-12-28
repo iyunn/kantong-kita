@@ -1039,4 +1039,18 @@ class AppLocalizationsId extends AppLocalizations {
   String walletAdjustCurrent(String balance) {
     return 'Saldo di app $balance';
   }
+
+  @override
+  String get walletChartTitle => 'Saldo harian';
+
+  @override
+  String get walletCategoryTitle => 'Pengeluaran per kategori';
+
+  @override
+  String get walletCategoryEmpty => 'Belum ada pengeluaran';
+
+  @override
+  String walletChartPoint(String date, String balance) {
+    return '$date · $balance';
+  }
 }

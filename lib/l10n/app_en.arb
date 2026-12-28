@@ -384,5 +384,9 @@
   "walletAdjustmentNoteOnly": "note only",
   "walletTransferTo": "To {wallet}",
   "walletTransferFrom": "From {wallet}",
-  "walletAdjustCurrent": "Balance in app {balance}"
+  "walletAdjustCurrent": "Balance in app {balance}",
+  "walletChartTitle": "Daily balance",
+  "walletCategoryTitle": "Spending by category",
+  "walletCategoryEmpty": "No spending yet",
+  "walletChartPoint": "{date} · {balance}"
 }

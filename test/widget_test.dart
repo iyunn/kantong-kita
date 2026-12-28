@@ -51,6 +51,7 @@ import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dar
 import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_detail_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_stats_view.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -906,6 +907,97 @@ void main() {
       final day = textIn(tester, TransactionListKeys.day(CalendarDate.today()));
       expect(day, contains('Rp110.000'));
       expect(day, contains('Rp77.500'));
+
+      // Grafik saldo (2d-2b-2): titik terakhir = saldo akhir hari ini.
+      expect(find.byKey(WalletStatsKeys.chart), findsOneWidget);
+      expect(
+        textIn(tester, WalletStatsKeys.chartLabel),
+        contains('Rp2.033.500'),
+      );
+      if (CalendarDate.today().day > 1) {
+        // Sentuh ujung kiri = tanggal 1 (belum ada transaksi) = saldo awal.
+        final chart = tester.getRect(find.byKey(WalletStatsKeys.chart));
+        final gesture = await tester.startGesture(
+          chart.centerLeft + const Offset(1, 0),
+        );
+        // Tap menunggu sebentar (bersaing dengan geser daftar).
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          textIn(tester, WalletStatsKeys.chartLabel),
+          contains('Rp2.000.000'),
+        );
+        await gesture.up();
+        await tester.pump();
+        expect(
+          textIn(tester, WalletStatsKeys.chartLabel),
+          contains('Rp2.033.500'),
+        );
+      }
+
+      // Pengeluaran per kategori: hanya pengeluaran kantong ini.
+      final share = textIn(tester, WalletStatsKeys.category('x'));
+      expect(share, contains('Rp25.000'));
+      expect(share, contains('100%'));
+    });
+
+    testWidgets('per kategori: sub digabung ke induk, ketuk = rincian', (
+      tester,
+    ) async {
+      final transactions = FakeTransactionRepository(wallets: wallets)
+        ..stored.addAll([
+          tx('f1', TransactionType.expense, amount: 50000, categoryId: 'fuel'),
+          tx('f2', TransactionType.expense, amount: 10000, categoryId: 'park'),
+          tx('m1', TransactionType.expense, amount: 20000, categoryId: 'food'),
+        ]);
+      final categories = FakeCategoryRepository()
+        ..stored.addAll(const [
+          Category(id: 'car', kind: CategoryKind.expense, name: 'Mobil'),
+          Category(
+            id: 'fuel',
+            kind: CategoryKind.expense,
+            name: 'Bensin',
+            parentId: 'car',
+          ),
+          Category(
+            id: 'park',
+            kind: CategoryKind.expense,
+            name: 'Parkir',
+            parentId: 'car',
+          ),
+          Category(id: 'food', kind: CategoryKind.expense, name: 'Makan'),
+        ]);
+      tallScreen(tester);
+      await tester.pumpWidget(
+        _app(
+          repo,
+          wallets: wallets,
+          transactions: transactions,
+          categories: categories,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MoreScreen.featureKey(MoreFeature.pockets)));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('BCA'));
+
+      expect(find.byKey(WalletStatsKeys.donut), findsOneWidget);
+      double top(Key key) => tester.getTopLeft(find.byKey(key)).dy;
+      // Terbesar dulu: Mobil (60.000) di atas Makan (20.000).
+      expect(
+        top(WalletStatsKeys.category('car')),
+        lessThan(top(WalletStatsKeys.category('food'))),
+      );
+      expect(textIn(tester, WalletStatsKeys.category('car')), contains('75%'));
+      expect(find.byKey(WalletStatsKeys.sub('fuel')), findsNothing);
+
+      await tapAndSettle(tester, find.byKey(WalletStatsKeys.category('car')));
+      expect(textIn(tester, WalletStatsKeys.sub('fuel')), contains('Rp50.000'));
+      expect(find.byKey(WalletStatsKeys.sub('park')), findsOneWidget);
+      // Kategori tanpa sub tidak bisa dibuka.
+      await tapAndSettle(tester, find.byKey(WalletStatsKeys.category('food')));
+      expect(find.byKey(WalletStatsKeys.sub('food')), findsNothing);
     });
 
     testWidgets('ketuk saldo → Sesuaikan saldo: selisih jadi penyesuaian', (
