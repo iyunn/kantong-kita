@@ -436,10 +436,13 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
 - Masalah (Fillian 28 Des): sesudah mengubah beberapa sub-kategori, tombol kembali HP menelusuri jejak (form yang
   sudah ditutup muncul lagi), bukan ke daftar kategori — Router Flutter di web menambah entri riwayat browser untuk
   setiap push **dan** pop
-- Perbaikan: riwayat browser satu entri + provider rute yang tidak melapor ke browser → tombol kembali menutup halaman
-  teratas; menu selain Beranda → Beranda; di Beranda → keluar app. Alamat di bilah browser tidak lagi ikut berubah
-- Test: unit `in_app_back_history_test` (laporan tidak ke browser, refresh login tidak membuka ulang halaman yang
-  ditutup) + widget (form → menu semula → Beranda; ubah sub-kategori lalu kembali → daftar kategori)
+- Percobaan 1 (`8f03e4e`, riwayat browser satu entri) gagal di HP Fillian: Edit kantong → Kantong → **keluar app**
+  (Chrome melewati entri yang dibuat ulang tanpa ketukan user)
+- Revisi 2: riwayat browser dijaga **sama dengan tumpukan halaman** (D-48) — tutup halaman di app = `history.back()`,
+  pindah menu bawah selain Beranda = ganti entri. Hasil: Edit kantong → Kantong → Lainnya → Beranda → keluar app;
+  alamat di bilah browser tetap ikut berubah
+- Test: unit `in_app_back_history_test` (kasus Fillian, Simpan = mundur bukan entri baru, pindah menu, ketuk
+  Beranda, refresh login) + widget native (form → menu semula → Beranda; ubah sub-kategori lalu kembali → daftar)
 **STOP**
 
 #### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2a-2

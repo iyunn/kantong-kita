@@ -190,6 +190,18 @@ final appRouterConfigProvider = Provider<RouterConfig<Object>>((ref) {
   if (!kIsWeb) return router;
   final information = InAppBackRouteInformationProvider(
     router.routeInformationProvider,
+    home: AppRoutes.home,
+    tabRoots: const {
+      AppRoutes.home,
+      AppRoutes.transactions,
+      AppRoutes.reports,
+      AppRoutes.more,
+    },
+    entryPages: const {
+      AppRoutes.splash,
+      AppRoutes.signIn,
+      AppRoutes.onboarding,
+    },
   );
   ref.onDispose(information.dispose);
   return RouterConfig<Object>(

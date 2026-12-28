@@ -530,3 +530,10 @@ yang ditangani: provider go_router tidak tahu ada pop, jadi refresh saat status 
 halaman lama → pembungkus menyimpan lokasi terakhir dari Router. Pilihan Claude: menu selain Beranda → Beranda dulu
 (kebiasaan Android). Belum bisa diuji di browser sungguhan dari sisi Claude — perlu dicek Fillian di HP.
 
+Percobaan 1 (`8f03e4e`) gagal di HP: Edit kantong → Kantong → keluar app. Dugaan kuat: mode satu entri menaruh ulang
+entri "flutter" setiap kali kembali, dan Chrome (history manipulation intervention) melewati entri yang dibuat tanpa
+ketukan user — kembali pertama berhasil, kembali kedua tanpa ketukan di antaranya langsung keluar. Revisi 2: tetap
+mode banyak entri, tapi pembungkus provider menjaga riwayat = tumpukan halaman (tutup di app → `history.back()` lewat
+`dart:js_interop`, stub untuk non-web; tombol kembali dideteksi dari nilai go_router berisi Map dari entri riwayat;
+menu bawah selain Beranda & halaman masuk mengganti entri). Diuji unit dengan provider palsu yang meniru browser.
+
