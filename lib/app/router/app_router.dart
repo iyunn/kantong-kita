@@ -25,6 +25,7 @@ import 'package:kantong_kita/features/transactions/presentation/transaction_form
 import 'package:kantong_kita/features/transactions/presentation/transactions_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_detail_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,6 +107,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.pocketEditPattern,
         builder: (_, state) =>
             WalletFormScreen(walletId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.pocketDetailPattern,
+        builder: (_, state) =>
+            WalletDetailScreen(walletId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, navigationShell) =>

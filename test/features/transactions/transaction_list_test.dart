@@ -73,4 +73,36 @@ void main() {
     expect(const TransactionMonth(2027, 2).last, CalendarDate(2027, 2, 28));
     expect(jan.compareTo(const TransactionMonth(2026, 12)), greaterThan(0));
   });
+
+  test('arus satu kantong: transfer keluar + biaya, masuk, penyesuaian', () {
+    final flow = WalletFlow.of([
+      _tx('a', TransactionType.income, d1, 8, amount: 100000),
+      _tx('b', TransactionType.expense, d1, 9, amount: 25000),
+      // _tx: transfer w1 → w2
+      _tx('c', TransactionType.transfer, d1, 10, amount: 50000, fee: 2500),
+      _tx('d', TransactionType.adjustment, d1, 11, amount: 1000),
+    ], 'w1');
+    expect(flow.income, Money.units(100000));
+    expect(flow.expense, Money.units(25000));
+    expect(flow.transferOut, Money.units(52500));
+    expect(flow.transferIn, Money.zero);
+    expect(flow.adjustment, Money.units(1000));
+    expect(flow.movement, Money.units(23500));
+    expect(flow.totals.expense, Money.units(77500));
+
+    // Dari sisi kantong tujuan: hanya nominal transfer yang masuk.
+    final target = WalletFlow.of([
+      _tx('c', TransactionType.transfer, d1, 10, amount: 50000, fee: 2500),
+    ], 'w2');
+    expect(target.transferIn, Money.units(50000));
+    expect(target.movement, Money.units(50000));
+  });
+
+  test('per tanggal dari sisi kantong: total harian = arus kantong', () {
+    final days = groupByDay([
+      _tx('c', TransactionType.transfer, d1, 10, amount: 50000, fee: 2500),
+    ], walletId: 'w2');
+    expect(days.single.totals.income, Money.units(50000));
+    expect(days.single.totals.expense, Money.zero);
+  });
 }

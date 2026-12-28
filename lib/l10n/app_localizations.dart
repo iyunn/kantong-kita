@@ -1906,6 +1906,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Penyesuaian diubah dari halaman kantong'**
   String get transactionsAdjustmentNotEditable;
+
+  /// Label saldo besar di halaman kantong (ketuk = sesuaikan).
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo'**
+  String get walletBalanceLabel;
+
+  /// Tombol penyesuaian saldo (halaman kantong & form ubah kantong).
+  ///
+  /// In id, this message translates to:
+  /// **'Sesuaikan saldo'**
+  String get walletAdjustAction;
+
+  /// Penanda kantong arsip di halaman kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Diarsipkan'**
+  String get walletArchivedBadge;
+
+  /// Ringkasan bulan halaman kantong: pemasukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get walletFlowIncome;
+
+  /// Ringkasan bulan halaman kantong: pengeluaran.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get walletFlowExpense;
+
+  /// Ringkasan bulan halaman kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Transfer masuk'**
+  String get walletFlowTransferIn;
+
+  /// Ringkasan bulan halaman kantong: nominal + biaya admin.
+  ///
+  /// In id, this message translates to:
+  /// **'Transfer keluar'**
+  String get walletFlowTransferOut;
+
+  /// Saldo akhir hari sebelum tanggal 1.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo awal bulan'**
+  String get walletMonthOpening;
+
+  /// Saldo awal bulan + arus bulan ini.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo akhir bulan'**
+  String get walletMonthClosing;
+
+  /// Keterangan baris penyesuaian yang tidak dihitung ke saldo.
+  ///
+  /// In id, this message translates to:
+  /// **'hanya catatan'**
+  String get walletAdjustmentNoteOnly;
+
+  /// Transfer keluar di riwayat kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Ke {wallet}'**
+  String walletTransferTo(String wallet);
+
+  /// Transfer masuk di riwayat kantong.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari {wallet}'**
+  String walletTransferFrom(String wallet);
+
+  /// Info saldo app di lembar Sesuaikan saldo.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo di app {balance}'**
+  String walletAdjustCurrent(String balance);
 }
 
 class _AppLocalizationsDelegate

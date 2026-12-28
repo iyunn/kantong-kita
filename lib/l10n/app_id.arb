@@ -990,5 +990,72 @@
   "transactionsAdjustmentNotEditable": "Penyesuaian diubah dari halaman kantong",
   "@transactionsAdjustmentNotEditable": {
     "description": "Penyesuaian saldo tidak diubah lewat form catat."
+  },
+  "walletBalanceLabel": "Saldo",
+  "@walletBalanceLabel": {
+    "description": "Label saldo besar di halaman kantong (ketuk = sesuaikan)."
+  },
+  "walletAdjustAction": "Sesuaikan saldo",
+  "@walletAdjustAction": {
+    "description": "Tombol penyesuaian saldo (halaman kantong & form ubah kantong)."
+  },
+  "walletArchivedBadge": "Diarsipkan",
+  "@walletArchivedBadge": {
+    "description": "Penanda kantong arsip di halaman kantong."
+  },
+  "walletFlowIncome": "Masuk",
+  "@walletFlowIncome": {
+    "description": "Ringkasan bulan halaman kantong: pemasukan."
+  },
+  "walletFlowExpense": "Keluar",
+  "@walletFlowExpense": {
+    "description": "Ringkasan bulan halaman kantong: pengeluaran."
+  },
+  "walletFlowTransferIn": "Transfer masuk",
+  "@walletFlowTransferIn": {
+    "description": "Ringkasan bulan halaman kantong."
+  },
+  "walletFlowTransferOut": "Transfer keluar",
+  "@walletFlowTransferOut": {
+    "description": "Ringkasan bulan halaman kantong: nominal + biaya admin."
+  },
+  "walletMonthOpening": "Saldo awal bulan",
+  "@walletMonthOpening": {
+    "description": "Saldo akhir hari sebelum tanggal 1."
+  },
+  "walletMonthClosing": "Saldo akhir bulan",
+  "@walletMonthClosing": {
+    "description": "Saldo awal bulan + arus bulan ini."
+  },
+  "walletAdjustmentNoteOnly": "hanya catatan",
+  "@walletAdjustmentNoteOnly": {
+    "description": "Keterangan baris penyesuaian yang tidak dihitung ke saldo."
+  },
+  "walletTransferTo": "Ke {wallet}",
+  "walletTransferFrom": "Dari {wallet}",
+  "walletAdjustCurrent": "Saldo di app {balance}",
+  "@walletTransferTo": {
+    "description": "Transfer keluar di riwayat kantong.",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "@walletTransferFrom": {
+    "description": "Transfer masuk di riwayat kantong.",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "@walletAdjustCurrent": {
+    "description": "Info saldo app di lembar Sesuaikan saldo.",
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
   }
 }

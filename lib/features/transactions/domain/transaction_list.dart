@@ -90,6 +90,72 @@ class TransactionTotals {
   int get hashCode => Object.hash(income, expense);
 }
 
+/// Arus uang **satu kantong** (halaman per kantong, Tahap 2d-2b).
+///
+/// Transfer keluar = nominal + biaya admin (biaya dibayar kantong asal);
+/// transfer masuk = nominal. Penyesuaian hanya yang dihitung ke saldo (D-46).
+@immutable
+class WalletFlow {
+  const WalletFlow({
+    required this.income,
+    required this.expense,
+    required this.transferIn,
+    required this.transferOut,
+    required this.adjustment,
+  });
+
+  factory WalletFlow.of(Iterable<Transaction> transactions, String walletId) {
+    var income = Money.zero;
+    var expense = Money.zero;
+    var transferIn = Money.zero;
+    var transferOut = Money.zero;
+    var adjustment = Money.zero;
+    for (final t in transactions) {
+      switch (t.type) {
+        case TransactionType.income when t.walletId == walletId:
+          income += t.amount;
+        case TransactionType.expense when t.walletId == walletId:
+          expense += t.amount;
+        case TransactionType.transfer when t.walletId == walletId:
+          transferOut += t.amount + t.fee;
+        case TransactionType.transfer when t.toWalletId == walletId:
+          transferIn += t.amount;
+        case TransactionType.adjustment
+            when t.walletId == walletId && t.affectsBalance:
+          adjustment += t.amount;
+        default:
+          break;
+      }
+    }
+    return WalletFlow(
+      income: income,
+      expense: expense,
+      transferIn: transferIn,
+      transferOut: transferOut,
+      adjustment: adjustment,
+    );
+  }
+
+  final Money income;
+  final Money expense;
+  final Money transferIn;
+  final Money transferOut;
+
+  /// Penyesuaian yang dihitung ke saldo (bisa minus).
+  final Money adjustment;
+
+  /// Perubahan saldo kantong karena transaksi-transaksi ini.
+  Money get movement =>
+      income - expense + transferIn - transferOut + adjustment;
+
+  /// Masuk (pemasukan + transfer masuk) & keluar (pengeluaran + transfer
+  /// keluar + biaya) — untuk total harian di halaman kantong.
+  TransactionTotals get totals => TransactionTotals(
+    income: income + transferIn,
+    expense: expense + transferOut,
+  );
+}
+
 /// Transaksi satu tanggal, terbaru di atas.
 @immutable
 class TransactionDay {
@@ -114,8 +180,12 @@ int compareNewestFirst(Transaction a, Transaction b) {
   return a.id.compareTo(b.id);
 }
 
-/// Kelompokkan per tanggal (terbaru di atas) + total tiap hari.
-List<TransactionDay> groupByDay(Iterable<Transaction> transactions) {
+/// Kelompokkan per tanggal (terbaru di atas) + total tiap hari. [walletId]
+/// diisi = total dilihat dari kantong itu ([WalletFlow.totals]).
+List<TransactionDay> groupByDay(
+  Iterable<Transaction> transactions, {
+  String? walletId,
+}) {
   final sorted = transactions.toList()..sort(compareNewestFirst);
   final days = <TransactionDay>[];
   var start = 0;
@@ -127,7 +197,9 @@ List<TransactionDay> groupByDay(Iterable<Transaction> transactions) {
         TransactionDay(
           date: sorted[start].occurredOn,
           transactions: items,
-          totals: TransactionTotals.of(items),
+          totals: walletId == null
+              ? TransactionTotals.of(items)
+              : WalletFlow.of(items, walletId).totals,
         ),
       );
       start = i;

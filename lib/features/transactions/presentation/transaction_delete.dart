@@ -14,7 +14,10 @@ const transactionUndoDuration = Duration(seconds: 5);
 /// dicatat/diubah/dihapus/diurungkan (saldo dihitung database, D-15).
 void refreshAfterTransactionChange(ProviderContainer container) => container
   ..invalidate(walletOverviewProvider)
-  ..invalidate(monthTransactionsProvider);
+  ..invalidate(monthTransactionsProvider)
+  // Halaman per kantong (Tahap 2d-2b).
+  ..invalidate(walletMonthTransactionsProvider)
+  ..invalidate(walletBalanceOnProvider);
 
 String transactionFailureText(AppLocalizations l10n, RepositoryException e) =>
     e.failure == RepositoryFailure.network

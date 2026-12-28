@@ -371,5 +371,18 @@
   "transactionEditTitle": "Edit transaction",
   "transactionDeleted": "Transaction deleted",
   "undoAction": "Undo",
-  "transactionsAdjustmentNotEditable": "Adjustments are edited from the pocket page"
+  "transactionsAdjustmentNotEditable": "Adjustments are edited from the pocket page",
+  "walletBalanceLabel": "Balance",
+  "walletAdjustAction": "Adjust balance",
+  "walletArchivedBadge": "Archived",
+  "walletFlowIncome": "In",
+  "walletFlowExpense": "Out",
+  "walletFlowTransferIn": "Transfers in",
+  "walletFlowTransferOut": "Transfers out",
+  "walletMonthOpening": "Opening balance",
+  "walletMonthClosing": "Closing balance",
+  "walletAdjustmentNoteOnly": "note only",
+  "walletTransferTo": "To {wallet}",
+  "walletTransferFrom": "From {wallet}",
+  "walletAdjustCurrent": "Balance in app {balance}"
 }

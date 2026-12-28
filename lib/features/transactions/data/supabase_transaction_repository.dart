@@ -29,14 +29,19 @@ class SupabaseTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> transactionsBetween(
     CalendarDate from,
-    CalendarDate to,
-  ) => guardRepository(() async {
+    CalendarDate to, {
+    String? walletId,
+  }) => guardRepository(() async {
     final result = <Transaction>[];
     for (var offset = 0; ; offset += _pageSize) {
-      final rows = await _client
+      var query = _client
           .from('transactions')
           .select(transactionColumns)
-          .isFilter('deleted_at', null)
+          .isFilter('deleted_at', null);
+      if (walletId != null) {
+        query = query.or('wallet_id.eq.$walletId,to_wallet_id.eq.$walletId');
+      }
+      final rows = await query
           .gte('occurred_on', from.toIso())
           .lte('occurred_on', to.toIso())
           .order('occurred_on', ascending: false)

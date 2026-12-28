@@ -40,13 +40,16 @@ import 'package:kantong_kita/features/settings/settings_screen.dart';
 import 'package:kantong_kita/features/transactions/application/transaction_providers.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction.dart';
 import 'package:kantong_kita/features/transactions/domain/transaction_list.dart';
+import 'package:kantong_kita/features/transactions/presentation/transaction_day_list.dart';
 import 'package:kantong_kita/features/transactions/presentation/transaction_form_screen.dart';
 import 'package:kantong_kita/features/transactions/presentation/transactions_screen.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/presentation/adjust_balance_sheet.dart';
 import 'package:kantong_kita/features/wallets/presentation/group_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/manage_groups_screen.dart';
+import 'package:kantong_kita/features/wallets/presentation/wallet_detail_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_form_screen.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallets_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -582,13 +585,28 @@ void main() {
         ]);
     });
 
-    Future<void> openPockets(WidgetTester tester) async {
-      await tester.pumpWidget(_app(repo, wallets: wallets));
+    Future<void> openPockets(
+      WidgetTester tester, {
+      FakeTransactionRepository? transactions,
+    }) async {
+      await tester.pumpWidget(
+        _app(repo, wallets: wallets, transactions: transactions),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppShell.destinationKey(ShellTab.more)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(MoreScreen.featureKey(MoreFeature.pockets)));
       await tester.pumpAndSettle();
+    }
+
+    /// Ketuk kantong → halaman kantong → ✏️ = form ubah (Tahap 2d-2b).
+    Future<void> openWalletForm(WidgetTester tester, String name) async {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      expect(find.byType(WalletDetailScreen), findsOneWidget);
+      await tester.tap(find.byKey(WalletDetailScreen.editKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(WalletFormScreen), findsOneWidget);
     }
 
     testWidgets('per grup dengan total; tanpa grup; arsip terlipat', (
@@ -734,7 +752,7 @@ void main() {
     ) async {
       tallScreen(tester);
       await openPockets(tester);
-      await tapAndSettle(tester, find.text('BCA'));
+      await openWalletForm(tester, 'BCA');
 
       expect(find.text('Ubah kantong'), findsOneWidget);
       expect(find.text('2.800.000'), findsOneWidget);
@@ -757,12 +775,230 @@ void main() {
       expect(find.text('BCA Utama'), findsOneWidget);
     });
 
+    // --- Halaman per kantong (Tahap 2d-2b) -------------------------------
+
+    String textIn(WidgetTester tester, Key key) => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(key),
+            matching: find.byType(Text),
+            matchRoot: true,
+          ),
+        )
+        .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+        .join('|');
+
+    Transaction tx(
+      String id,
+      TransactionType type, {
+      required int amount,
+      String walletId = 'w1',
+      String? toWalletId,
+      int fee = 0,
+      String? categoryId,
+      int hour = 9,
+      bool affectsBalance = true,
+    }) {
+      final today = CalendarDate.today();
+      return Transaction(
+        id: id,
+        type: type,
+        amount: Money.units(amount),
+        walletId: walletId,
+        toWalletId: toWalletId,
+        fee: Money.units(fee),
+        categoryId: categoryId,
+        occurredOn: today,
+        occurredAt: occurredAtWithTime(today, hour, 0),
+        affectsBalance: affectsBalance,
+      );
+    }
+
+    testWidgets('ketuk kantong → halaman kantong: ringkasan bulan & transfer '
+        'berarah', (tester) async {
+      final transactions = FakeTransactionRepository(wallets: wallets)
+        ..stored.addAll([
+          tx(
+            'i1',
+            TransactionType.income,
+            amount: 100000,
+            categoryId: 'x',
+            hour: 8,
+          ),
+          tx(
+            'e1',
+            TransactionType.expense,
+            amount: 25000,
+            categoryId: 'x',
+            hour: 9,
+          ),
+          tx(
+            't1',
+            TransactionType.transfer,
+            amount: 50000,
+            toWalletId: 'w2',
+            fee: 2500,
+            hour: 10,
+          ),
+          tx(
+            't2',
+            TransactionType.transfer,
+            amount: 10000,
+            walletId: 'w3',
+            toWalletId: 'w1',
+            hour: 11,
+          ),
+          tx('a1', TransactionType.adjustment, amount: 1000, hour: 12),
+          tx(
+            'a2',
+            TransactionType.adjustment,
+            amount: -7000,
+            hour: 13,
+            affectsBalance: false,
+          ),
+          // Kantong lain: tidak tampil.
+          tx(
+            'o1',
+            TransactionType.expense,
+            amount: 9000,
+            walletId: 'w2',
+            categoryId: 'x',
+          ),
+        ]);
+      final first = TransactionMonth.of(CalendarDate.today()).first;
+      wallets.balancesOn['w1@${first.addDays(-1).toIso()}'] = Money.units(
+        2000000,
+      );
+      tallScreen(tester);
+      await openPockets(tester, transactions: transactions);
+      await tapAndSettle(tester, find.text('BCA'));
+
+      expect(find.byType(WalletDetailScreen), findsOneWidget);
+      expect(find.byType(WalletFormScreen), findsNothing);
+      expect(textIn(tester, WalletDetailScreen.balanceKey), 'Rp2.800.000');
+      expect(textIn(tester, WalletDetailScreen.incomeKey), 'Rp100.000');
+      expect(textIn(tester, WalletDetailScreen.expenseKey), 'Rp25.000');
+      expect(textIn(tester, WalletDetailScreen.transferInKey), 'Rp10.000');
+      // Transfer keluar = nominal + biaya admin.
+      expect(textIn(tester, WalletDetailScreen.transferOutKey), 'Rp52.500');
+      // Hanya penyesuaian yang dihitung.
+      expect(textIn(tester, WalletDetailScreen.adjustmentKey), 'Rp1.000');
+      expect(textIn(tester, WalletDetailScreen.openingKey), 'Rp2.000.000');
+      expect(textIn(tester, WalletDetailScreen.closingKey), 'Rp2.033.500');
+
+      final out = textIn(tester, TransactionListKeys.row('t1'));
+      expect(out, contains('Ke Dompet Saku'));
+      expect(out, contains('biaya Rp2.500'));
+      final incoming = textIn(tester, TransactionListKeys.row('t2'));
+      expect(incoming, contains('Dari GoPay Toko'));
+      expect(incoming, isNot(contains('biaya')));
+      // Nama kantong ini tidak diulang di tiap baris.
+      expect(
+        textIn(tester, TransactionListKeys.row('e1')),
+        isNot(contains('BCA')),
+      );
+      expect(
+        textIn(tester, TransactionListKeys.row('a2')),
+        contains('hanya catatan'),
+      );
+      expect(find.byKey(TransactionListKeys.row('o1')), findsNothing);
+      // Total harian dari sudut kantong ini: masuk 100.000 + 10.000.
+      final day = textIn(tester, TransactionListKeys.day(CalendarDate.today()));
+      expect(day, contains('Rp110.000'));
+      expect(day, contains('Rp77.500'));
+    });
+
+    testWidgets('ketuk saldo → Sesuaikan saldo: selisih jadi penyesuaian', (
+      tester,
+    ) async {
+      final transactions = FakeTransactionRepository(wallets: wallets);
+      tallScreen(tester);
+      await openPockets(tester, transactions: transactions);
+      await tapAndSettle(tester, find.text('BCA'));
+      await tapAndSettle(tester, find.byKey(WalletDetailScreen.balanceKey));
+      expect(find.byKey(AdjustBalanceKeys.sheet), findsOneWidget);
+      expect(find.text('Saldo sebenarnya'), findsOneWidget);
+
+      // Belum diisi → diminta isi.
+      await tapAndSettle(tester, find.byKey(AmountPad.submitKey));
+      expect(find.text('Isi nominal dulu'), findsOneWidget);
+
+      for (final key in ['3', '000', '000']) {
+        await tester.tap(find.byKey(AmountPad.digitKey(key)));
+        await tester.pump();
+      }
+      expect(
+        textIn(tester, AdjustBalanceKeys.info),
+        contains('selisih +Rp200.000'),
+      );
+      await tapAndSettle(tester, find.byKey(AmountPad.submitKey));
+
+      final input = transactions.created.single;
+      expect(input.type, TransactionType.adjustment);
+      expect(input.amount, Money.units(200000));
+      expect(input.walletId, 'w1');
+      expect(input.affectsBalance, isTrue);
+      expect(input.occurredOn, CalendarDate.today());
+      expect(find.byKey(AdjustBalanceKeys.sheet), findsNothing);
+      expect(find.text('Tersimpan'), findsOneWidget);
+      // Saldo & riwayat langsung diperbarui.
+      expect(textIn(tester, WalletDetailScreen.balanceKey), 'Rp3.000.000');
+      expect(find.byKey(TransactionListKeys.row('t-1')), findsOneWidget);
+    });
+
+    testWidgets('Sesuaikan saldo: sama = ditolak; hanya catatan; kartu kredit '
+        '= tagihan', (tester) async {
+      final transactions = FakeTransactionRepository(wallets: wallets);
+      tallScreen(tester);
+      await openPockets(tester, transactions: transactions);
+      await tapAndSettle(tester, find.text('Kartu Kredit'));
+      await tapAndSettle(tester, find.byKey(WalletDetailScreen.adjustKey));
+      expect(find.text('Tagihan sebenarnya'), findsOneWidget);
+
+      // Tagihan sama dengan di app → tidak ada yang disesuaikan.
+      for (final key in ['4', '5', '0', '000']) {
+        await tester.tap(find.byKey(AmountPad.digitKey(key)));
+        await tester.pump();
+      }
+      await tapAndSettle(tester, find.byKey(AmountPad.submitKey));
+      expect(
+        find.text('Saldo sudah sama, tidak ada yang perlu disesuaikan'),
+        findsOneWidget,
+      );
+      expect(transactions.created, isEmpty);
+
+      // Tagihan sebenarnya 500.000 → selisih −50.000, hanya dicatat.
+      await tester.longPress(find.byKey(AmountPad.backspaceKey));
+      await tester.pump();
+      for (final key in ['5', '0', '0', '000']) {
+        await tester.tap(find.byKey(AmountPad.digitKey(key)));
+        await tester.pump();
+      }
+      await tapAndSettle(tester, find.byKey(AdjustBalanceKeys.affectsBalance));
+      await tapAndSettle(tester, find.byKey(AmountPad.submitKey));
+      final input = transactions.created.single;
+      expect(input.amount, Money.units(-50000));
+      expect(input.affectsBalance, isFalse);
+      // Hanya catatan: saldo tidak berubah.
+      expect(textIn(tester, WalletDetailScreen.balanceKey), '\u2212Rp450.000');
+    });
+
+    testWidgets('form ubah kantong juga punya Sesuaikan saldo', (tester) async {
+      tallScreen(tester);
+      await openPockets(tester);
+      await openWalletForm(tester, 'BCA');
+      await tester.ensureVisible(find.byKey(WalletFormScreen.adjustKey));
+      await tapAndSettle(tester, find.byKey(WalletFormScreen.adjustKey));
+      expect(find.byKey(AdjustBalanceKeys.sheet), findsOneWidget);
+      expect(textIn(tester, AdjustBalanceKeys.info), contains('Rp2.800.000'));
+    });
+
     testWidgets('hapus kantong tanpa transaksi lewat konfirmasi', (
       tester,
     ) async {
       tallScreen(tester);
       await openPockets(tester);
-      await tapAndSettle(tester, find.text('Dompet Saku'));
+      await openWalletForm(tester, 'Dompet Saku');
       await tapAndSettle(tester, find.byKey(WalletFormScreen.deleteKey));
 
       expect(find.text('Hapus kantong?'), findsOneWidget);
@@ -783,7 +1019,7 @@ void main() {
       wallets.walletsWithTransactions.add('w3');
       tallScreen(tester);
       await openPockets(tester);
-      await tapAndSettle(tester, find.text('GoPay Toko'));
+      await openWalletForm(tester, 'GoPay Toko');
       await tapAndSettle(tester, find.byKey(WalletFormScreen.deleteKey));
 
       expect(find.text('Kantong ini sudah punya transaksi'), findsOneWidget);
@@ -799,21 +1035,27 @@ void main() {
       final wallet = wallets.storedWallets.singleWhere((w) => w.id == 'w3');
       expect(wallet.archived, isTrue);
       expect(wallet.includeInTotal, isFalse);
+      // Form tertutup → halaman kantong → kembali ke daftar.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('Diarsipkan · 2'), findsOneWidget);
     });
 
     testWidgets('arsipkan & keluarkan dari arsip dari form', (tester) async {
       tallScreen(tester);
       await openPockets(tester);
-      await tapAndSettle(tester, find.text('Dompet Saku'));
+      await openWalletForm(tester, 'Dompet Saku');
       await tapAndSettle(tester, find.byKey(WalletFormScreen.archiveKey));
       expect(
         wallets.storedWallets.singleWhere((w) => w.id == 'w2').archived,
         isTrue,
       );
+      // Form tertutup → halaman kantong → kembali ke daftar.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
 
       await tapAndSettle(tester, find.text('Diarsipkan · 2'));
-      await tapAndSettle(tester, find.text('Rekening Lama'));
+      await openWalletForm(tester, 'Rekening Lama');
       expect(find.text('Keluarkan dari arsip'), findsOneWidget);
       await tapAndSettle(tester, find.byKey(WalletFormScreen.archiveKey));
       final restored = wallets.storedWallets.singleWhere((w) => w.id == 'w5');

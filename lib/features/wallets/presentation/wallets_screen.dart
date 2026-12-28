@@ -302,7 +302,8 @@ class _WalletTile extends StatelessWidget {
       title: Text(wallet.name, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle),
       trailing: AmountText(overview.balanceOf(wallet).minor),
-      onTap: () => context.push(AppRoutes.pocketEdit(wallet.id)),
+      // Halaman kantong; ubah kantong lewat ✏️ di sana (Tahap 2d-2b).
+      onTap: () => context.push(AppRoutes.pocketDetail(wallet.id)),
     );
   }
 }

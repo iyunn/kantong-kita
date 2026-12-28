@@ -1,6 +1,7 @@
 import 'package:kantong_kita/core/data/repository_exception.dart';
 import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/wallets/data/wallet_rows.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
@@ -159,4 +160,20 @@ class SupabaseWalletRepository implements WalletRepository {
         .select('currency, balance');
     return totalFromRows(rows);
   });
+
+  @override
+  Future<Money> balanceOn(String walletId, CalendarDate day) =>
+      guardRepository(() async {
+        final result = await _client.rpc<Object?>(
+          'wallet_balance_on',
+          params: {'p_wallet_id': walletId, 'p_day': day.toIso()},
+        );
+        final minor = switch (result) {
+          final int value => value,
+          final num value => value.toInt(),
+          final String value => int.parse(value),
+          _ => throw const RepositoryException(RepositoryFailure.notFound),
+        };
+        return Money(minor);
+      });
 }

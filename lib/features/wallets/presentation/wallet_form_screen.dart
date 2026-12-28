@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,7 @@ import 'package:kantong_kita/features/more/more_feature.dart';
 import 'package:kantong_kita/features/wallets/application/wallet_providers.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
+import 'package:kantong_kita/features/wallets/presentation/adjust_balance_sheet.dart';
 import 'package:kantong_kita/features/wallets/presentation/wallet_kind_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +44,7 @@ class WalletFormScreen extends ConsumerWidget {
   static const deleteKey = Key('pocketForm.delete');
   static const kindKey = Key('pocketForm.kind');
   static const groupKey = Key('pocketForm.group');
+  static const adjustKey = Key('pocketForm.adjust');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -189,6 +193,16 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  void _adjust(Wallet wallet) => unawaited(
+    showAdjustBalanceSheet(
+      context,
+      wallet: wallet,
+      current:
+          ref.read(walletOverviewProvider).value?.balanceOf(wallet) ??
+          wallet.openingBalance,
+    ),
+  );
 
   void _done() {
     ref.invalidate(walletOverviewProvider);
@@ -448,6 +462,18 @@ class _WalletFormState extends ConsumerState<_WalletForm> {
                       : null;
                 },
               ),
+              // Saldo di rekening asli berbeda → catat selisihnya sebagai
+              // penyesuaian (D-46), bukan mengubah saldo awal.
+              if (widget.wallet case final wallet?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: WalletFormScreen.adjustKey,
+                    onPressed: _busy ? null : () => _adjust(wallet),
+                    icon: const TokenIcon(AppIcon.adjustment, size: 18),
+                    label: Text(l10n.walletAdjustAction),
+                  ),
+                ),
               const SizedBox(height: 20),
               _Label(l10n.markerColorLabel),
               MarkerColorPicker(

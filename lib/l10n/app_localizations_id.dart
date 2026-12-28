@@ -994,4 +994,49 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get transactionsAdjustmentNotEditable =>
       'Penyesuaian diubah dari halaman kantong';
+
+  @override
+  String get walletBalanceLabel => 'Saldo';
+
+  @override
+  String get walletAdjustAction => 'Sesuaikan saldo';
+
+  @override
+  String get walletArchivedBadge => 'Diarsipkan';
+
+  @override
+  String get walletFlowIncome => 'Masuk';
+
+  @override
+  String get walletFlowExpense => 'Keluar';
+
+  @override
+  String get walletFlowTransferIn => 'Transfer masuk';
+
+  @override
+  String get walletFlowTransferOut => 'Transfer keluar';
+
+  @override
+  String get walletMonthOpening => 'Saldo awal bulan';
+
+  @override
+  String get walletMonthClosing => 'Saldo akhir bulan';
+
+  @override
+  String get walletAdjustmentNoteOnly => 'hanya catatan';
+
+  @override
+  String walletTransferTo(String wallet) {
+    return 'Ke $wallet';
+  }
+
+  @override
+  String walletTransferFrom(String wallet) {
+    return 'Dari $wallet';
+  }
+
+  @override
+  String walletAdjustCurrent(String balance) {
+    return 'Saldo di app $balance';
+  }
 }

@@ -537,3 +537,15 @@ mode banyak entri, tapi pembungkus provider menjaga riwayat = tumpukan halaman (
 `dart:js_interop`, stub untuk non-web; tombol kembali dideteksi dari nilai go_router berisi Map dari entri riwayat;
 menu bawah selain Beranda & halaman masuk mengganti entri). Diuji unit dengan provider palsu yang meniru browser.
 
+Hasil 2d-2a-3 revisi: tombol kembali HP benar di HP Fillian (`5314a48`).
+
+## 2026-12-28 — Tahap 2d-2b-1: halaman per kantong
+
+Keputusan Fillian: ketuk kantong → halaman kantong (✏️ untuk ubah); statistik ringkasan + grafik saldo + per
+kategori; transfer berarah + warna; edit saldo dari ketuk saldo **dan** dari form ubah kantong. Dipecah 2d-2b-1
+(halaman, ringkasan, riwayat, sesuaikan saldo) dan 2d-2b-2 (grafik + per kategori). Saldo awal bulan dari RPC
+`wallet_balance_on` (diuji lokal bersama 8 uji SQL lain). Pilihan Claude: Transfer keluar dihitung nominal + biaya;
+penyesuaian "hanya catatan" tidak masuk ringkasan tapi tampil di riwayat dengan keterangan; isi lembar Sesuaikan
+saldo kosong (bukan saldo lama) agar angka tidak tertambah. Cek regresi: daftar tab Transaksi dipindah ke komponen
+bersama (kunci test sama), test kantong lama kini lewat halaman kantong → ✏️.
+

@@ -1,5 +1,6 @@
 import 'package:kantong_kita/core/marker/marker.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
 
@@ -58,4 +59,9 @@ abstract interface class WalletRepository {
 
   /// Total semua dompet yang ikut dijumlah (v1: IDR).
   Future<Money> total();
+
+  /// Saldo dompet pada **akhir** tanggal [day] (RPC `wallet_balance_on`,
+  /// Tahap 2d-2b): saldo awal bulan = saldo akhir tanggal sebelum tanggal 1.
+  /// Dompet tidak ada → `RepositoryFailure.notFound`.
+  Future<Money> balanceOn(String walletId, CalendarDate day);
 }

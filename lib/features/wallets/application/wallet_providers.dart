@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kantong_kita/core/money/money.dart';
+import 'package:kantong_kita/core/time/calendar_date.dart';
 import 'package:kantong_kita/features/wallets/data/supabase_wallet_repository.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet.dart';
 import 'package:kantong_kita/features/wallets/domain/wallet_group.dart';
@@ -31,3 +32,10 @@ final walletOverviewProvider = FutureProvider<WalletOverview>((ref) async {
     total: results[4] as Money,
   );
 });
+
+/// Saldo kantong pada akhir suatu tanggal (halaman per kantong, Tahap 2d-2b).
+final walletBalanceOnProvider =
+    FutureProvider.family<Money, ({String walletId, CalendarDate day})>(
+      (ref, key) =>
+          ref.watch(walletRepositoryProvider).balanceOn(key.walletId, key.day),
+    );

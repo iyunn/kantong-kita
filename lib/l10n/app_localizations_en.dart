@@ -997,4 +997,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactionsAdjustmentNotEditable =>
       'Adjustments are edited from the pocket page';
+
+  @override
+  String get walletBalanceLabel => 'Balance';
+
+  @override
+  String get walletAdjustAction => 'Adjust balance';
+
+  @override
+  String get walletArchivedBadge => 'Archived';
+
+  @override
+  String get walletFlowIncome => 'In';
+
+  @override
+  String get walletFlowExpense => 'Out';
+
+  @override
+  String get walletFlowTransferIn => 'Transfers in';
+
+  @override
+  String get walletFlowTransferOut => 'Transfers out';
+
+  @override
+  String get walletMonthOpening => 'Opening balance';
+
+  @override
+  String get walletMonthClosing => 'Closing balance';
+
+  @override
+  String get walletAdjustmentNoteOnly => 'note only';
+
+  @override
+  String walletTransferTo(String wallet) {
+    return 'To $wallet';
+  }
+
+  @override
+  String walletTransferFrom(String wallet) {
+    return 'From $wallet';
+  }
+
+  @override
+  String walletAdjustCurrent(String balance) {
+    return 'Balance in app $balance';
+  }
 }

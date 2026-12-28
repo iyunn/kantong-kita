@@ -19,6 +19,10 @@ abstract final class AppRoutes {
   static const pocketEditPattern = '/pocket/:id';
   static String pocketEdit(String id) => '/pocket/$id';
 
+  /// Halaman per kantong — ketuk kantong di layar Kantong (Tahap 2d-2b).
+  static const pocketDetailPattern = '/pocket/:id/view';
+  static String pocketDetail(String id) => '/pocket/$id/view';
+
   /// Catat transaksi — halaman penuh dari tombol ＋ (Tahap 2d-1).
   static const transactionNew = '/transaction/new';
 

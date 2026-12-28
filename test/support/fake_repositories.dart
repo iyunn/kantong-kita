@@ -239,6 +239,19 @@ class FakeWalletRepository implements WalletRepository {
     return sum;
   }
 
+  /// Saldo per tanggal yang diisi test: kunci `'<id>@<yyyy-mm-dd>'`. Tanpa isi
+  /// = saldo sekarang.
+  final Map<String, Money> balancesOn = {};
+
+  @override
+  Future<Money> balanceOn(String walletId, CalendarDate day) async {
+    final wallet = storedWallets.where((w) => w.id == walletId).firstOrNull;
+    if (wallet == null || _deleted.contains(walletId)) {
+      throw const RepositoryException(RepositoryFailure.notFound);
+    }
+    return balancesOn['$walletId@${day.toIso()}'] ?? _balance(wallet);
+  }
+
   Wallet _copy(
     Wallet wallet, {
     Object? groupId = _keep,
@@ -407,14 +420,18 @@ class FakeTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> transactionsBetween(
     CalendarDate from,
-    CalendarDate to,
-  ) async {
+    CalendarDate to, {
+    String? walletId,
+  }) async {
     listCalls.add((from, to));
     if (listFailure case final failure?) throw RepositoryException(failure);
     return stored
         .where(
           (t) =>
               !deletedIds.contains(t.id) &&
+              (walletId == null ||
+                  t.walletId == walletId ||
+                  t.toWalletId == walletId) &&
               !t.occurredOn.isBefore(from) &&
               !t.occurredOn.isAfter(to),
         )

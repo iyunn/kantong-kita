@@ -25,3 +25,19 @@ final transactionProvider = FutureProvider.autoDispose
     .family<Transaction, String>(
       (ref, id) => ref.watch(transactionRepositoryProvider).transaction(id),
     );
+
+/// Kunci transaksi satu kantong dalam satu bulan.
+typedef WalletMonth = ({String walletId, TransactionMonth month});
+
+/// Transaksi satu kantong (asal atau tujuan transfer) dalam satu bulan —
+/// halaman per kantong (Tahap 2d-2b).
+final walletMonthTransactionsProvider =
+    FutureProvider.family<List<Transaction>, WalletMonth>(
+      (ref, key) => ref
+          .watch(transactionRepositoryProvider)
+          .transactionsBetween(
+            key.month.first,
+            key.month.last,
+            walletId: key.walletId,
+          ),
+    );

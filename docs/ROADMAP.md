@@ -5,7 +5,7 @@
 > Langkah setup/instalasi di dalam satu tahap juga diberikan **satu per satu**, menunggu konfirmasi.
 > Repo: `github.com/iyunn/kantong-kita` (publik)
 > Status: ⬜ belum · 🚧 dikerjakan · ✅ selesai · ⏸ ditunda
-> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a-2 ✅; perbaikan tombol kembali HP (web, D-48) dikerjakan; 1d tinggal uji iPhone
+> Terakhir diupdate: 27 Desember 2026 — 2a-1 ✅, 2a-2 ✅, logo ✅, 2a-3 ✅; 2a-1…2a-5 ✅ (tinggal review preset di iPhone bareng uji login 1d); 2b ✅; 2c-1 ✅, 2c-2 ✅; 2c-3a ✅ (daftar Kantong); 2c-3b-1 ✅ (palet, katalog, pemilih + perbaikan kilasan onboarding); 2c-3 ✅ (Kantong & grup lengkap); 2c-4 ✅ (Kategori) — 2c selesai di Android, tinggal dicek di iPhone; 2d-1 ✅; 2d-1b ✅ (keypad kalkulator); 2d-1c ✅; 2d-1d ✅; 2d-1e ✅; 2d-1f dibatalkan (revert); 2d-1g ✅; 2d-1h ✅; 2c-4b ✅; 2d-1i ✅; 2d-2a-1 ✅ (tab Transaksi); 2d-2a ✅ (termasuk tombol kembali HP, D-48); 2d-2b-1 (halaman per kantong) dikerjakan; 1d tinggal uji iPhone
 
 Setiap kali tahap selesai: update status di file ini + entry baru di `development-journal.md`.
 Butir `P*`/`A*`/`X*`/`L*`/`O*` merujuk `STORE-COMPLIANCE.md`.
@@ -432,7 +432,7 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   hapus dari form, gagal hapus → pesan, baris penyesuaian; unit `CalcExpression.ofUnits`
 **STOP**
 
-#### 2d-2a-3 — Tombol kembali HP = kembali di dalam app (web, D-48) 🚧 menunggu analyze/test Fillian
+#### 2d-2a-3 — Tombol kembali HP = kembali di dalam app (web, D-48) ✅ 28 Des (`5314a48`, dicek Fillian di HP)
 - Masalah (Fillian 28 Des): sesudah mengubah beberapa sub-kategori, tombol kembali HP menelusuri jejak (form yang
   sudah ditutup muncul lagi), bukan ke daftar kategori — Router Flutter di web menambah entri riwayat browser untuk
   setiap push **dan** pop
@@ -445,7 +445,28 @@ hapus = **geser kiri** → 🗑 + "Urungkan" 5 detik (tanpa dialog); ketuk baris
   Beranda, refresh login) + widget native (form → menu semula → Beranda; ubah sub-kategori lalu kembali → daftar)
 **STOP**
 
-#### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2a-2
+#### 2d-2b — Halaman per kantong (keputusan Fillian 28 Des)
+Ketuk kantong di layar Kantong → **halaman kantong** (ubah kantong lewat ✏️); statistik per bulan: ringkasan,
+**grafik saldo**, **pengeluaran per kategori**; transfer **berarah** ("Ke Cash" merah / "Dari BCA" hijau); **edit
+saldo** (penyesuaian selisih rekening asli, D-46) dari ketuk saldo, tombol "Sesuaikan saldo", dan form ubah kantong.
+Dipecah: 2d-2b-1 halaman + ringkasan + riwayat + sesuaikan saldo; 2d-2b-2 grafik saldo + per kategori.
+
+##### 2d-2b-1 — Halaman kantong, ringkasan, riwayat, sesuaikan saldo 🚧 menunggu db push + analyze/test Fillian
+- Rute `/pocket/:id/view`; kartu saldo (ketuk = Sesuaikan saldo) + jenis kantong; ‹ bulan ›; ringkasan Masuk,
+  Keluar, Transfer masuk, Transfer keluar (nominal + biaya), Penyesuaian (yang dihitung), Saldo awal → akhir bulan
+- Migrasi `wallet_balance_on(p_wallet_id, p_day)` (aturan sama dengan view `wallet_balances`, security invoker) →
+  saldo awal bulan; saldo akhir = awal + arus bulan itu; uji `supabase/tests/wallet_balance_on.sql`
+- Riwayat = daftar tab Transaksi (komponen bersama `TransactionDayList`, dipisah dari `transactions_screen`):
+  transaksi kantong ini sebagai asal **atau** tujuan; nama kantong tidak diulang; transfer "Ke …"/"Dari …"; biaya
+  hanya di kantong asal; penyesuaian "hanya catatan" diberi keterangan; total harian dari sisi kantong
+- Sesuaikan saldo (lembar bawah + keypad): isi saldo sebenarnya (kartu kredit: tagihan sebenarnya) → info selisih;
+  saklar "Hitung ke saldo"; sama = ditolak; tersimpan sebagai penyesuaian hari ini, jam sekarang
+- Kantong dihapus dari form ubah → halaman kantong menutup sendiri
+**STOP**
+
+##### 2d-2b-2 — Grafik saldo + pengeluaran per kategori ⬜
+
+#### 2d-2c — Tampilan Kalender & Bulanan (keputusan Fillian 27 Des) ⬜ sesudah 2d-2b
 - Tab di bawah judul bulan: **Harian** (daftar sekarang) · **Kalender** (grid sebulan, total masuk/keluar per
   tanggal, ketuk tanggal → transaksinya) · **Bulanan** (bulan-bulan dalam setahun, bulan berjalan dirinci per minggu)
 - **Awal bulan bisa diatur** (mis. tanggal 28, seperti periode gajian) — pengaturan di Lainnya; ringkasan, daftar,
